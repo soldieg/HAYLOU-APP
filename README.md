@@ -4,6 +4,10 @@ Independent, open-source Windows application for reading and controlling real Ha
 
 [Download latest release](https://github.com/soldieg/HAYLOU-APP/releases/latest) · [Supported devices](SUPPORTED_DEVICES.md) · [39 research dossiers](devices/README.md) · [Request device support](https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml)
 
+## Supported devices
+
+[Browse the bilingual device catalog and 39 research dossiers](devices/README.md), including FCC identifiers, hardware evidence and known firmware strings. [Solar Plus RT3 (LS16)](devices/Haylou-Solar-Plus-RT3/README.md) has an experimental vendor reader and readback-gated controls; [Solar (LS05)](devices/Haylou-Solar/README.md) and [RS4 Plus (LS11)](devices/Haylou-RS4-Plus/README.md) have archived firmware research and standard GATT reading only. Other catalog entries have standard GATT reads when exposed, not validated proprietary support.
+
 ## English
 
 ### How to use
@@ -57,6 +61,10 @@ Install stable Rust and MSVC C++ build tools. From the repository root:
 ```
 
 Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.5.0`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
+
+## Dispositivos suportados
+
+[Consulte o catálogo bilíngue e os 39 dossiês de pesquisa](devices/README.md), incluindo identificadores FCC, evidências de hardware e versões conhecidas. [Solar Plus RT3 (LS16)](devices/Haylou-Solar-Plus-RT3/README.md) tem leitor proprietário e controles experimentais com releitura; [Solar (LS05)](devices/Haylou-Solar/README.md) e [RS4 Plus (LS11)](devices/Haylou-RS4-Plus/README.md) têm acervo de firmware e leitura GATT padrão. Demais entradas têm leitura GATT padrão quando disponível, não suporte proprietário validado.
 
 ## Português (Brasil)
 
