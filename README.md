@@ -65,7 +65,7 @@ Install stable Rust and MSVC C++ build tools. From the repository root:
 .\program\scripts\build-release.ps1
 ```
 
-Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.6.0`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
+Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.6.1`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
 
 ## Dispositivos suportados
 
@@ -113,8 +113,29 @@ Revise e autorize a contribuição. O envio direto usa o GitHub CLI autenticado 
 
 ### Compilação
 
-Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.6.0`. A versão anterior foi preservada.
+Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.6.1`. A versão anterior foi preservada.
 
 ## License / Licença
 
 MIT for project-authored code. Third-party libraries retain their licenses. No manufacturer firmware, private captures or proprietary SDK source is redistributed. Independent research project, not affiliated with Haylou.
+
+## Legacy parity v0.6.1 / Paridade com o aplicativo antigo
+
+Five focused real-device read groups are available for the exact LS16 B45
+profile: display/power, system, faces/storage, sensor settings/last sample, and
+existing alarms. Each group verifies identity and refreshes only its fields.
+The firmware check observes the documented diagnostic and OTA GATT channel
+properties; it neither enters OTA mode nor proves flash-read capability.
+The 39 model entries link to their GitHub dossiers; 32 have matched model-specific
+image references. Model and firmware comparisons are independent, exact-string
+checks, not compatibility or latest-version claims.
+
+Cinco grupos de leitura dedicados ao perfil LS16 B45: tela/energia, sistema,
+mostradores/armazenamento, sensores/última amostra e alarmes existentes. Cada
+grupo verifica a identidade e atualiza apenas seus campos. A verificação de
+firmware examina as propriedades GATT documentadas de diagnóstico e OTA, sem
+ativar o modo OTA e sem alegar acesso à flash. As 39 entradas têm dossiê no
+GitHub e 32 têm imagem específica associada. As comparações de modelo e firmware
+são separadas e exatas; não comprovam compatibilidade ou última versão.
+
+See / Consulte [LEGACY_COMPARISON.md](LEGACY_COMPARISON.md).

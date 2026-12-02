@@ -1,6 +1,6 @@
 # Supported devices / Dispositivos suportados
 
-Current application release: **0.6.0**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
+Current application release: **0.6.1**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
 
 Versões listadas são as últimas coletadas pelo projeto, não necessariamente as últimas do fabricante. O catálogo contém candidatos regionais ou de certificação.
 
