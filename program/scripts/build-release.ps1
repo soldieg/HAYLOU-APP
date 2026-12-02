@@ -1,10 +1,11 @@
 param([switch]$Offline)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$target = Join-Path $root 'target'
-$dist = Join-Path $root 'dist\Haylou-Studio-Universal'
+$repo = Split-Path $root
+$target = Join-Path $repo 'target'
+$dist = Join-Path $repo 'dist\Haylou-Studio-Universal'
 $env:CARGO_TARGET_DIR = $target
-$flags = @("--remap-path-prefix=$env:USERPROFILE=/user", "--remap-path-prefix=$root=/source")
+$flags = @("--remap-path-prefix=$env:USERPROFILE=/user", "--remap-path-prefix=$repo=/source")
 $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]31
 $extra = @()
 if ($Offline) { $extra += '--offline' }
@@ -23,7 +24,7 @@ Invoke-Cargo 'strict_reader_ble002_r03' @('test','--release','--locked')
 Invoke-Cargo 'studio' @('test','--release','--locked')
 Invoke-Cargo 'studio' @('build','--release','--locked')
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-Copy-Item -LiteralPath $reader,(Join-Path $target 'release\haylou-studio-universal.exe'),(Join-Path $root 'README.md'),(Join-Path $root 'LICENSE') -Destination $dist -Force
+Copy-Item -LiteralPath $reader,(Join-Path $target 'release\haylou-studio-universal.exe'),(Join-Path $repo 'README.md'),(Join-Path $repo 'LICENSE') -Destination $dist -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $dist 'scripts'),(Join-Path $dist 'studio\evidence') | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'scripts\import-firmware.ps1') -Destination (Join-Path $dist 'scripts') -Force
 Copy-Item -LiteralPath (Join-Path $root 'studio\evidence\universal_firmware_manifest.json') -Destination (Join-Path $dist 'studio\evidence') -Force

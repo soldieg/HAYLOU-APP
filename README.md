@@ -6,6 +6,8 @@ Independent Rust desktop tool for discovering Haylou smartwatches, inspecting fi
 
 ## English
 
+All source code and build scripts are located in [program/](program/). The repository root contains documentation, license and GitHub configuration.
+
 ### Features
 - Bluetooth LE discovery and model recognition using a 37-entry catalog (including catalog/certification candidates).
 - Clearly distinguishes experimental physical support, offline firmware analysis, recognized unsupported models, and unknown Haylou advertisements.
@@ -35,22 +37,26 @@ Firmware images and personal captures are intentionally not bundled. For offline
 Install stable Rust and the MSVC C++ build tools. In PowerShell, from the repository root:
 
 ```powershell
-.\scripts\build-release.ps1
+.\program\scripts\build-release.ps1
 ```
 
 The script builds the reader, computes its SHA-256 for the Studio, runs public tests, and produces a self-tested release in `dist\Haylou-Studio-Universal`. Use `-Offline` if the Cargo dependencies are already cached. Tests needing original device firmware or the developer's private capture are marked ignored by default; they are not claimed to run in a fresh checkout. Low-level diagnostics and imported raw protocol data may remain in their original language.
 
 ### Firmware import (optional)
 
-The known expected files and SHA-256 values are in [the manifest](studio/evidence/universal_firmware_manifest.json). Place the two locally acquired packages in a local directory, then:
+The known expected files and SHA-256 values are in [the manifest](program/studio/evidence/universal_firmware_manifest.json). Place the two locally acquired packages in a local directory, then:
 
 ```powershell
-.\scripts\import-firmware.ps1 -SolarBin "C:\path\1610954814_9204.bin" -RS4PlusZip "C:\path\V22.07.001.1.1.1.4.21_5_1_code_res_font.zip" -Destination ".\dist\Haylou-Studio-Universal\firmware_samples"
+.\program\scripts\import-firmware.ps1 -SolarBin "C:\path\1610954814_9204.bin" -RS4PlusZip "C:\path\V22.07.001.1.1.1.4.21_5_1_code_res_font.zip" -Destination ".\dist\Haylou-Studio-Universal\firmware_samples"
 ```
 
-The import script validates original package hashes, creates the expected subfolders and extracts only the four expected LS11 components. For source-based firmware tests use `studio\firmware_samples` as the destination and run the ignored firmware tests. For other models submit a support request with the model, firmware version, and a public legitimate source or a file you have permission to redistribute. **Never post private full-device dumps, MAC addresses, serial numbers, tokens, account data or health records.** Remove personal details from screenshots and logs.
+When using the extracted release instead of the source checkout, run scripts/import-firmware.ps1 from the release folder and use firmware_samples as the destination.
+
+The import script validates original package hashes, creates the expected subfolders and extracts only the four expected LS11 components. For source-based firmware tests use `program\studio\firmware_samples` as the destination and run the ignored firmware tests. For other models submit a support request with the model, firmware version, and a public legitimate source or a file you have permission to redistribute. **Never post private full-device dumps, MAC addresses, serial numbers, tokens, account data or health records.** Remove personal details from screenshots and logs.
 
 ## Português (Brasil)
+
+Todo o código-fonte e os scripts de compilação estão em [program/](program/). A raiz contém documentação, licença e configurações do GitHub.
 
 Ferramenta de pesquisa independente para localizar smartwatches Haylou por Bluetooth LE, analisar firmware e estudar protocolos. O programa seleciona português ou inglês pela configuração do sistema; o idioma pode ser alterado na interface.
 
@@ -76,7 +82,7 @@ Esta é uma versão experimental, não oficial da Haylou. A identificação por 
 ### Instalação e compilação
 Baixe o ZIP Windows x64 na página Releases, extraia todos os arquivos e execute `haylou-studio-universal.exe`. Mantenha o leitor auxiliar na mesma pasta. Clique em **Buscar dispositivos**. Selecione seu LS16 e confirme a propriedade/exclusividade para leitura.
 
-Para compilar, instale Rust e as ferramentas C++ MSVC e execute `.\scripts\build-release.ps1` no PowerShell. O script compila o leitor, calcula seu SHA-256, compila e testa o Studio e gera o pacote em `dist\Haylou-Studio-Universal`. A opção `-Offline` utiliza dependências já armazenadas. O código Rust dos 23 módulos locais está incluído. Testes que dependem de firmware original ou captura privada estão marcados como ignorados por padrão. Alguns diagnósticos técnicos e dados brutos podem permanecer no idioma original.
+Para compilar, instale Rust e as ferramentas C++ MSVC e execute `.\program\scripts\build-release.ps1` no PowerShell. O script compila o leitor, calcula seu SHA-256, compila e testa o Studio e gera o pacote em `dist\Haylou-Studio-Universal`. A opção `-Offline` utiliza dependências já armazenadas. O código Rust dos 23 módulos locais está incluído. Testes que dependem de firmware original ou captura privada estão marcados como ignorados por padrão. Alguns diagnósticos técnicos e dados brutos podem permanecer no idioma original.
 
 Os firmwares não são redistribuídos no repositório ou no pacote. Use o script de importação mostrado acima com os arquivos originais e o manifesto de hashes. Para contribuir com modelos pendentes, abra uma issue. Envie apenas arquivos cuja redistribuição seja autorizada. Não publique endereços MAC, números de série, credenciais, capturas privadas, dados de saúde ou dumps integrais sem revisão.
 
