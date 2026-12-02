@@ -6,12 +6,13 @@ mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
 use discovery::{Found,Support};
-use live::{Action,Alarm,DumpCheck,Event,Log,Reading,Setting,State};
+use live::{Action,Alarm,DumpCheck,Event,Log,ReadGroup,Reading,Setting,State};
 use i18n::tr;
 use std::{collections::BTreeMap,path::PathBuf,sync::{Arc,mpsc::{self,Receiver,TryRecvError},atomic::{AtomicBool,Ordering}},time::Duration};
 
 const FIELDS:&[&str]=&["workout_indicator","sleep_indicator","sedentary_interval_code","sedentary_schedule","sedentary_pause","model","standard_model","battery","charging","saving","brightness","duration","raise","aod","units","time_format","language","language_list","watchface_id","watchface_count","watchface_storage","protocol_version","watchface_version","album_storage","maps_storage","music_storage","reminder_count","alarm_count","social_mask","unparsed_watchface_bytes","face_styles","heart_interval","heart_bit_16","heart_bit_18","latest_bpm","weather_unit","pan_vibration","touch_vibration","heart_alarm","heart_alarm_upper","heart_alarm_lower","bt_indicator","energy_bit_11","feature_mask","capability_word_1","capability_word_2","module_metadata","manufacturer","hardware_revision","software_revision","service_count","characteristic_count"];
 fn label(key:&str)->&str{match key{"workout_indicator"=>tr("Indicador de exercício","Workout indicator"),"sleep_indicator"=>tr("Indicador de sono","Sleep indicator"),"sedentary_interval_code"=>tr("Intervalo de sedentarismo (código)","Sedentary interval (code)"),"sedentary_schedule"=>tr("Horário de lembrete de sedentarismo","Sedentary reminder schedule"),"sedentary_pause"=>tr("Pausa do lembrete","Reminder pause"),
+ "ota_channel_inventory"=>tr("Inventário de canais OTA","OTA channel inventory"),"legacy_diagnostic_channel"=>tr("Canal de diagnóstico legado","Legacy diagnostic channel"),"legacy_ota_service_visible"=>tr("Serviço OTA legado visível","Legacy OTA service visible"),"legacy_ota_control_writable"=>tr("Canal de controle OTA gravável","Writable OTA control channel"),"legacy_ota_data_writable"=>tr("Canal de dados OTA gravável","Writable OTA data channel"),
  "firmware_export_check"=>tr("Verificação de extração de firmware","Firmware extraction check"),
  "model"=>tr("Modelo lido (protocolo LS16)","Model read (LS16 protocol)"),"standard_model"=>tr("Modelo lido (GATT)","Model read (GATT)"),
  "firmware"=>tr("Firmware lido (LS16)","Firmware read (LS16)"),"standard_firmware"=>tr("Firmware lido (GATT)","Firmware read (GATT)"),
@@ -34,6 +35,7 @@ fn state_label(s:State)->&'static str{match s{
  State::Connecting=>tr("Conectando","Connecting"),State::Connected=>tr("Conectado — leitura em andamento","Connected — reading"),
  State::Disconnecting=>tr("Encerrando conexão","Disconnecting"),State::Disconnected=>tr("Desconectado — última leitura","Disconnected — last read"),State::Uncertain=>tr("Estado de conexão não confirmado","Connection state unconfirmed")}}
 fn result_label(s:&str)->&str{match s{
+ "group_no_valid_reply"=>tr("Nenhuma resposta válida nesta categoria","No valid reply in this category"),"ota_service_visible"=>tr("Serviço OTA visível","OTA service visible"),"ota_service_not_visible"=>tr("Serviço OTA não visível no modo atual","OTA service not visible in current mode"),
  "dump_method_unavailable"=>tr("Verificação concluída: nenhum método de extração compatível","Check complete: no compatible extraction method"),"dump_check_inconclusive"=>tr("Verificação inconclusiva","Extraction check inconclusive"),"dump_check_cancelled"=>tr("Verificação cancelada","Extraction check cancelled"),
  "set_requested"=>tr("Alteração solicitada","SET requested"),"set_acknowledged"=>tr("Alteração aceita pelo relógio; aguardando releitura","SET acknowledged; awaiting readback"),"readback_confirmed"=>tr("Releitura confirmou a alteração","Readback confirmed change"),"write_uncertain"=>tr("Alteração não confirmada. Leia novamente antes de tentar outra vez; o relógio pode ter mudado.","Change unconfirmed. Read again before retrying; the watch may have changed."),"invalid_setting"=>tr("Alteração fora do perfil permitido","Change outside allowed profile"),"baseline_unavailable"=>tr("Valor atual não confirmado; nenhuma alteração foi enviada","Current value unconfirmed; no change sent"),"alarm_list_incomplete"=>tr("Lista de alarmes incompleta ou ambígua","Alarm list incomplete or ambiguous"),
  "completed"=>tr("Leitura concluída","Read complete"),"cancelled"=>tr("Leitura cancelada","Read cancelled"),"timeout"=>tr("Tempo limite","Timeout"),
@@ -61,13 +63,17 @@ impl App{
  fn start_action(&mut self,action:Action){
   if self.busy()||self.submission.is_some()||self.ota_rx.is_some()||!self.owned{return}
   let Some(target)=self.device.clone()else{return};
-  if !matches!(action,Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
-  for k in ["firmware_export_check_status","firmware_export_check_error","firmware_export_capability_checked","firmware_export_method_available"]{self.fields.remove(k);}
+  if let Action::ReadGroup(_)=action{if target.support!=Support::Ls16||self.state==State::Uncertain{return}}else if !matches!(action,Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
+  for k in ["firmware_export_check_status","firmware_export_check_error","firmware_export_capability_checked","firmware_export_method_available","legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable"]{self.fields.remove(k);}
   match action{Action::Read=>{self.fields.clear();self.alarms=None;self.drafts.clear();},Action::FirmwareCheck=>{
    for k in ["model","firmware","standard_model","standard_firmware","hardware_revision","software_revision","service_count","characteristic_count","readable_characteristics"]{self.fields.remove(k);}
   },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
+  },Action::ReadGroup(group)=>{
+   for k in ["model","firmware","standard_model","standard_firmware","hardware_revision","software_revision"]{self.fields.remove(k);}
+   for k in group.keys(){self.fields.remove(k);self.drafts.remove(k);}
+   if group==ReadGroup::Alarms{self.alarms=None;}
   },Action::ReadModules=>{for k in ["module_metadata","IMG_SBL","IMG_DSPSYSTEM","IMG_DSPAPP","IMG_DSPCONFIG","IMG_MCUCONFIG","IMG_ANC","IMG_STACKPATCH","IMG_SYSPATCH"]{self.fields.remove(k);}},Action::AlarmToggle(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
   self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.share=false;self.notice=None;self.submitted=None;self.submission_error=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
  }
@@ -101,6 +107,16 @@ impl App{
   ui.heading(tr("Informações do dispositivo","Device information"));
   ui.label(tr("Somente respostas da sessão Bluetooth atual ou de leituras anteriores deste dispositivo. Alterações atualizam apenas os campos confirmados. Nenhum valor simulado.","Only responses from the current or previous reads of this device. Changes update only verified fields. No simulated values."));
   if self.device.as_ref().is_some_and(|d|d.support!=Support::Ls16){ui.colored_label(Color32::YELLOW,tr("Protocolo específico ainda sem suporte. Apenas leitura GATT padrão quando disponível.","Device-specific protocol not supported yet. Standard GATT reads only when available."));}
+  ui.group(|ui|{
+   ui.strong(tr("Leituras por categoria","Focused read groups"));
+   ui.small(tr("Recupera o modo de consultas específicas do coletor antigo. O relógio é validado em cada sessão; somente os campos do grupo são atualizados.","Restores focused queries from the legacy collector. Identity is checked on each session; only group fields are refreshed."));
+   let enabled=self.owned&&!self.busy()&&self.ota_rx.is_none()&&self.submission.is_none()&&self.state!=State::Uncertain&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16);
+   ui.horizontal_wrapped(|ui|{
+    for (group,caption) in [(ReadGroup::Screen,tr("Ler tela e energia","Read display and power")),(ReadGroup::System,tr("Ler sistema","Read system")),(ReadGroup::Resources,tr("Ler mostradores e armazenamento","Read faces and storage")),(ReadGroup::Health,tr("Ler sensores (última amostra)","Read sensors (last sample)")),(ReadGroup::Alarms,tr("Ler alarmes","Read alarms"))]{
+     if ui.add_enabled(enabled,egui::Button::new(caption)).clicked(){self.start_action(Action::ReadGroup(group));}
+    }
+   });
+  });
   self.controls(ui);
   ui.separator();
   egui::Grid::new("live_fields").num_columns(2).striped(true).min_col_width(200.0).show(ui,|ui|{for k in FIELDS{self.field_row(ui,k)}});
@@ -151,7 +167,7 @@ impl App{
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadModules|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadModules|Action::ReadHeart|Action::ReadGroup(_)=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -187,8 +203,11 @@ impl App{
        .on_disabled_hover_text(tr("Bloqueado: ainda não existe método validado de extração física nesta versão.","Blocked: no validated physical extraction method exists in this release."));
    });
    if !self.owned{ui.small(tr("Confirme a propriedade do dispositivo acima para iniciar a verificação.","Confirm device ownership above to start the check."));}
-   ui.small(tr("O botão Extrair firmware só será habilitado em uma versão com método de dump validado. Nenhum modelo possui esse método na v0.5.1.","Extract firmware will only be enabled in a version with a validated dump method. No model has such a method in v0.5.1."));
+   ui.small(tr("O botão Extrair firmware só será habilitado em uma versão com método de dump validado. Nenhum modelo possui esse método nesta versão.","Extract firmware will only be enabled in a version with a validated dump method. No model has such a method in this release."));
    if matches!(self.fields.get("firmware_export_capability_checked"),Some(Reading::Flag(true))){
+    ui.label(tr("Canais documentados no coletor antigo (somente inventário):","Channels documented in the legacy collector (inventory only):"));
+    egui::Grid::new("ota_channels").striped(true).show(ui,|ui|{for k in ["legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable"]{self.field_row(ui,k)}});
+    ui.small(tr("O canal OTA conhecido é de envio do computador ao relógio. Sua presença não permite concluir que a flash possa ser lida. Ele também pode aparecer apenas em modo OTA, que não é ativado nesta verificação.","The known OTA channel sends data from PC to watch. Presence does not establish flash readback. It may be exposed only in OTA mode, which this check does not activate."));
     ui.collapsing(tr("Detalhes técnicos da verificação Bluetooth","Bluetooth check technical details"),|ui|{
      egui::Grid::new("dump_capabilities").striped(true).show(ui,|ui|{self.field_row(ui,"service_count");self.field_row(ui,"characteristic_count");self.field_row(ui,"readable_characteristics");});
      ui.small(tr("Essas contagens não demonstram acesso à memória flash.","These counts do not demonstrate access to flash memory."));
@@ -306,7 +325,7 @@ fn main()->eframe::Result{
 
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
  let opts=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1100.0,780.0]).with_min_inner_size([800.0,540.0]),..Default::default()};
- eframe::run_native("Haylou Studio Universal 0.6.0",opts,Box::new(|_|Ok(Box::new(App::new()))))
+ eframe::run_native("Haylou Studio Universal 0.6.1",opts,Box::new(|_|Ok(Box::new(App::new()))))
 }
 #[cfg(test)]mod tests{
  use super::*;

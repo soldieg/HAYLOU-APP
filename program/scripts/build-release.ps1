@@ -2,10 +2,10 @@ param([switch]$Offline)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $repo=Split-Path $root
-$target=Join-Path $repo 'target'
-$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.6.0'
+$target=if($env:HAYLOU_BUILD_TARGET_DIR){$env:HAYLOU_BUILD_TARGET_DIR}else{Join-Path $repo 'target'}
+$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.6.1'
 $env:CARGO_TARGET_DIR=$target
-$flags=@("--remap-path-prefix=$env:USERPROFILE=/user","--remap-path-prefix=$repo=/source")
+$flags=@("--remap-path-prefix=$env:USERPROFILE=/user","--remap-path-prefix=$repo=/source","--remap-path-prefix=$target=/target")
 $env:CARGO_ENCODED_RUSTFLAGS=$flags -join [char]31
 $extra=@()
 if($Offline){$extra+='--offline'}

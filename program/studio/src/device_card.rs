@@ -5,23 +5,37 @@ use std::{sync::mpsc::{self,Receiver,TryRecvError},time::Duration};
 use crate::{discovery::Found,live::{Reading,State},i18n::tr};
 use std::collections::BTreeMap;
 
-const CATALOG:&[u8]=include_bytes!("../evidence/DEVICE_CARDS_V060.json");
+const CATALOG:&[u8]=include_bytes!("../evidence/DEVICE_REFERENCE_INDEX_V061.json");
 #[derive(Clone,Debug)]
-pub struct Reference{model:String,code:String,name:String,shape:String,image:String,generic:bool,dossier:String,resolution:Option<String>}
+pub struct Reference{model:String,code:String,name:String,shape:String,image:Option<String>,dossier:String,resolution:Option<String>,app_model:Option<String>,latest:Option<String>,versions:Vec<String>}
 fn find(model:&str)->Option<Reference>{
  let (_,suffix)=model.rsplit_once(" (")?;
- let codes=suffix.strip_suffix(')')?;
- // Combined aliases can represent different revisions; do not choose a photo arbitrarily.
+ let code=suffix.strip_suffix(')')?;
  let v:Value=serde_json::from_slice(CATALOG).ok()?;
- let rows=v["cards"].as_array()?;
- let mut matching=rows.iter().filter(|r|r["deviceModel"].as_str().is_some_and(|m|codes.split(" / ").any(|c|c==m)));
+ let rows=v["devices"].as_array()?;
+ let mut matching=rows.iter().filter(|r|r["code"].as_str()==Some(code));
  let r=matching.next()?;if matching.next().is_some(){return None}
  let s=|k:&str|r[k].as_str().map(str::to_owned);
- let image=s("deviceImg1")?;
- if !image.starts_with("https://ls-app-file.haylou.com/device/")||image.contains("..")||image.contains('?')||image.contains('#'){return None}
+ let image=s("image").filter(|url|url.starts_with("https://ls-app-file.haylou.com/device/")&&!url.contains("..")&&!url.contains('?')&&!url.contains('#'));
  let dossier=s("dossier")?;
  if !dossier.starts_with("Haylou-")||!dossier.ends_with("/README.md")||dossier.contains(".."){return None}
- Some(Reference{model:s("deviceModel")?,code:s("deviceCode")?,name:s("deviceName")?,shape:s("deviceShape")?,image,generic:r["generic_icon"].as_bool().unwrap_or(true),dossier,resolution:s("display_resolution")})
+ let versions=r["research_versions"].as_array()?.iter().filter_map(|x|x.as_str().map(str::to_owned)).collect();
+ Some(Reference{model:s("code")?,code:s("official_app_code").unwrap_or_else(||"-".into()),name:s("official_app_name").or_else(||s("name"))?,shape:s("shape").unwrap_or_default(),image,dossier,resolution:s("resolution"),app_model:s("official_app_model"),latest:s("latest_collected_ota"),versions})
+}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+enum Comparison{NotRead,Match,Unconfirmed,Conflict}
+fn compare_model(r:&Reference,fields:&BTreeMap<&'static str,Reading>)->Comparison{
+ let ids:Vec<&str>=["model","standard_model"].into_iter().filter_map(|k|match fields.get(k){Some(Reading::Text(x))=>Some(x.as_str()),_=>None}).collect();
+ if ids.is_empty(){return Comparison::NotRead}
+ let is_match=|x:&str|r.model.split(" / ").any(|c|c.eq_ignore_ascii_case(x))||(r.model=="LS16"&&x=="LS16002");
+ let n=ids.iter().filter(|x|is_match(x)).count();
+ if n==ids.len(){Comparison::Match}else if n>0{Comparison::Conflict}else{Comparison::Unconfirmed}
+}
+fn compare_firmware(r:&Reference,fw:Option<&str>)->Comparison{
+ let Some(fw)=fw else{return Comparison::NotRead};
+ if r.model=="LS16"&&fw=="V1.0.0R0.8T0.9H0.0B45"{return Comparison::Match}
+ // Only exact strings; never infer compatibility from suffix or order.
+ if r.latest.as_deref()==Some(fw)||r.versions.iter().any(|v|v==fw){Comparison::Match}else{Comparison::Unconfirmed}
 }
 pub(crate) fn fetch_public(url:&str,max:usize,seconds:u32)->Result<Vec<u8>,&'static str>{
  use std::process::{Command,Stdio};
@@ -48,8 +62,7 @@ impl Card{
   *self=Self::default();
   self.reference=find(&d.model);
   if let Some(r)=&self.reference{
-   if !r.generic&&!cfg!(test){
-    let url=r.image.clone();let(tx,rx)=mpsc::channel();self.pending=Some(rx);
+   if let Some(url)=r.image.clone().filter(|_|!cfg!(test)){let(tx,rx)=mpsc::channel();self.pending=Some(rx);
     std::thread::spawn(move||{let _=tx.send(fetch_public(&url,8*1024*1024,15).and_then(|b|decode_png(&b)));});
    }
   }
@@ -71,15 +84,22 @@ impl Card{
      ui.label(format!("{} {}",tr("Formato (catálogo):","Shape (catalog):"),match r.shape.as_str(){"CIRCLE"=>tr("Redondo","Round"),"SQUARE"=>tr("Retangular","Rectangular"),_=>tr("Não documentado","Undocumented")}));
      if let Some(res)=&r.resolution{ui.label(format!("{} {res}",tr("Resolução da tela (documentada):","Display resolution (documented):")));}
      if let Some((size,n))=self.dimensions{ui.small(format!("{} {} × {} px | {n} bytes",tr("Imagem recebida:","Downloaded image:"),size[0],size[1]));}
-     let read=["model","standard_model"].into_iter().find_map(|k|match fields.get(k){Some(Reading::Text(s))=>Some(s.as_str()),_=>None});
-     let match_status=match read{Some("LS16002") if r.model=="LS16"=>tr("Modelo lido corresponde à referência LS16.","Read model matches LS16 reference."),Some(x) if x.eq_ignore_ascii_case(&r.model)=>tr("Código lido coincide com o catálogo.","Read code matches catalog."),Some(_)=>tr("Modelo lido não confirmado pela referência; verificar variante.","Read model not confirmed by reference; check variant."),None=>tr("Identificação apenas pelo anúncio; aguardando leitura.","Advertisement match only; awaiting read.")};
-     ui.small(match_status);
-     if let Some(Reading::Text(fw))=fields.get("firmware").or_else(||fields.get("standard_firmware")){
-      ui.label(format!("{} {fw}",tr("Firmware lido:","Read firmware:")));
-      if let Some((latest,_))=crate::live::history(&d.model){ui.small(format!("{} {latest}",tr("OTA mais recente no acervo:","Latest archived OTA:")));
-       if r.model=="LS16"{ui.small(if fw=="V1.0.0R0.8T0.9H0.0B45"{tr("Firmware coincide com perfil B45 estudado; não verifica a flash.","Firmware matches studied B45 profile; does not verify flash.")}else{tr("Versão diferente do perfil B45 estudado.","Version differs from studied B45 profile.")});}
-      }
-     }
+     if let Some(app)=&r.app_model{ui.small(format!("{} {app}",tr("Modelo interno no app oficial:","Internal model in official app:")));}
+     ui.small(match compare_model(r,fields){
+      Comparison::NotRead=>tr("Identificação pelo anúncio; aguardando leitura física.","Advertisement identification; awaiting physical read."),
+      Comparison::Match=>tr("Modelo lido: coincide com a referência.","Read model: matches reference."),
+      Comparison::Unconfirmed=>tr("Modelo lido: não confirmado pela referência.","Read model: not confirmed by reference."),
+      Comparison::Conflict=>tr("Modelo lido: respostas conflitantes; verificar variante.","Read model: conflicting replies; check variant.")
+     });
+     let fw=fields.get("firmware").or_else(||fields.get("standard_firmware")).and_then(|v|match v{Reading::Text(s)=>Some(s.as_str()),_=>None});
+     if let Some(fw)=fw{ui.label(format!("{} {fw}",tr("Firmware lido:","Read firmware:")));}
+     if let Some(latest)=&r.latest{ui.small(format!("{} {latest}",tr("OTA mais recente no acervo:","Latest archived OTA:")));}
+     if !r.versions.is_empty(){ui.small(format!("{} {}",tr("Versões relatadas:","Reported versions:"),r.versions.join(", ")));}
+     ui.small(match compare_firmware(r,fw){
+      Comparison::NotRead=>tr("Firmware: aguardando leitura.","Firmware: awaiting read."),
+      Comparison::Match=>tr("Firmware: coincide com uma referência; não comprova a flash.","Firmware: matches a reference; does not verify flash."),
+      _=>tr("Firmware: sem correspondência exata nas referências; não implica desatualização.","Firmware: no exact reference match; does not imply it is outdated.")
+     });
      if let Some(Reading::Percent(b))=fields.get("battery"){ui.label(format!("{} {b}%",tr("Bateria lida:","Read battery:")));}
      ui.hyperlink_to(tr("Ficha técnica e fontes no GitHub","Technical dossier and sources on GitHub"),format!("https://github.com/soldieg/HAYLOU-APP/blob/main/devices/{}",r.dossier));
     }else{ui.label(tr("Sem correspondência inequívoca no catálogo de imagens.","No unambiguous image-catalog match."));}
@@ -87,4 +107,20 @@ impl Card{
   });});
  }
 }
-#[cfg(test)]mod tests{use super::*;#[test]fn card_ls16(){let x=find("Solar Plus / RT3 (LS16)").unwrap();assert_eq!(x.code,"02_89");assert!(!x.generic);assert_eq!(x.resolution.as_deref(),Some("466 x 466"));assert!(find("Haylou").is_none());assert!(find("RT3 LS15 (research variant) (LS15)").is_none());}#[test]fn invalid_png(){assert!(decode_png(b"not a png").is_err());}}
+#[cfg(test)]mod tests{use super::*;#[test]fn card_ls16(){let x=find("Solar Plus / RT3 (LS16)").unwrap();assert_eq!(x.code,"02_89");assert!(x.image.is_some());assert_eq!(x.resolution.as_deref(),Some("466 x 466"));assert!(find("Haylou").is_none());assert!(find("RT3 LS15 (research variant) (LS15)").unwrap().image.is_none());}#[test]fn invalid_png(){assert!(decode_png(b"not a png").is_err());}}
+
+#[cfg(test)]mod comparison_tests{
+ use super::*;
+ #[test]fn all_dossiers_have_reference(){
+ let v:Value=serde_json::from_slice(CATALOG).unwrap();let rows=v["devices"].as_array().unwrap();assert_eq!(rows.len(),39);
+ for row in rows{let code=row["code"].as_str().unwrap();let r=find(&format!("Reference ({code})")).unwrap();assert!(r.dossier.ends_with("/README.md"));}
+ }
+ #[test]fn model_and_version_are_distinct(){
+ let r=find("Solar Plus / RT3 (LS16)").unwrap();let mut m=BTreeMap::new();
+ assert_eq!(compare_model(&r,&m),Comparison::NotRead);
+ m.insert("model",Reading::Text("LS16002".into()));assert_eq!(compare_model(&r,&m),Comparison::Match);
+ m.insert("standard_model",Reading::Text("LS15".into()));assert_eq!(compare_model(&r,&m),Comparison::Conflict);
+ assert_eq!(compare_firmware(&r,Some("V1.0.0R0.8T0.9H0.0B45")),Comparison::Match);
+ assert_eq!(compare_firmware(&r,Some("V9.0B45")),Comparison::Unconfirmed);
+ }
+}
