@@ -27,9 +27,9 @@ The v0.5.0 application has no virtual UI. Historical simulation libraries remain
 
 | Product / Produto | Model / Código | FCC date / Data FCC | Firmware or software evidence / Evidência | Studio status / Estado |
 |---|---|---|---|---|
-| [HAYLOU Solar Ultra 2](Haylou-Solar-Ultra-2/README.md) | HSR03 | 2026-12-01 | — | Research only / pesquisa somente |
+| [HAYLOU Solar Ultra 2](Haylou-Solar-Ultra-2/README.md) | HSR03 | 2026-12-01 | V26.36.001.1.1.1.1.3 (FCC sample; OTA attribution unresolved) | Research only / pesquisa somente |
 | [HAYLOU Solar Lite 2](Haylou-Solar-Lite-2/README.md) | HCR01 | 2026-09-25 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
-| [HAYLOU Watch Hyper](Haylou-Watch-Hyper/README.md) | HSS02 | 2026-06-12 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch Hyper](Haylou-Watch-Hyper/README.md) | HSS02 | 2026-06-12 | V26.36.001.1.1.1.1.21 (commercial review) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 | [HAYLOU Watch 4S](Haylou-Watch-4S/README.md) | LS26 / HF012 | 2025-05-23 | Unknown / desconhecido (FreeRTOS) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 | [HAYLOU Watch 4](Haylou-Watch-4/README.md) | LS25 / HF011 | 2025-03-12 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 | [HAYLOU Iron Neo](Haylou-Iron-Neo/README.md) | LS28 / HF014 | 2025-02-27 | Unknown / desconhecido (FreeRTOS) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
@@ -133,5 +133,8 @@ O índice e links dos dossiês são gerados juntos e conferidos quanto a caminho
 - [Iron N1](Haylou-Iron-N1/README.md): [V24.23.001.1.1.9.1.31](https://ls-app-file.haylou.com/firmwares/V24.23.001.1.1.9.1.31.zip), HTTP 200, 1 extracted BIN(s). Internal model identity corroborated. / Identidade interna corroborada.
 - [Solar Lite](Haylou-Solar-Lite/README.md): [V23.12.001.1.1.16.11.38](https://ls-app-file.haylou.com/firmwares/V23.12.001.1.1.16.11.38.zip), HTTP 200, 7 extracted BIN(s). Internal model identity corroborated. / Identidade interna corroborada.
 - [Watch S6](Haylou-Watch-S6/README.md): [V24.26.001.2.1.9.1.26](https://ls-app-file.haylou.com/firmwares/V24.26.001.2.1.9.1.26.zip), HTTP 200, 3 extracted BIN(s). Version-matched association; internal model name not confirmed. / Associação por versão; nome interno não confirmado.
+
+- [Watch Hyper](Haylou-Watch-Hyper/README.md): [V26.36.001.1.1.1.1.21](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.21.zip), HTTP 200, CRC OK, one HSS02-named BIN and exact matching commercial version.
+- [Solar Ultra 2](Haylou-Solar-Ultra-2/README.md): [V26.36.001.1.1.1.1.3](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.3.zip), HTTP 200, CRC OK, one HSS02-named BIN; model-attribution conflict, not counted as verified HSR03.
 
 No physical flashing or full flash dump. / Sem gravação física ou dump integral.

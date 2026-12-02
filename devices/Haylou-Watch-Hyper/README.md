@@ -31,19 +31,28 @@ All linked assets above returned HTTP 200 and a PNG signature on 2026-12-02. Ima
 | Model and aliases / Modelo e aliases | HSS02 |
 | FCC ID / Homologação | [2AMQ6-HSS02](https://fccid.io/2AMQ6-HSS02) |
 | FCC action date (not launch) / Data FCC (não lançamento) | 2026-06-12 |
-| Software identification / Identificação de software | Unknown / desconhecido |
+| Software identification / Identificação de software | V26.36.001.1.1.1.1.21 (commercial review / avaliação comercial); V6.0 (FCC sample / amostra FCC) |
 | Evidence type / Tipo de evidência | FCC test and announcement / ensaio e anúncio |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
 
-**English:** Official announcement describes dual-band GPS and offline maps. Earlier search reported generic V6.0 in certification; no independently checked exact firmware string, so not catalogued as OTA.
+**English:** Official announcement describes dual-band GPS and offline maps. FCC V6.0 is a generic test-sample version; the commercial OTA version is separately documented below.
 
-**Português (Brasil):** Anúncio oficial descreve GPS de banda dupla e mapas offline. Pesquisa anterior indicou V6.0 genérico em homologação; sem string exata conferida, portanto não catalogada como OTA.
+**Português (Brasil):** Anúncio oficial descreve GPS de banda dupla e mapas offline. V6.0 é versão genérica da amostra FCC; a OTA comercial é documentada separadamente abaixo.
 
 ## Firmware and protocol / Firmware e protocolo
 
 No verified proprietary Studio protocol or backup for this exact variant; standard GATT may be read if exposed. The advertised version, test-software string or OS entry is not proof of a valid, current OTA. / Sem protocolo proprietário ou backup validado no Studio para esta variante exata; GATT padrão pode ser lido se exposto. String relatada, software de ensaio ou SO não comprova OTA atual válida.
+
+## Public OTA acquisition / Aquisição OTA pública (2026-12-02)
+
+| Version / Versão | Archive bytes | Archive SHA-256 | Extracted BIN | BIN bytes | BIN SHA-256 |
+|---|---:|---|---|---:|---|
+| [V26.36.001.1.1.1.1.21](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.21.zip) | 5701825 | `7e7fc92df01960f2e5639896b453977ffa5e58d194a9a6222df7e79192417caa` | `HSS02_V1.1.21_20260626_ota_firmware.bin` | 5735424 | `82ba31706733c2f329e29f8727d745fee1764741f28889add551bf6c45a90de4` |
+| [V26.36.001.1.1.1.1.3](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.3.zip) | 20184686 | `356f1174bdadfb2146d5fd0b7c9a647bac604cb4f29b28f976c2d455196fd30f` | `HSS02_V1.1.3_ota_full.bin` | 20216832 | `95a1989b178e9256d30fb7bb62ad6a109c0f3273ef2bc978ca0d324a0e10fe1b` |
+
+The .21 archive matches the HSS02 commercial version independently recorded in [the product review](https://chinagadgetsreviews.com/haylou-watch-hyper-unboxing-first-impressions.html) and its member is named HSS02. The .3 archive uses the exact HSR03 FCC test-software string, but its BIN filename identifies HSS02; assignment to HSR03 is unresolved. Both archives were downloaded from the public manufacturer host (HTTP 200), passed ZIP CRC validation and were extracted. Both BINs start with `AOTA` and contain `ats514s_390x450_config_n` at offset 96. No signature verification, physical installation, shared-board equivalence or cross-flash compatibility is established. / A versão .21 coincide com a versão comercial HSS02 e com o nome do BIN; a .3 coincide com a versão de ensaio HSR03, mas seu BIN é nomeado HSS02. A atribuição ao HSR03 permanece incerta. Ambos foram baixados (HTTP 200), passaram CRC e foram extraídos. Cabeçalho AOTA e configuração comum não comprovam equivalência física. Não houve gravação nem validação de assinatura.
 
 ## Photographs and certification / Fotos e homologação
 
