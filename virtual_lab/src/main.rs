@@ -1,0 +1,2 @@
+use ls16_virtual_lab::{Lab,Fault,Settings};
+fn main(){let mut l=Lab::default();let id=l.connect().unwrap();let before=l.snapshot().unwrap();l.inject(Fault::Timeout);println!("SYNTHETIC ONLY: {:?}",l.apply(id,true,Settings{brightness:20,..Settings::default()}));println!("Read before reconcile: {:?}",l.settings());println!("Reconcile: {:?}",l.reconcile());println!("Restore: {:?}",l.restore(id,true,before));}

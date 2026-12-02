@@ -1,0 +1,9 @@
+[package]
+name = "ls16-power-lab-h012"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-virtual-peripheral-h013 = { path = "../virtual_peripheral_h013" }
+ls16-ble-readiness-ble001 = { path = "../ble_readiness_ble001" }
+serde_json = "=1.0.154"

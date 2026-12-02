@@ -1,0 +1,8 @@
+phase,query,payload_hex
+Baseline(0),brightness,64
+Baseline(1),display_duration,0f00
+Baseline(2),get_feature_raise,f8d30000
+Baseline(3),get_feature_aod,f8d30000
+Verify(0),brightness,14
+Verify(1),display_duration,0500
+Verify(2),get_feature_raise,f8930000

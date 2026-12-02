@@ -1,0 +1,37 @@
+[package]
+name = "haylou-studio-universal"
+version = "0.3.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-power-lab-h012 = {path="../power_lab_h012"}
+ls16-history-contracts-h010 = {path="../history_contracts_h010"}
+ls16-protocol-core-v1 = {path="../protocol_core_v1"}
+ls16-config-transactions-h009 = {path="../config_transactions_h009"}
+ls16-core-transport-v2 = {package="ls16-core-transport-v3",path="../core_transport_v3"}
+ls16-protocol-history-v4 = {path="../protocol_history_v4"}
+ls16-protocol-model-legacy = {package="ls16-protocol-model",path="../protocol_model"}
+eframe = {version="=0.32.3",default-features=false,features=["default_fonts","glow"]}
+ls16-device-model = {package="ls16-device-model-h008e-core-r02",path="../device_model_h008e_core_r02"}
+ls16-digital-twin = {path="../digital_twin"}
+ls16-protocol-model = {package="ls16-protocol-model-core-v2",path="../protocol_model_core_v2"}
+ls16-protocol-extended = {package="ls16-protocol-extended-core-v4",path="../protocol_extended_core_v4"}
+ls16-protocol-replay = {package="ls16-protocol-replay-core-v1",path="../protocol_replay_core_v1"}
+ls16-core-transport = {path="../core_transport"}
+serde_json = "1"
+btleplug = "=0.11.8"
+tokio = {version="1.48",features=["rt","time"]}
+sha2 = "=0.10.9"
+ls16-boot-lab-h008d = {path="../boot_lab_h008d"}
+ls16-strict-reader = {path="../strict_reader_ble002_r03"}
+image = {version="=0.25.10",default-features=false,features=["png"]}
+[profile.release]
+opt-level = 2
+strip = true
+
+[[bin]]
+name = "haylou-studio-universal"
+path = "src/main.rs"
+
+[lib]
+name = "ls16_studio"

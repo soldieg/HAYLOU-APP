@@ -1,0 +1,1 @@
+{"scope":"symbolic local loop only","records":42,"all_success_read_calls":42,"all_success_fallback_calls":0,"all_failure_fallback_calls":42,"all_failure_copy_argument_bytes":1532,"all_failure_save_argument_bytes":1576,"all_failure_unmodeled_tail_bytes":44,"all_failure_later_owner_tail_bytes":44,"all_failure_tail_pairs":6,"single_failure_cases":42,"actual_device_operations":0}

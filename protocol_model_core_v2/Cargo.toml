@@ -1,0 +1,16 @@
+[package]
+name = "ls16-protocol-model-core-v2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-protocol-common-v2 = {path="../protocol_common_v2"}
+ls16-protocol-core-v1 = {path="../protocol_core_v1"}
+ls16-device-model = {path="../device_model"}
+ls16-digital-twin = {path="../digital_twin"}
+ls16-core-transport = {path="../core_transport"}
+ls16-protocol-replay = {package="ls16-protocol-replay-core-v1",path="../protocol_replay_core_v1"}
+serde_json = "1"
+
+[lib]
+name = "ls16_protocol_model"

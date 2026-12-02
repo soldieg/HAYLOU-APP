@@ -1,0 +1,10 @@
+[package]
+name = "ls16-core-transport"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ls16-digital-twin = { path = "../digital_twin" }
+ls16-protocol-replay = { path = "../protocol_replay" }
+serde_json = "1"

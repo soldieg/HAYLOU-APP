@@ -1,0 +1,20 @@
+[package]
+name = "ls16-protocol-extended-core-v4"
+version = "0.2.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-protocol-history-v4 = {path="../protocol_history_v4"}
+ls16-protocol-metadata-screen-v3 = {path="../protocol_metadata_screen_v3"}
+ls16-protocol-common-v2 = {path="../protocol_common_v2"}
+ls16-protocol-core-v1 = {path="../protocol_core_v1"}
+ls16-protocol-model = {package="ls16-protocol-model-core-v2",path="../protocol_model_core_v2"}
+ls16-protocol-replay = {package="ls16-protocol-replay-core-v1",path="../protocol_replay_core_v1"}
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+strip = true
+
+[lib]
+name = "ls16_protocol_extended"

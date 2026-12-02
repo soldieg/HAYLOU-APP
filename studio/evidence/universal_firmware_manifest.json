@@ -1,0 +1,61 @@
+{
+    "files":  [
+                  {
+                      "model":  "LS05",
+                      "file":  "V001947.bin",
+                      "relative_path":  "LS05/V001947.bin",
+                      "bytes":  302784,
+                      "sha256":  "8ee6a56f99ea1c005cebf39da92f4d0870b488130213665422e2743f83cddf83",
+                      "header":  "01-00-02-00-03-02-00-04-00-B0-79-00-03-00-20-52-54-4C-38-37-36-32-43-00-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-FF-04",
+                      "role":  "ota_image"
+                  },
+                  {
+                      "model":  "LS11",
+                      "file":  "ctrl_packet.bin",
+                      "relative_path":  "LS11/ctrl_packet.bin",
+                      "bytes":  1127,
+                      "sha256":  "850a9e522a29682eb493674a6a0d5a3305b62392936ffe0f4449e2f50bdea264",
+                      "header":  "D2-04-7B-C2-A7-FC-72-D8-87-79-46-C2-71-C5-08-4A-0A-57-DB-76-77-07-07-1C-FE-45-78-6C-AD-81-0A-F6-8B-5F-92-DE-D9-9A-87-00-B5-72-68-E3-FF-98-14-9D",
+                      "role":  "control_metadata"
+                  },
+                  {
+                      "model":  "LS11",
+                      "file":  "outcom_app.bin",
+                      "relative_path":  "LS11/outcom_app.bin",
+                      "bytes":  1334672,
+                      "sha256":  "034675dd4a0a33b4dfedb03ac413acb13ace8bb25fcd37b4dc8566fccef05983",
+                      "header":  "44-14-90-6C-8A-32-DB-14-C6-6C-05-56-F0-1B-A9-55-A5-8E-79-68-DD-DF-51-FF-85-AF-34-65-3B-60-B9-67-00-00-00-00-10-3C-20-00-00-28-00-00-8F-18-00-00",
+                      "role":  "application_candidate"
+                  },
+                  {
+                      "model":  "LS11",
+                      "file":  "outfont.bin",
+                      "relative_path":  "LS11/outfont.bin",
+                      "bytes":  6681380,
+                      "sha256":  "414bffc21cc9a5f9810f4928f4fb94c7ca63efbea98cc95c98a8966b44ab2f45",
+                      "header":  "93-64-6C-F2-6D-F5-C6-26-54-AF-5B-74-E4-32-9A-D1-C8-46-58-3C-E3-CA-D5-6C-73-D4-A2-A2-B4-8D-C0-6A-00-00-00-00-46-4F-4E-54-01-00-E8-09-1A-D7-00-00",
+                      "role":  "font_resources"
+                  },
+                  {
+                      "model":  "LS11",
+                      "file":  "outres.bin",
+                      "relative_path":  "LS11/outres.bin",
+                      "bytes":  20445044,
+                      "sha256":  "be36a6e1be5eae0151e3e1f05fce5f516b521c2835270c3587e431bc034339bc",
+                      "header":  "13-0E-56-49-4B-9E-52-63-1D-AC-AE-A3-EE-E7-CC-75-53-4B-F4-C6-0B-7E-51-7B-90-D8-32-64-7F-AC-19-CA-00-00-00-00-49-4D-47-5F-05-00-E8-09-1A-D7-00-00",
+                      "role":  "resources"
+                  },
+                  {
+                      "model":  "LS11",
+                      "file":  "V4.21.zip",
+                      "relative_path":  "LS11/V4.21.zip",
+                      "bytes":  25563931,
+                      "sha256":  "8081273bcf7dad56774c673a73ea8b8742aeb5f60b71d8ff0ed5696287b2b804",
+                      "header":  "50-4B-03-04-14-00-00-00-08-00-6B-75-2C-56-AC-8A-C0-94-9D-5C-14-00-90-5D-14-00-0E-00-00-00-6F-75-74-63-6F-6D-5F-61-70-70-2E-62-69-6E-00-45-80-BA",
+                      "role":  "ota_archive"
+                  }
+              ],
+    "schema":  1,
+    "ls05_version":  "V001947",
+    "ls11_version":  "4.21"
+}

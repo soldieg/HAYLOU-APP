@@ -1,0 +1,84 @@
+[
+  {
+    "archive": "V22.07.001.1.1.1.3.46_4_1_code_res_font.zip",
+    "declared_output": 2215200,
+    "chunk_size": 10240,
+    "declared_first_compressed": 6295,
+    "zlib_header": "78da",
+    "prefix_match_sha256_from_32": false,
+    "prefix_match_sha256_from_36": false,
+    "bounded_zlib": {
+      "error": "Error -3 while decompressing data: incorrect data check"
+    },
+    "raw_diagnostic": {
+      "output_bytes": 10876,
+      "eof": true,
+      "end_offset": 6771,
+      "raw_prefix": "10900a20e968061021420710ebcc101023cd1010fd680610ff68061001690610",
+      "computed_adler32": "0xfc75548a",
+      "following_16": "5dd316533b1b000078da9d7a0b785355"
+    },
+    "declared_block_zlib": {
+      "error": "Error -5 while decompressing data: incomplete or truncated stream"
+    }
+  },
+  {
+    "archive": "V22.07.001.1.1.1.3.55_code_res_font_ota.zip",
+    "declared_output": 2220720,
+    "chunk_size": 10240,
+    "declared_first_compressed": 6297,
+    "zlib_header": "78da",
+    "prefix_match_sha256_from_32": false,
+    "prefix_match_sha256_from_36": false,
+    "bounded_zlib": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    "raw_diagnostic": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    "declared_block_zlib": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    }
+  },
+  {
+    "archive": "V22.07.001.1.1.1.4.14_5_1_code_res_font.zip",
+    "declared_output": 2111328,
+    "chunk_size": 10240,
+    "declared_first_compressed": 6284,
+    "zlib_header": "78da",
+    "prefix_match_sha256_from_32": false,
+    "prefix_match_sha256_from_36": false,
+    "bounded_zlib": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    "raw_diagnostic": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    "declared_block_zlib": {
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    }
+  },
+  {
+    "archive": "V22.07.001.1.1.1.4.21_5_1_code_res_font.zip",
+    "declared_output": 2112528,
+    "chunk_size": 10240,
+    "declared_first_compressed": 6287,
+    "zlib_header": "78da",
+    "prefix_match_sha256_from_32": false,
+    "prefix_match_sha256_from_36": false,
+    "bounded_zlib": {
+      "error": "Error -3 while decompressing data: incorrect data check"
+    },
+    "raw_diagnostic": {
+      "output_bytes": 10890,
+      "eof": true,
+      "end_offset": 6763,
+      "raw_prefix": "10900a20e96806101d3a0710138611104b861110fd680610ff68061001690610",
+      "computed_adler32": "0xd92cbdbc",
+      "following_16": "d4fa37082c1b000078da9d5a0d7c5345"
+    },
+    "declared_block_zlib": {
+      "error": "Error -5 while decompressing data: incomplete or truncated stream"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+[package]
+name = "ls16-virtual-peripheral-h013"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-core-transport = { path = "../core_transport" }
+ls16-protocol-core-v1 = { path = "../protocol_core_v1" }
+ls16-ble-readiness-ble001 = { path = "../ble_readiness_ble001" }
+ls16-history-contracts-h010 = { path = "../history_contracts_h010" }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"

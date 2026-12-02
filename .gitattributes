@@ -1,0 +1,6 @@
+# Keep the exact bytes of SHA-256-verified embedded research evidence.
+* text=auto eol=lf
+**/evidence/** -text
+**/src/*hash.txt -text
+*.exe binary
+*.zip binary

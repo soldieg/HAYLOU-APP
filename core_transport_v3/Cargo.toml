@@ -1,0 +1,18 @@
+[package]
+name = "ls16-core-transport-v3"
+version = "0.2.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-device-model-h008e-core-r02 = {path="../device_model_h008e_core_r02"}
+ls16-core-transport = {path="../core_transport"}
+ls16-protocol-core-v1 = {path="../protocol_core_v1"}
+ls16-protocol-history-v4 = {path="../protocol_history_v4"}
+ls16-protocol-extended-core-v4 = {path="../protocol_extended_core_v4"}
+ls16-protocol-model-core-v2 = {path="../protocol_model_core_v2"}
+ls16-virtual-peripheral-h013 = {path="../virtual_peripheral_h013"}
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"
+
+[dev-dependencies]
+ls16-ble-readiness-ble001 = {path="../ble_readiness_ble001"}

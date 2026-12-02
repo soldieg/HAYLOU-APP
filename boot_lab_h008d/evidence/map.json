@@ -1,0 +1,204 @@
+{
+  "scope": "Static application loop, abstract dependency model; no ROM implementation, live data, or physical storage access. Argument roles are supported by SDK and prior diagnostics but external behavior is not proven.",
+  "firmware_sha256": "30c94c2172c9e63a7c8b0dcf4c6f1fc3d2025e2cf128c450a10dc7637bd2da1c",
+  "record_count": 42,
+  "read_copy_bytes": 1532,
+  "fallback_save_argument_bytes": 1576,
+  "equal_sizes": 37,
+  "unequal_sizes": 5,
+  "extra_bytes": 44,
+  "extra_bytes_in_later_records": 44,
+  "overlapping_tail_pairs": 6,
+  "tail_dependencies": [
+    {
+      "record": 12,
+      "read_copy_bytes": 12,
+      "fallback_save_argument_bytes": 16,
+      "extra_bytes": 4,
+      "later_record_byte_counts": {
+        "13": 4
+      }
+    },
+    {
+      "record": 13,
+      "read_copy_bytes": 188,
+      "fallback_save_argument_bytes": 200,
+      "extra_bytes": 12,
+      "later_record_byte_counts": {
+        "14": 12
+      }
+    },
+    {
+      "record": 16,
+      "read_copy_bytes": 168,
+      "fallback_save_argument_bytes": 180,
+      "extra_bytes": 12,
+      "later_record_byte_counts": {
+        "17": 12
+      }
+    },
+    {
+      "record": 30,
+      "read_copy_bytes": 48,
+      "fallback_save_argument_bytes": 60,
+      "extra_bytes": 12,
+      "later_record_byte_counts": {
+        "31": 4,
+        "32": 8
+      }
+    },
+    {
+      "record": 31,
+      "read_copy_bytes": 4,
+      "fallback_save_argument_bytes": 8,
+      "extra_bytes": 4,
+      "later_record_byte_counts": {
+        "32": 4
+      }
+    }
+  ],
+  "local_selected_instructions": [
+    {
+      "address": "0x20d07e8",
+      "bytes": "0025",
+      "assembly": "movs r5, #0"
+    },
+    {
+      "address": "0x20d07ea",
+      "bytes": "05eb850a",
+      "assembly": "add.w sl, r5, r5, lsl #2"
+    },
+    {
+      "address": "0x20d07ee",
+      "bytes": "09eb8a04",
+      "assembly": "add.w r4, sb, sl, lsl #2"
+    },
+    {
+      "address": "0x20d07f2",
+      "bytes": "39f82a00",
+      "assembly": "ldrh.w r0, [sb, sl, lsl #2]"
+    },
+    {
+      "address": "0x20d07f6",
+      "bytes": "82b2",
+      "assembly": "uxth r2, r0"
+    },
+    {
+      "address": "0x20d07f8",
+      "bytes": "a089",
+      "assembly": "ldrh r0, [r4, #0xc]"
+    },
+    {
+      "address": "0x20d07fa",
+      "bytes": "81b2",
+      "assembly": "uxth r1, r0"
+    },
+    {
+      "address": "0x20d07fc",
+      "bytes": "6068",
+      "assembly": "ldr r0, [r4, #4]"
+    },
+    {
+      "address": "0x20d07fe",
+      "bytes": "75f0f6f9",
+      "assembly": "bl #0x2145bee"
+    },
+    {
+      "address": "0x20d0802",
+      "bytes": "60b1",
+      "assembly": "cbz r0, #0x20d081e"
+    },
+    {
+      "address": "0x20d0804",
+      "bytes": "59f82a20",
+      "assembly": "ldr.w r2, [sb, sl, lsl #2]"
+    },
+    {
+      "address": "0x20d0808",
+      "bytes": "2169",
+      "assembly": "ldr r1, [r4, #0x10]"
+    },
+    {
+      "address": "0x20d080a",
+      "bytes": "6068",
+      "assembly": "ldr r0, [r4, #4]"
+    },
+    {
+      "address": "0x20d080c",
+      "bytes": "75f039fb",
+      "assembly": "bl #0x2145e82"
+    },
+    {
+      "address": "0x20d0810",
+      "bytes": "2089",
+      "assembly": "ldrh r0, [r4, #8]"
+    },
+    {
+      "address": "0x20d0812",
+      "bytes": "82b2",
+      "assembly": "uxth r2, r0"
+    },
+    {
+      "address": "0x20d0814",
+      "bytes": "a089",
+      "assembly": "ldrh r0, [r4, #0xc]"
+    },
+    {
+      "address": "0x20d0816",
+      "bytes": "81b2",
+      "assembly": "uxth r1, r0"
+    },
+    {
+      "address": "0x20d0818",
+      "bytes": "6068",
+      "assembly": "ldr r0, [r4, #4]"
+    },
+    {
+      "address": "0x20d081a",
+      "bytes": "75f0fbfa",
+      "assembly": "bl #0x2145e14"
+    },
+    {
+      "address": "0x20d081e",
+      "bytes": "681c",
+      "assembly": "adds r0, r5, #1"
+    },
+    {
+      "address": "0x20d0820",
+      "bytes": "c5b2",
+      "assembly": "uxtb r5, r0"
+    },
+    {
+      "address": "0x20d0822",
+      "bytes": "2a2d",
+      "assembly": "cmp r5, #0x2a"
+    },
+    {
+      "address": "0x20d0824",
+      "bytes": "e1d3",
+      "assembly": "blo #0x20d07ea"
+    },
+    {
+      "address": "0x20d0710",
+      "bytes": "9142",
+      "assembly": "cmp r1, r2"
+    },
+    {
+      "address": "0x20d0732",
+      "bytes": "11f0030f",
+      "assembly": "tst.w r1, #3"
+    },
+    {
+      "address": "0x20d074e",
+      "bytes": "12f0030f",
+      "assembly": "tst.w r2, #3"
+    }
+  ],
+  "zero_read_return_skips_fallback": true,
+  "nonzero_read_return_reaches_copy_and_save_wrappers": true,
+  "save_return_used_for_local_branch": false,
+  "actual_copy_save_semantics_proven": false,
+  "pre_loop_and_post_loop_external_behavior_modeled": false,
+  "physical_backup_verified": false,
+  "new_ble_session": false
+}

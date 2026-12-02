@@ -1,0 +1,11 @@
+[package]
+name = "ls16-protocol-model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+ls16-device-model = {path="../device_model"}
+ls16-digital-twin = {path="../digital_twin"}
+ls16-core-transport = {path="../core_transport"}
+ls16-protocol-replay = {path="../protocol_replay"}
+serde_json = "1"

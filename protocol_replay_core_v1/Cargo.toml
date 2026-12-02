@@ -1,0 +1,13 @@
+[package]
+name = "ls16-protocol-replay-core-v1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ls16-protocol-core-v1 = {path="../protocol_core_v1"}
+serde_json = "1"
+sha2 = "0.10"
+
+[lib]
+name = "ls16_protocol_replay"

@@ -1,0 +1,593 @@
+{
+  "schema_version": 1,
+  "id": "INT-001",
+  "sources": [
+    "INVENTARIO_DUMP_LS16_REV78\\MATRIZ_ESTADOS_REV78.csv",
+    "INVENTARIO_DUMP_LS16_REV79\\MATRIZ_DRIVER_ESTADOS_REV79.csv"
+  ],
+  "scope": "cross-check of CSV source tables only; no binary revalidation, no manifest hash verification, no device test",
+  "status": "pass",
+  "checks": {
+    "unique_cases": true,
+    "complete_pairs": true,
+    "valid_flags": true,
+    "two_flags_per_pair": true,
+    "accepted_pairs_match_driver": true,
+    "driver_unique": true,
+    "driver_physical_false": true,
+    "no_gate_inference_on_blocked": true,
+    "flag_callback_difference_1_to_0": true
+  },
+  "stats": {
+    "cases": 50,
+    "pairs": 25,
+    "accepted_pairs": 13,
+    "blocked_pairs": 12,
+    "write_cases": 26,
+    "no_write_cases": 24,
+    "off_sleep_paths": 8,
+    "wake_paths": 3,
+    "unclassified_paths": 2,
+    "conditional_paths": 6,
+    "physical_effects_verified": 0
+  },
+  "limitations": [
+    "Driver classification attaches to a pair, not a guaranteed callback or physical effect for either mock flag.",
+    "Numeric state labels are not display on/off states.",
+    "No physical effect verified. No executable firmware or transport commands."
+  ],
+  "cases": [
+    {
+      "current": 0,
+      "requested": 0,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 0,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 1,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x10"
+      ],
+      "driver_path_static": "no_direct_path_resolved",
+      "local_gate_static": "not classified",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 1,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x10"
+      ],
+      "driver_path_static": "no_direct_path_resolved",
+      "local_gate_static": "not classified",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 2,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x14"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 2,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x14"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 3,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x18"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 3,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x18"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 4,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 0,
+      "requested": 4,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 0,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x1c"
+      ],
+      "driver_path_static": "no_direct_path_resolved",
+      "local_gate_static": "not classified",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 0,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [],
+      "driver_path_static": "no_direct_path_resolved",
+      "local_gate_static": "not classified",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 1,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 1,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 2,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x14"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 2,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x14"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 3,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 3,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 4,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 1,
+      "requested": 4,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 0,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x20",
+        "0x1c"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "conditional restore flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 0,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x20",
+        "0x1c"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "conditional restore flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 1,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 1,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 2,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 2,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 3,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x18"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 3,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x18"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "conditional entry flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 4,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 2,
+      "requested": 4,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 0,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x24"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "conditional restore flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 0,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x24"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "conditional restore flag",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 1,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 1,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 2,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 2,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 3,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 3,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 4,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 3,
+      "requested": 4,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x4"
+      ],
+      "driver_path_static": "off_sleep_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 0,
+      "mock_flag": 0,
+      "state_write": true,
+      "callback_labels": [
+        "0x0"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 0,
+      "mock_flag": 1,
+      "state_write": true,
+      "callback_labels": [
+        "0x0"
+      ],
+      "driver_path_static": "wake_path",
+      "local_gate_static": "no selected local early-return gate",
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 1,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 1,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 2,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 2,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 3,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 3,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 4,
+      "mock_flag": 0,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    },
+    {
+      "current": 4,
+      "requested": 4,
+      "mock_flag": 1,
+      "state_write": false,
+      "callback_labels": [],
+      "driver_path_static": null,
+      "local_gate_static": null,
+      "physical_effect_verified": false
+    }
+  ]
+}
