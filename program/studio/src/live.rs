@@ -19,7 +19,7 @@ const VERSION:&str="V1.0.0R0.8T0.9H0.0B45";
 type StreamBox=Pin<Box<dyn Stream<Item=ValueNotification>+Send>>;
 type R<T>=Result<T,&'static str>;
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub enum Reading{Text(String),Number(u32),Percent(u32),Seconds(u32),Kilobytes(u32),Flag(bool),Metric(bool),Hour24(bool),Hex(u32),Count(usize)}
+pub enum Reading{Text(String),Number(u32),Percent(u32),Seconds(u32),Kilobytes(u32),Flag(bool),Metric(bool),Hour24(bool),Hex(u32),Count(usize),Ids(Vec<u32>),HeartSample{bpm:u8,unix:u32},Temperature(bool)}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum State{Idle,Locating,Connecting,Connected,Disconnecting,Disconnected,Uncertain}
 #[derive(Clone,Debug)]
@@ -28,29 +28,29 @@ impl Log{
  fn json(&self)->Value{json!({"relative_ms":self.ms,"direction":self.direction,"operation":self.operation,"opcode":self.opcode,"selector":self.selector,"byte_count":self.bytes,"result":self.result})}
 }
 #[derive(Debug)]
-pub enum Event{State(State),Field(&'static str,Reading),Log(Log),Done(&'static str)}
-#[derive(Clone,Copy)]
-enum Query{Base(Kind),Extended(XKind),WatchfaceStorage,ProtocolVersion,AlbumStorage,MapsStorage,MusicStorage,WatchfaceVersion}
+pub enum Event{State(State),Field(&'static str,Reading),Alarms(Vec<Alarm>),Log(Log),Done(&'static str)}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+enum Query{Base(Kind),Extended(XKind),Weather,LatestBpm,AlarmList,WatchfaceStorage,ProtocolVersion,AlbumStorage,MapsStorage,MusicStorage,WatchfaceVersion}
 impl Query{
- fn frame(self)->[u8;7]{match self{Self::Base(k)=>k.request().expect("fixed GET"),Self::Extended(k)=>k.request(),Self::WatchfaceStorage=>[0x6f,0x41,0x70,1,0,15,0x8f],Self::ProtocolVersion=>[0x6f,0x41,0x70,1,0,9,0x8f],Self::AlbumStorage=>[0x6f,0x41,0x70,1,0,4,0x8f],Self::MapsStorage=>[0x6f,0x41,0x70,1,0,14,0x8f],Self::MusicStorage=>[0x6f,0x41,0x70,1,0,3,0x8f],Self::WatchfaceVersion=>[0x6f,0x41,0x70,1,0,10,0x8f]}}
+ fn frame(self)->[u8;7]{match self{Self::Base(k)=>k.request().expect("fixed GET"),Self::Extended(k)=>k.request(),Self::Weather=>[0x6f,0x22,0x70,1,0,1,0x8f],Self::LatestBpm=>[0x6f,0x62,0x70,1,0,1,0x8f],Self::AlarmList=>[0x6f,0x9c,0x70,1,0,3,0x8f],Self::WatchfaceStorage=>[0x6f,0x41,0x70,1,0,15,0x8f],Self::ProtocolVersion=>[0x6f,0x41,0x70,1,0,9,0x8f],Self::AlbumStorage=>[0x6f,0x41,0x70,1,0,4,0x8f],Self::MapsStorage=>[0x6f,0x41,0x70,1,0,14,0x8f],Self::MusicStorage=>[0x6f,0x41,0x70,1,0,3,0x8f],Self::WatchfaceVersion=>[0x6f,0x41,0x70,1,0,10,0x8f]}}
  fn id(self)->&'static str{match self{
  Self::Base(k)=>match k{Kind::Model=>"model",Kind::Firmware=>"firmware",Kind::Battery=>"battery",Kind::Brightness=>"brightness",Kind::Duration=>"duration",Kind::Units=>"units",Kind::TimeFormat=>"time_format",Kind::BatteryState=>"battery_state",Kind::Capabilities=>"capabilities",Kind::WatchfaceId=>"watchface_id",Kind::WatchfaceList=>"watchface_count",Kind::HeartRateInterval=>"heart_interval",Kind::HeartRateAlarm=>"heart_alarm",Kind::FeatureMask=>"feature_mask",_=>"unsupported"},
- Self::Extended(k)=>match k{XKind::DeviceInfoB45=>"module_metadata",XKind::FaceStyles=>"face_styles",XKind::Language=>"language",XKind::SupportedLanguages=>"language_list",XKind::BluetoothIndicator=>"bt_indicator",XKind::Raise=>"raise",XKind::Aod=>"aod",XKind::ReminderCounts=>"reminder_counts",XKind::SocialMask=>"social_mask",_=>"unsupported"},Self::WatchfaceStorage=>"watchface_storage",Self::ProtocolVersion=>"protocol_version",Self::AlbumStorage=>"album_storage",Self::MapsStorage=>"maps_storage",Self::MusicStorage=>"music_storage",Self::WatchfaceVersion=>"watchface_version"}}
+ Self::Extended(k)=>match k{XKind::DeviceInfoB45=>"module_metadata",XKind::FaceStyles=>"face_styles",XKind::Language=>"language",XKind::SupportedLanguages=>"language_list",XKind::BluetoothIndicator=>"bt_indicator",XKind::Raise=>"raise",XKind::Aod=>"aod",XKind::ReminderCounts=>"reminder_counts",XKind::SocialMask=>"social_mask",_=>"unsupported"},Self::Weather=>"weather_unit",Self::LatestBpm=>"latest_bpm",Self::AlarmList=>"alarms",Self::WatchfaceStorage=>"watchface_storage",Self::ProtocolVersion=>"protocol_version",Self::AlbumStorage=>"album_storage",Self::MapsStorage=>"maps_storage",Self::MusicStorage=>"music_storage",Self::WatchfaceVersion=>"watchface_version"}}
 }
 const IDENTITY:[Query;2]=[Query::Base(Kind::Model),Query::Base(Kind::Firmware)];
 // All these exact read-only frames were observed in the local V12 capture corpus.
 // No private profile, account, GPS/location, activity/history, serial, contacts or medical samples.
-const EXTRA:[Query;28]=[
+const EXTRA:[Query;30]=[
  Query::Base(Kind::Battery),Query::Base(Kind::Brightness),Query::Base(Kind::Duration),Query::Base(Kind::Units),Query::Base(Kind::TimeFormat),
  Query::Base(Kind::BatteryState),Query::Base(Kind::Capabilities),Query::Base(Kind::WatchfaceId),Query::Base(Kind::WatchfaceList),
  Query::Base(Kind::HeartRateInterval),Query::Base(Kind::HeartRateAlarm),Query::Base(Kind::FeatureMask),
  Query::Extended(XKind::DeviceInfoB45),Query::Extended(XKind::FaceStyles),Query::Extended(XKind::Language),Query::Extended(XKind::SupportedLanguages),
  Query::Extended(XKind::BluetoothIndicator),Query::Extended(XKind::Raise),Query::Extended(XKind::Aod),Query::Extended(XKind::ReminderCounts),Query::Extended(XKind::SocialMask),
- Query::WatchfaceStorage,Query::ProtocolVersion,Query::AlbumStorage,Query::MapsStorage,Query::MusicStorage,Query::WatchfaceVersion,
+ Query::Weather,Query::LatestBpm,Query::WatchfaceStorage,Query::ProtocolVersion,Query::AlbumStorage,Query::MapsStorage,Query::MusicStorage,Query::WatchfaceVersion,
  // Re-read battery at the end to observe actual latest value.
  Query::Base(Kind::Battery)
 ];
-fn allowed(q:Query)->bool{let f=q.frame();f[0]==0x6f&&f[2]==0x70&&f[3..5]==[1,0]&&f[6]==0x8f&&IDENTITY.iter().chain(EXTRA.iter()).any(|x|x.frame()==f)}
+fn allowed(q:Query)->bool{if !(IDENTITY.iter().chain(EXTRA.iter()).any(|x|*x==q)||q==Query::AlarmList){return false}let f=q.frame();f[0]==0x6f&&f[2]==0x70&&f[3..5]==[1,0]&&f[6]==0x8f&&(IDENTITY.iter().chain(EXTRA.iter()).any(|x|*x==q)||q==Query::AlarmList)}
 fn text_field(b:&[u8])->Option<String>{
  if b.is_empty()||b.len()>80{return None}
  let s=std::str::from_utf8(b).ok()?.trim_end_matches('\0').trim();
@@ -73,9 +73,9 @@ fn fields(q:Query,rx:&[u8])->R<Vec<(&'static str,Reading)>>{
  Data::Hour24(x)=>v.push((id,Reading::Hour24(x))),
  Data::BatteryState{percent,charging,saving}=>{v.push(("battery",Reading::Percent(percent.into())));v.push(("charging",Reading::Flag(charging)));v.push(("saving",Reading::Flag(saving)));},
  Data::Capabilities{words}=>{v.push(("capability_word_1",Reading::Hex(words[0])));v.push(("capability_word_2",Reading::Hex(words[1])));},
- Data::Watchfaces{ids,residual}=>{v.push((id,Reading::Count(ids.len())));if !residual.is_empty(){v.push(("unparsed_watchface_bytes",Reading::Count(residual.len())));}},
+ Data::Watchfaces{ids,residual}=>{v.push((id,Reading::Count(ids.len())));if residual.is_empty(){v.push(("watchface_ids",Reading::Ids(ids.iter().copied().filter(|n|*n>0).collect())));}if !residual.is_empty(){v.push(("unparsed_watchface_bytes",Reading::Count(residual.len())));}},
  Data::HeartAlarm{upper,lower,enabled}=>{v.push(("heart_alarm",Reading::Flag(enabled)));v.push(("heart_alarm_upper",Reading::Number(upper.into())));v.push(("heart_alarm_lower",Reading::Number(lower.into())));},
- Data::Mask{raw,..}=>{v.push((id,Reading::Hex(raw)));v.push(("energy_bit_11",Reading::Flag(raw&(1<<11)!=0)));},
+ Data::Mask{raw,..}=>{v.push((id,Reading::Hex(raw)));v.push(("energy_bit_11",Reading::Flag(raw&(1<<11)!=0)));for (key,bit) in [("pan_vibration",20),("touch_vibration",22),("raise",14),("aod",24),("heart_bit_18",18),("heart_bit_16",16)]{v.push((key,Reading::Flag(raw&(1<<bit)!=0)));}},
  Data::Empty=>return Err("empty_response"),_=>return Err("uninterpreted_response")
  }},
  Query::Extended(_)=>{let d=xinterpret(&tx,rx).map_err(|_|"invalid_response")?;
@@ -90,6 +90,15 @@ fn fields(q:Query,rx:&[u8])->R<Vec<(&'static str,Reading)>>{
  XValue::SocialMask{set_bits,..}=>v.push(("social_mask",Reading::Number(set_bits))),
  _=>return Err("uninterpreted_response")
  }},
+ Query::Weather=>{
+  if !ls16_protocol_replay::frame(rx,0x80)||rx[1]!=0x22{return Err("invalid_response")}
+  match &rx[5..rx.len()-1]{[1,0]=>v.push((id,Reading::Temperature(true))),[1,1]=>v.push((id,Reading::Temperature(false))),[]=>return Err("empty_response"),_=>return Err("uninterpreted_response")}
+ },
+ Query::LatestBpm=>{
+  if !ls16_protocol_replay::frame(rx,0x80)||rx[1]!=0x62{return Err("invalid_response")}
+  match &rx[5..rx.len()-1]{[_,_,a,b,c,d,bpm] if *bpm!=0&&u32::from_le_bytes([*a,*b,*c,*d])!=0=>v.push((id,Reading::HeartSample{bpm:*bpm,unix:u32::from_le_bytes([*a,*b,*c,*d])})),[]=>return Err("empty_response"),_=>return Err("uninterpreted_response")}
+ },
+ Query::AlarmList=>return Err("uninterpreted_response"),
  Query::WatchfaceStorage=>{
   // Ported from the V12 collector's rev38_watchface_storage_strict_sdk_tlv contract.
   if !ls16_protocol_replay::frame(rx,0x80)||rx[1]!=0x41{return Err("invalid_response")}
@@ -170,7 +179,7 @@ async fn standard(p:&Peripheral,s:&Session)->R<()>{
  }
  Ok(())
 }
-async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,q:Query,s:&Session)->R<Vec<(&'static str,Reading)>>{
+async fn read_frames(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,q:Query,s:&Session)->R<Vec<Vec<u8>>>{
  s.check()?;if !allowed(q)||!bounded(5,p.is_connected()).await?{return Err("link_or_allowlist_failure")}
  let f=q.frame();let id=q.id();let op=Some(f[1].into());let sel=Some(f[5]);
  // Drain stale notifications; never associate an old frame with the next request.
@@ -202,12 +211,132 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
   }
   if tokio::time::Instant::now()>=deadline{break}
  }
+ Ok(matches)
+}
+async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,q:Query,s:&Session)->R<Vec<(&'static str,Reading)>>{
+ let f=q.frame();let id=q.id();let op=Some(f[1].into());let sel=Some(f[5]);let matches=read_frames(p,tx,ack,stream,q,s).await?;
  if matches.len()!=1{let e=if matches.is_empty(){"no_response"}else{"ambiguous_response"};s.log("watch_to_pc",id,op,sel,0,e);return Err(e)}
  let v=fields(q,&matches[0]);
  s.log("watch_to_pc",id,op,sel,matches[0].len(),match &v{Ok(_)=>"validated",Err(e)=>*e});
  v
 }
-async fn vendor(p:&Peripheral,s:&Session)->R<()>{
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Action{Read,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
+impl Setting{
+ pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
+ pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
+ pub fn confirmed(self,v:u32)->bool{match self{Self::Brightness=>matches!(v,20|40),Self::Hour24=>v==0,Self::Temperature=>v==1,Self::HeartMode=>false,_=>false}}
+ fn query(self)->Query{match self{Self::Brightness=>Query::Base(Kind::Brightness),Self::Duration=>Query::Base(Kind::Duration),Self::Metric=>Query::Base(Kind::Units),Self::Hour24=>Query::Base(Kind::TimeFormat),Self::Temperature=>Query::Weather,Self::Language=>Query::Extended(XKind::Language),Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>Query::Base(Kind::FeatureMask),Self::HeartMode=>Query::Base(Kind::HeartRateInterval),Self::Watchface=>Query::Base(Kind::WatchfaceId)}}
+ fn bit(self)->Option<u8>{match self{Self::Energy=>Some(11),Self::HeartRealtime=>Some(16),Self::HeartMonitor=>Some(18),Self::Raise=>Some(14),Self::Aod=>Some(24),Self::PanVibration=>Some(20),Self::TouchVibration=>Some(22),_=>None}}
+ pub fn value(self,r:&Reading)->Option<u32>{match (self,r){(Self::Brightness,Reading::Percent(n))|(Self::Duration,Reading::Seconds(n))|(Self::HeartMode,Reading::Number(n))|(Self::Language,Reading::Number(n))|(Self::Watchface,Reading::Number(n))=>Some(*n),(Self::Metric,Reading::Metric(b))|(Self::Hour24,Reading::Hour24(b))|(Self::Temperature,Reading::Temperature(b))=>Some(*b as u32),(Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration,Reading::Flag(b))=>Some(*b as u32),_=>None}}
+ fn payload(self,value:u32)->R<(u8,Vec<u8>)>{
+  if self==Self::Watchface {if value==0{return Err("invalid_setting")}let mut v=vec![2,4];v.extend(value.to_le_bytes());return Ok((0x0f,v))}
+  if !self.choices().contains(&value){return Err("invalid_setting")}
+  let v=value as u8;Ok(match self{Self::Brightness=>(7,vec![v]),Self::Duration=>(0x25,(value as u16).to_le_bytes().to_vec()),Self::Metric=>(0x0c,vec![1-v]),Self::Hour24=>(0x0f,vec![1,1,if v==1{1}else{2}]),Self::Temperature=>(0x22,vec![1,1-v]),Self::Language=>(0x0b,vec![v]),Self::HeartMode=>(0x5c,vec![v]),_ =>(0x90,vec![1,self.bit().ok_or("invalid_setting")?,v])})
+ }
+}
+pub const SETTINGS:[Setting;15]=[Setting::Brightness,Setting::Duration,Setting::Metric,Setting::Hour24,Setting::Temperature,Setting::Language,Setting::Energy,Setting::Raise,Setting::Aod,Setting::PanVibration,Setting::TouchVibration,Setting::HeartRealtime,Setting::HeartMonitor,Setting::HeartMode,Setting::Watchface];
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Alarm{pub id:u8,pub times:Vec<(u8,u8)>,pub week:u8,pub enabled:bool}
+fn decode_alarm(frame:&[u8])->R<(Alarm,Vec<u8>)>{
+ if !ls16_protocol_replay::frame(frame,0x80)||frame[1]!=0x9c{return Err("invalid_response")}
+ let body=&frame[5..frame.len()-1];if body.len()<2||body[1]==0||body.len()>255{return Err("invalid_response")}
+ let mut rest=&body[2..];let(mut times,mut week,mut enabled)=(vec![],None,None);let mut seen=std::collections::BTreeSet::new();
+ while !rest.is_empty(){
+  if rest.len()<2{return Err("invalid_response")}let tag=rest[0];let n=rest[1] as usize;let value=rest.get(2..2+n).ok_or("invalid_response")?;rest=&rest[2+n..];
+  if tag!=4&&!seen.insert(tag){return Err("invalid_response")}
+  match(tag,value){(1,v)=>{std::str::from_utf8(v).map_err(|_|"invalid_response")?;},(2,[w])if *w<128=>week=Some(*w),(3,[_,_,_,_])=>{},(4,[h,m])if *h<24&&*m<60=>times.push((*h,*m)),(5,[u,_])if *u<=4=>{},(6,[on])if *on<=1=>enabled=Some(*on==1),(8,[_])=>{},(1..=6|8,_)=>return Err("invalid_response"),_=>{}}
+ }
+ if times.is_empty(){return Err("invalid_response")}
+ Ok((Alarm{id:body[1],times,week:week.ok_or("invalid_response")?,enabled:enabled.ok_or("invalid_response")?},body.to_vec()))
+}
+fn alarm_list(frames:&[Vec<u8>],expected:usize)->R<Vec<(Alarm,Vec<u8>)>>{
+ if expected==0&&frames.iter().all(|f|ls16_protocol_replay::frame(f,0x80)&&f[1]==0x9c&&f.len()==6){return Ok(vec![])}
+ let mut out=BTreeMap::new();for f in frames{let(a,b)=decode_alarm(f)?;if out.insert(a.id,(a,b)).is_some(){return Err("alarm_list_incomplete")}}
+ if out.len()!=expected{return Err("alarm_list_incomplete")}Ok(out.into_values().collect())
+}
+fn alarm_payload(body:&[u8],id:u8,on:bool)->R<Vec<u8>>{
+ if body.len()<2||body[1]!=id||id==0||body.len()>255{return Err("invalid_setting")}
+ let mut out=body.to_vec();out[0]=1;let mut i=2;let mut found=false;
+ while i<out.len(){if i+2>out.len(){return Err("invalid_setting")}let tag=out[i];let n=out[i+1] as usize;if i+2+n>out.len(){return Err("invalid_setting")}
+  if tag==6{if found||n!=1||out[i+2]>1{return Err("invalid_setting")}out[i+2]=on as u8;found=true}i+=2+n;
+ }
+ if !found{return Err("invalid_setting")}Ok(out)
+}
+async fn alarms(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,s:&Session)->R<Vec<(Alarm,Vec<u8>)>>{
+ let rows=get(p,tx,ack,stream,Query::Extended(XKind::ReminderCounts),s).await?;
+ let count=rows.iter().find_map(|(k,v)|if *k=="alarm_count"{if let Reading::Number(n)=v{Some(*n as usize)}else{None}}else{None}).ok_or("alarm_list_incomplete")?;
+ if count>64{return Err("alarm_list_incomplete")}
+ for(k,v)in rows{s.field(k,v)}
+ let frames=read_frames(p,tx,ack,stream,Query::AlarmList,s).await?;
+ let result=alarm_list(&frames,count);
+ s.log("watch_to_pc","alarms",Some(0x9c),Some(3),frames.iter().map(Vec::len).sum(),if result.is_ok(){"validated"}else{"alarm_list_incomplete"});
+ result
+}
+fn ack_ok(frames:&[Vec<u8>],op:u8)->bool{let codes:Vec<u8>=frames.iter().filter_map(|r|if ls16_protocol_replay::frame(r,0x81)&&r.len()==8&&r[1]==1&&r[5]==op{Some(r[6])}else{None}).collect();codes==[0]}
+async fn set_frame(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,op:u8,payload:&[u8],operation:&'static str,s:&Session)->R<()>{
+ s.check()?;if !bounded(5,p.is_connected()).await?||payload.is_empty()||payload.len()>255{return Err("invalid_setting")}
+ let mut quiet=false;for _ in 0..128{match tokio::time::timeout(Duration::from_millis(100),stream.next()).await{Err(_)=>{quiet=true;break},Ok(None)=>return Err("notification_stream_ended"),Ok(Some(n))=>s.log("watch_to_pc","unassociated_notification",None,None,n.value.len(),"discarded")}}
+ if !quiet{return Err("notification_queue_busy")}
+ let mut f=vec![0x6f,op,0x71,payload.len() as u8,0];f.extend(payload);f.push(0x8f);
+ s.log("pc_to_watch",operation,Some(op.into()),None,f.len(),"set_requested");
+ // From this point an error is not proof that the value was unchanged. Never retry automatically.
+ if bounded(5,p.write(tx,&f,WriteType::WithoutResponse)).await.is_err(){s.log("pc_to_watch",operation,Some(op.into()),None,f.len(),"write_uncertain");return Err("write_uncertain")}
+ s.log("pc_to_watch",operation,Some(op.into()),None,f.len(),"transport_accepted");
+ tokio::time::sleep(Duration::from_millis(200)).await;
+ s.log("pc_to_watch","transport_ack",Some(op.into()),None,1,"write_requested");
+ if bounded(5,p.write(ack,&[3],WriteType::WithoutResponse)).await.is_err(){s.log("pc_to_watch","transport_ack",Some(op.into()),None,1,"write_uncertain");return Err("write_uncertain")}
+ let deadline=tokio::time::Instant::now()+Duration::from_millis(3800);let mut frames=vec![];let mut count=0;
+ loop{match tokio::time::timeout_at(deadline,stream.next()).await{Err(_)=>break,Ok(None)=>return Err("write_uncertain"),Ok(Some(n))=>{count+=1;if count>128||n.value.len()>4096{return Err("write_uncertain")}let matched=n.uuid==ACK&&ls16_protocol_replay::frame(&n.value,0x81)&&n.value.len()==8&&n.value[1]==1&&n.value[5]==op;s.log("watch_to_pc",if matched{operation}else{"unassociated_notification"},if matched{Some(op.into())}else{None},None,n.value.len(),if matched{"candidate"}else{"discarded"});if matched{frames.push(n.value)}}}if tokio::time::Instant::now()>=deadline{break}}
+ if !ack_ok(&frames,op){s.log("watch_to_pc",operation,Some(op.into()),None,0,"write_uncertain");return Err("write_uncertain")}
+ s.log("watch_to_pc",operation,Some(op.into()),None,8,"set_acknowledged");Ok(())
+}
+fn verify_change(setting:Setting,value:u32,before:&Vec<(&'static str,Reading)>,after:&Vec<(&'static str,Reading)>)->R<()>{
+ let actual=after.iter().find_map(|(k,v)|if *k==setting.key(){setting.value(v)}else{None});
+ // A feature toggle must preserve every other bit in the reported mask.
+ if let Some(bit)=setting.bit(){
+  let mask=|rows:&Vec<(&'static str,Reading)>|rows.iter().find_map(|(k,v)|if *k=="feature_mask"{if let Reading::Hex(n)=v{Some(*n)}else{None}}else{None});
+  if !matches!((mask(before),mask(after)),(Some(a),Some(b)) if a&!(1<<bit)==b&!(1<<bit)){return Err("write_uncertain")}
+ }
+ if actual!=Some(value){return Err("write_uncertain")}
+ Ok(())
+}
+async fn apply_setting(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,setting:Setting,value:u32,s:&Session)->R<()>{
+ let(op,payload)=setting.payload(value)?;
+ // Watch face selection is only for an installed nonzero ID from a fresh, complete read.
+ if setting==Setting::Watchface{
+  let ids=get(p,tx,ack,stream,Query::Base(Kind::WatchfaceList),s).await?;
+  if !ids.iter().any(|(k,v)|*k=="watchface_ids"&&matches!(v,Reading::Ids(a) if a.contains(&value))){return Err("invalid_setting")}
+ }
+ let before=get(p,tx,ack,stream,setting.query(),s).await?;
+ let old=before.iter().find_map(|(k,v)|if *k==setting.key(){setting.value(v)}else{None}).ok_or("baseline_unavailable")?;
+ if (setting==Setting::HeartMode&& ![0,10].contains(&old))||(setting==Setting::Language&& ![0,11].contains(&old)){return Err("baseline_unavailable")}
+ if old==value{for(k,v)in before{s.field(k,v)}return Ok(())}
+ set_frame(p,tx,ack,stream,op,&payload,setting.key(),s).await?;
+ let after=match get(p,tx,ack,stream,setting.query(),s).await{Ok(v)=>v,Err(_)=>{s.log("watch_to_pc",setting.key(),Some(op.into()),None,0,"write_uncertain");return Err("write_uncertain")}};
+ if verify_change(setting,value,&before,&after).is_err(){s.log("watch_to_pc",setting.key(),Some(op.into()),None,0,"write_uncertain");return Err("write_uncertain")}
+ for(k,v)in after{s.field(k,v)}
+ s.log("watch_to_pc",setting.key(),Some(op.into()),None,0,"readback_confirmed");Ok(())
+}
+async fn apply_alarm(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut StreamBox,id:u8,on:bool,s:&Session)->R<()>{
+ let before=alarms(p,tx,ack,stream,s).await?;
+ let (alarm,body)=before.iter().find(|(a,_)|a.id==id).ok_or("alarm_list_incomplete")?;
+ if alarm.enabled==on{let _=s.out.send(Event::Alarms(before.into_iter().map(|(a,_)|a).collect()));return Ok(())}
+ let payload=alarm_payload(body,id,on)?;
+ set_frame(p,tx,ack,stream,0x9c,&payload,"alarms",s).await?;
+ let after=alarms(p,tx,ack,stream,s).await.map_err(|_|"write_uncertain")?;
+ if before.len()!=after.len(){s.log("watch_to_pc","alarms",Some(0x9c),None,0,"write_uncertain");return Err("write_uncertain")}
+ for (a,b) in &before{
+  let (_,new)=after.iter().find(|(x,_)|x.id==a.id).ok_or("write_uncertain")?;
+  let expected=if a.id==id{&payload}else{b};
+  if new.get(1..)!=expected.get(1..){s.log("watch_to_pc","alarms",Some(0x9c),None,0,"write_uncertain");return Err("write_uncertain")}
+ }
+ let _=s.out.send(Event::Alarms(after.into_iter().map(|(a,_)|a).collect()));s.log("watch_to_pc","alarms",Some(0x9c),None,0,"readback_confirmed");Ok(())
+}
+async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
  let tx=characteristic(p,VENDOR,TX).ok_or("vendor_characteristic_absent")?;
  let ack=characteristic(p,VENDOR,ACK).ok_or("vendor_characteristic_absent")?;
  if !tx.properties.contains(CharPropFlags::WRITE_WITHOUT_RESPONSE)||!ack.properties.contains(CharPropFlags::WRITE_WITHOUT_RESPONSE)||!ack.properties.intersects(CharPropFlags::NOTIFY|CharPropFlags::INDICATE){return Err("vendor_characteristic_absent")}
@@ -220,6 +349,12 @@ async fn vendor(p:&Peripheral,s:&Session)->R<()>{
    let expected=if i==0{MODEL}else{VERSION};
    if !rows.iter().any(|(_,v)|matches!(v,Reading::Text(x) if x==expected)){return Err("model_or_firmware_not_validated")}
   }
+  match action{
+   Action::Change(setting,value)=>return apply_setting(p,&tx,&ack,&mut stream,setting,value,s).await,
+   Action::AlarmToggle(id,on)=>return apply_alarm(p,&tx,&ack,&mut stream,id,on,s).await,
+   Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
+   Action::Read=>{}
+  }
   for q in EXTRA{
    s.check()?;
    match get(p,&tx,&ack,&mut stream,q,s).await{
@@ -228,12 +363,14 @@ async fn vendor(p:&Peripheral,s:&Session)->R<()>{
     Err(e)=>return Err(e)
    }
   }
+  match alarms(p,&tx,&ack,&mut stream,s).await{Ok(rows)=>{let _=s.out.send(Event::Alarms(rows.into_iter().map(|(a,_)|a).collect()));},Err("alarm_list_incomplete"|"invalid_response"|"empty_response"|"uninterpreted_response"|"no_response"|"ambiguous_response")=>{},Err(e)=>return Err(e)}
   Ok(())
  }.await;
  drop(stream);let close=bounded(5,p.unsubscribe(&ack)).await;s.log("pc_to_watch","unsubscribe_ack",Some(0x8002),None,0,if close.is_ok(){"transport_accepted"}else{"cleanup_unconfirmed"});
  if close.is_err(){return Err("cleanup_unconfirmed")}result
 }
-async fn run(target:&Found,s:&Session)->R<()>{
+async fn run(target:&Found,s:&Session,action:Action)->R<()>{
+ if action!=Action::Read&&target.support!=Support::Ls16{return Err("invalid_setting")}
  let _guard=lock()?;
  let p=locate(target,s).await?;s.check()?;
  if bounded(5,p.is_connected()).await?{return Err("existing_connection")}
@@ -245,19 +382,63 @@ async fn run(target:&Found,s:&Session)->R<()>{
   s.log("watch_to_pc","gatt_service_discovery",None,None,0,"completed");
   s.field("service_count",Reading::Count(p.services().len()));
   s.field("characteristic_count",Reading::Count(p.characteristics().len()));
+  // Read-only capability inspection, not a firmware dump. No arbitrary GATT reads/writes.
+  s.field("readable_characteristics",Reading::Count(p.characteristics().iter().filter(|c|c.properties.contains(CharPropFlags::READ)).count()));
+  s.field("firmware_export_capability_checked",Reading::Flag(true));
+  s.field("firmware_export_method_available",Reading::Flag(false));
   standard(&p,s).await?;
-  if target.support==Support::Ls16{vendor(&p,s).await?}
+  if target.support==Support::Ls16{vendor(&p,s,action).await?}
   Ok(())
  }.await;
  s.state(State::Disconnecting);s.log("pc_to_watch","disconnect",None,None,0,"requested");
  let closed=bounded(10,p.disconnect()).await.is_ok()&&matches!(bounded(5,p.is_connected()).await,Ok(false));
  if closed{s.state(State::Disconnected);s.log("pc_to_watch","disconnect",None,None,0,"confirmed");result}else{s.state(State::Uncertain);s.log("pc_to_watch","disconnect",None,None,0,"cleanup_unconfirmed");Err("cleanup_unconfirmed")}
 }
-pub fn spawn(target:Found,out:Sender<Event>,cancel:Arc<AtomicBool>){
+pub fn spawn(target:Found,out:Sender<Event>,cancel:Arc<AtomicBool>,action:Action){
  std::thread::spawn(move||{
   let s=Session{out,clock:Instant::now(),cancel};
-  let r=match tokio::runtime::Builder::new_current_thread().enable_all().build(){Ok(rt)=>rt.block_on(run(&target,&s)),Err(_)=>Err("runtime_unavailable")};
+  let r=match tokio::runtime::Builder::new_current_thread().enable_all().build(){Ok(rt)=>rt.block_on(run(&target,&s,action)),Err(_)=>Err("runtime_unavailable")};
   let _=s.out.send(Event::Done(r.err().unwrap_or("completed")));
+ });
+}
+
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct RemoteSupport{pub release:String,pub status:String,pub latest:Option<String>,pub references:Vec<String>,pub dump:bool}
+fn lookup_catalog(bytes:&[u8],model:&str)->R<Option<RemoteSupport>>{
+ if bytes.len()>65536{return Err("catalog_invalid")}
+ let v:Value=serde_json::from_slice(bytes).map_err(|_|"catalog_invalid")?;
+ if v["schema"]!=1{return Err("catalog_invalid")}
+ let release=v["release"].as_str().filter(|s|s.len()<=24&&shareable_version(s)).ok_or("catalog_invalid")?;
+ let rows=v["devices"].as_array().filter(|r|r.len()<=100).ok_or("catalog_invalid")?;
+ let mut seen=std::collections::BTreeSet::new();let mut result=None;
+ for row in rows{
+  let code=row["code"].as_str().filter(|s|!s.is_empty()&&s.len()<=40&&s.bytes().all(|b|b.is_ascii_uppercase()||b.is_ascii_digit()||b" /-".contains(&b))).ok_or("catalog_invalid")?;
+  if !seen.insert(code){return Err("catalog_invalid")}
+  let status=row["support"].as_str().filter(|s|matches!(*s,"experimental"|"archive_only"|"generic_only")).ok_or("catalog_invalid")?;
+  let latest=if row["latest_collected_ota"].is_null(){None}else{Some(row["latest_collected_ota"].as_str().filter(|s|shareable_version(s)||s.strip_prefix('B').is_some_and(|n|!n.is_empty()&&n.len()<=8&&n.bytes().all(|b|b.is_ascii_digit()))).ok_or("catalog_invalid")?.to_string())};
+  let mut references=Vec::new();
+  if let Some(refs)=row["research_version_references"].as_array(){
+   if refs.len()>10{return Err("catalog_invalid")}
+   for v in refs{let t=v.as_str().filter(|x|!x.is_empty()&&x.len()<=60&&x.bytes().all(|b|b.is_ascii_alphanumeric()||b"._-".contains(&b))).ok_or("catalog_invalid")?;references.push(t.to_owned());}
+  }
+  let dump=row["physical_dump"].as_bool().ok_or("catalog_invalid")?;
+  if model.ends_with(&format!("({code})")){result=Some(RemoteSupport{release:release.to_owned(),status:status.to_owned(),latest,references,dump});}
+ }
+ Ok(result)
+}
+pub fn fetch_catalog(model:String,sender:Sender<R<Option<RemoteSupport>>>){
+ std::thread::spawn(move||{
+  let r=(||->R<Option<RemoteSupport>>{
+   use std::process::{Command,Stdio};
+   // Fixed URL: no device identifiers or settings are transmitted. Remote data
+   // is display-only and never expands the local command allowlist.
+   let mut cmd=Command::new("curl.exe");
+   cmd.args(["--disable","--silent","--fail","--max-time","8","--connect-timeout","4","--max-filesize","65536","--proto","=https","https://raw.githubusercontent.com/soldieg/HAYLOU-APP/main/supported-devices.json"]).stdin(Stdio::null()).stderr(Stdio::null()).stdout(Stdio::piped());
+   #[cfg(windows)]{use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
+   let output=cmd.output().map_err(|_|"catalog_unavailable")?;
+   if !output.status.success(){return Err("catalog_unavailable")}
+   lookup_catalog(&output.stdout,&model)
+  })();let _=sender.send(r);
  });
 }
 pub fn history(model:&str)->Option<(&'static str,&'static str)>{
@@ -295,7 +476,7 @@ pub fn export(root:&Path,target:&Found,values:&BTreeMap<&'static str,Reading>,lo
  let digest=format!("{:x}",Sha256::digest(&bin));
  let v=json!({"schema":"haylou-communication-metadata-v1","model":safe_model(target),"firmware":known_version(values),
   "latest_collected_ota":history(&target.model).map(|x|x.0),"source":"direct_selected_device_ble_session","firmware_dump":false,
-  "binary_format":"HAYLOG v1 communication metadata, not firmware","binary_sha256":digest,"communication":log.iter().map(Log::json).collect::<Vec<_>>()});
+  "firmware_extraction":{"method":"gatt_capability_inventory_only","capability_scan_completed":matches!(values.get("firmware_export_capability_checked"),Some(Reading::Flag(true))),"verified_export_method_available":false,"physical_dump":false},"binary_format":"HAYLOG v1 communication metadata, not firmware","binary_sha256":digest,"summary":{"read_requests":summary(log).0,"validated_results":summary(log).1,"confirmed_changes":summary(log).2,"unresolved_events":summary(log).3},"communication":log.iter().map(Log::json).collect::<Vec<_>>()});
  fs::create_dir_all(root).map_err(|_|"export_failed")?;
  let stamp=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_|"export_failed")?.as_nanos();
  let dir=root.join(format!("session-{stamp}"));let stage=root.join(format!(".staging-{stamp}"));
@@ -309,8 +490,16 @@ pub fn export(root:&Path,target:&Found,values:&BTreeMap<&'static str,Reading>,lo
  if result.is_err(){let _=fs::remove_dir_all(&stage);}result?;Ok(dir)
 }
 fn pct(s:&str)->String{s.bytes().map(|b|if b.is_ascii_alphanumeric()||b"-_.~".contains(&b){(b as char).to_string()}else{format!("%{b:02X}")}).collect()}
+pub fn summary(log:&[Log])->(usize,usize,usize,usize){
+ let gets=log.iter().filter(|r|r.result=="get_requested"||r.result=="read_requested").count();
+ let valid=log.iter().filter(|r|r.result=="validated").count();
+ let confirmed=log.iter().filter(|r|r.result=="readback_confirmed").count();
+ let unresolved=log.iter().filter(|r|matches!(r.result,"empty_response"|"no_response"|"invalid_response"|"uninterpreted_response"|"ambiguous_response"|"alarm_list_incomplete"|"write_uncertain"|"timeout"|"transport_error")).count();
+ (gets,valid,confirmed,unresolved)
+}
 pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
- let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available**\n- Communication events: {}\n- Application: Haylou Studio Universal 0.4.0\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
+ let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.5.0\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
+ let (gets,valid,confirmed,unresolved)=summary(log);text.push_str(&format!("Summary: {gets} read requests; {valid} validated replies/list results; {confirmed} changes confirmed by readback; {unresolved} unresolved events.\\n\\n"));
  text.push_str("| relative ms | direction | operation | opcode | selector | bytes | result |\n|---:|---|---|---|---|---:|---|\n");
  for r in log.iter().take(160){text.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} |\n",r.ms,r.direction,r.operation,r.opcode.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.selector.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.bytes,r.result))}
  if log.len()>160{text.push_str("\nOnly the first 160 events are included here; the full reviewed communication.zip can be attached manually.\n");}
@@ -349,19 +538,40 @@ pub fn issue_url(target:&Found,values:&BTreeMap<&'static str,Reading>)->String{
  format!("https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml&title={}&model={}&firmware={}&source={}",pct(&format!("[Device support] {model}")),pct(model),pct(fw),pct(&source))
 }
 pub fn selfcheck()->bool{
- EXTRA.iter().chain(IDENTITY.iter()).all(|q|allowed(*q))&&history("Solar (LS05)").is_some()&&history("Unknown").is_none()
+ SETTINGS.iter().all(|s|s.choices().iter().all(|v|s.payload(*v).is_ok()))&&Setting::Brightness.payload(0).is_err()&&Setting::Language.payload(99).is_err()&&
+ EXTRA.iter().chain(IDENTITY.iter()).all(|q|allowed(*q))&&allowed(Query::AlarmList)&&!allowed(Query::Base(Kind::WeatherAmbiguous))&&history("Solar (LS05)").is_some()&&history("Unknown").is_none()
 }
 #[cfg(test)]mod tests{
  use super::*;
  fn rx(q:Query,b:&[u8])->Vec<u8>{let mut r=vec![0x6f,q.frame()[1],0x80];r.extend((b.len() as u16).to_le_bytes());r.extend(b);r.push(0x8f);r}
- #[test]fn safe_get_plan(){assert!(selfcheck());assert!(!allowed(Query::Extended(XKind::DeviceId)));assert!(!allowed(Query::Extended(XKind::UserProfile)));assert!(!allowed(Query::Base(Kind::WeatherAmbiguous)));}
+ #[test]fn safe_get_plan(){assert!(selfcheck());assert!(!allowed(Query::Extended(XKind::DeviceId)));assert!(!allowed(Query::Extended(XKind::UserProfile)));assert!(!allowed(Query::Base(Kind::WeatherAmbiguous)));assert!(allowed(Query::Weather));assert!(allowed(Query::LatestBpm));assert!(allowed(Query::AlarmList));}
  #[test]fn actual_decoders(){let q=Query::Base(Kind::Brightness);assert_eq!(fields(q,&rx(q,&[73])).unwrap(),vec![("brightness",Reading::Percent(73))]);assert!(fields(q,&rx(q,&[101])).is_err());assert!(fields(q,&rx(q,&[])).is_err());}
  #[test]fn mask_partial(){let q=Query::Extended(XKind::Raise);assert_eq!(fields(q,&rx(q,&[0,0x40,0,0])).unwrap()[0],("raise",Reading::Flag(true)));}
  #[test]fn storage_strict(){let q=Query::WatchfaceStorage;assert_eq!(fields(q,&rx(q,&[15,2,0x34,0x12])).unwrap(),vec![("watchface_storage",Reading::Kilobytes(4660))]);assert!(fields(q,&rx(q,&[15,1,0,15,1,1])).is_err());assert!(fields(q,&rx(q,&[])).is_err());assert!(fields(q,&rx(q,&[14,1,1])).is_err());}
  #[test]fn no_fabricated_storage(){let q=Query::MusicStorage;assert_eq!(fields(q,&rx(q,&[])),Err("empty_response"));assert_eq!(fields(q,&rx(q,&[3,1,4])),Err("uninterpreted_response"));}
  #[test]fn zip_metadata(){let b=zip_pair(&[("communication.bin",b"hello"),("communication.json",b"{}")]);assert_eq!(&b[..4],b"PK\x03\x04");assert_eq!(&b[b.len()-22..b.len()-18],b"PK\x05\x06");assert_eq!(crc32(b"123456789"),0xcbf43926);}
+ #[test]fn local_health_and_temperature(){
+ let b=Query::LatestBpm;assert_eq!(fields(b,&rx(b,&[1,2,10,0,0,0,73])).unwrap(),vec![("latest_bpm",Reading::HeartSample{bpm:73,unix:10})]);
+ assert!(fields(b,&rx(b,&[1,2,0,0,0,0,73])).is_err());let q=Query::Weather;assert_eq!(fields(q,&rx(q,&[1,0])).unwrap(),vec![("weather_unit",Reading::Temperature(true))]);assert!(fields(q,&rx(q,&[1,3])).is_err());
+ }
+ #[test]fn settings_allowlist(){assert_eq!(Setting::Brightness.payload(40).unwrap(),(7,vec![40]));assert!(Setting::Brightness.payload(0).is_err());assert!(Setting::Duration.payload(99).is_err());assert_eq!(Setting::Metric.payload(1).unwrap(),(12,vec![0]));assert_eq!(Setting::Hour24.payload(0).unwrap(),(15,vec![1,1,2]));assert_eq!(Setting::Raise.payload(1).unwrap(),(0x90,vec![1,14,1]));assert_eq!(Setting::Language.payload(11).unwrap(),(0x0b,vec![11]));assert!(Setting::Language.payload(99).is_err());assert_eq!(Setting::Energy.payload(1).unwrap(),(0x90,vec![1,11,1]));assert!(Setting::Watchface.payload(0).is_err());}
+ #[test]fn readback_gate(){
+ let a=vec![("brightness",Reading::Percent(20))];let b=vec![("brightness",Reading::Percent(40))];
+ assert!(verify_change(Setting::Brightness,40,&a,&b).is_ok());assert!(verify_change(Setting::Brightness,60,&a,&b).is_err());
+ let x=vec![("raise",Reading::Flag(false)),("feature_mask",Reading::Hex(3))];
+ let y=vec![("raise",Reading::Flag(true)),("feature_mask",Reading::Hex(3|(1<<14)))];
+ let z=vec![("raise",Reading::Flag(true)),("feature_mask",Reading::Hex(2|(1<<14)))];
+ assert!(verify_change(Setting::Raise,1,&x,&y).is_ok());assert!(verify_change(Setting::Raise,1,&x,&z).is_err());
+ }
+ #[test]fn ack_strict(){let a=vec![0x6f,1,0x81,2,0,7,0,0x8f];assert!(ack_ok(&[a.clone()],7));assert!(!ack_ok(&[a.clone(),a.clone()],7));assert!(!ack_ok(&[a.clone()],8));let mut b=a;b[6]=1;assert!(!ack_ok(&[b],7));}
+ #[test]fn alarm_preserves_fields(){let b=vec![2,9,0,1,4,2,1,31,4,2,7,30,6,1,0,8,1,10];let mut rx=vec![0x6f,0x9c,0x80,b.len() as u8,0];rx.extend(&b);rx.push(0x8f);let(a,raw)=decode_alarm(&rx).unwrap();assert_eq!(a.times,vec![(7,30)]);assert!(!a.enabled);let mut want=b;want[0]=1;want[14]=1;assert_eq!(alarm_payload(&raw,9,true).unwrap(),want);assert!(alarm_list(&[rx.clone(),rx],2).is_err());}
+ #[test]fn public_catalog_is_display_only(){
+ let b=include_bytes!("../../../supported-devices.json");
+ let r=lookup_catalog(b,"Solar Plus / RT3 (LS16)").unwrap().unwrap();assert_eq!(r.latest.as_deref(),Some("B45"));assert!(!r.dump);
+ assert!(lookup_catalog(b,"Haylou").unwrap().is_none());assert!(lookup_catalog(b,"Solar LS05-1 (research variant) (LS05-1)").unwrap().unwrap().latest.is_none());assert!(lookup_catalog(b,"RS4 (LS12)").unwrap().unwrap().references.contains(&"V21.05.010.2.1.1.4.30".to_owned()));assert!(lookup_catalog(b"{}", "Solar (LS05)").is_err());
+ }
  #[test]fn standard_uuid(){assert_eq!(short_uuid(0x2a26).to_string(),"00002a26-0000-1000-8000-00805f9b34fb");}
  #[test]fn version_filter(){assert!(shareable_version(VERSION));assert!(shareable_version("4.21"));assert!(!shareable_version("Alice@home"));assert!(!shareable_version("PrivateName123"));}
- #[test]fn private_export(){let t=Found{label:"Haylou Alice".into(),model:"Haylou".into(),support:Support::Unknown,address:"02:00:00:00:00:16".into()};let mut v=BTreeMap::new();v.insert("standard_firmware",Reading::Text("4.21".into()));v.insert("manufacturer",Reading::Text("secret-user".into()));let l=vec![Log{ms:42,direction:"pc_to_watch",operation:"battery",opcode:Some(8),selector:Some(0),bytes:7,result:"get_requested"}];
- let root=std::env::temp_dir().join(format!("haylou-live-test-{}",std::process::id()));let d=export(&root,&t,&v,&l).unwrap();let j=fs::read_to_string(d.join("communication.json")).unwrap();assert!(!j.contains("Alice")&&!j.contains("02:00")&&!j.contains("secret-user"));assert_eq!(serde_json::from_str::<Value>(&j).unwrap()["firmware_dump"],false);assert!(fs::read(d.join("communication.bin")).unwrap().starts_with(b"HAYLOG\x01"));assert!(!issue_url(&t,&v).contains("Alice"));let report=issue_report(&t,&v,&l);assert!(!report.contains("Alice")&&!report.contains("secret-user")&&!report.contains("02:00"));fs::remove_dir_all(root).unwrap();}
+ #[test]fn private_export(){let t=Found{label:"Haylou Alice".into(),model:"Haylou".into(),support:Support::Unknown,address:"02:00:00:00:00:16".into()};let mut v=BTreeMap::new();v.insert("standard_firmware",Reading::Text("4.21".into()));v.insert("manufacturer",Reading::Text("secret-user".into()));v.insert("latest_bpm",Reading::HeartSample{bpm:213,unix:1234567890});let l=vec![Log{ms:42,direction:"pc_to_watch",operation:"battery",opcode:Some(8),selector:Some(0),bytes:7,result:"get_requested"}];
+ let root=std::env::temp_dir().join(format!("haylou-live-test-{}",std::process::id()));let d=export(&root,&t,&v,&l).unwrap();let j=fs::read_to_string(d.join("communication.json")).unwrap();assert!(!j.contains("Alice")&&!j.contains("02:00")&&!j.contains("secret-user")&&!j.contains("1234567890")&&!j.contains("213"));assert_eq!(serde_json::from_str::<Value>(&j).unwrap()["firmware_dump"],false);assert!(fs::read(d.join("communication.bin")).unwrap().starts_with(b"HAYLOG\x01"));assert!(!issue_url(&t,&v).contains("Alice"));let report=issue_report(&t,&v,&l);assert!(!report.contains("Alice")&&!report.contains("secret-user")&&!report.contains("02:00"));fs::remove_dir_all(root).unwrap();}
 }

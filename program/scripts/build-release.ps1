@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $repo=Split-Path $root
 $target=Join-Path $repo 'target'
-$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.4.0'
+$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.5.0'
 $env:CARGO_TARGET_DIR=$target
 $flags=@("--remap-path-prefix=$env:USERPROFILE=/user","--remap-path-prefix=$repo=/source")
 $env:CARGO_ENCODED_RUSTFLAGS=$flags -join [char]31
@@ -17,7 +17,7 @@ Invoke-Cargo 'strict_reader_ble002_r03' @('test','--release','--locked')
 Invoke-Cargo 'studio' @('test','--release','--locked')
 Invoke-Cargo 'studio' @('build','--release','--locked')
 New-Item -ItemType Directory -Force -Path $dist|Out-Null
-Copy-Item -LiteralPath (Join-Path $target 'release\haylou-studio-universal.exe'),(Join-Path $repo 'README.md'),(Join-Path $repo 'LICENSE') -Destination $dist -Force
+Copy-Item -LiteralPath (Join-Path $target 'release\haylou-studio-universal.exe'),(Join-Path $repo 'README.md'),(Join-Path $repo 'LICENSE'),(Join-Path $repo 'SUPPORTED_DEVICES.md'),(Join-Path $repo 'supported-devices.json') -Destination $dist -Force
 & (Join-Path $dist 'haylou-studio-universal.exe') --self-test
 if($LASTEXITCODE -ne 0){throw 'Live self-test failed'}
 Get-ChildItem -LiteralPath $dist -File -Filter '*.exe'|ForEach-Object {"$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"}|Set-Content -LiteralPath (Join-Path $dist 'SHA256SUMS.txt') -Encoding ASCII

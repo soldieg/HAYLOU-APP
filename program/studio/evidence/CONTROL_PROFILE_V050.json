@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "profile": {
+    "model": "LS16002",
+    "firmware": "V1.0.0R0.8T0.9H0.0B45"
+  },
+  "historical_ack_readback": [
+    {
+      "field": "brightness",
+      "value": 40,
+      "ack": 0,
+      "readback": 40
+    },
+    {
+      "field": "brightness",
+      "value": 20,
+      "ack": 0,
+      "readback": 20
+    },
+    {
+      "field": "time_format",
+      "value": "12h",
+      "ack": 0,
+      "readback": "12h"
+    },
+    {
+      "field": "weather_unit",
+      "value": "C",
+      "ack": 0,
+      "readback": "C"
+    }
+  ],
+  "sources": [
+    "legacy V12 collector setting_requests / DisplaySetting / resource_controls",
+    "local V12 communication capture records: SET ACK and immediately following GET readback",
+    "SDK SetLanguage, SetUnit, SetTimeFormat, SetFeatureSwitch and SetDisplayDuration request construction; not redistributed",
+    "legacy decode_alarm_list / alarm_toggle_payload: fixture-based only",
+    "H017 R03: OTA provenance, not installed physical dump"
+  ],
+  "experimental": [
+    "brightness other offered values",
+    "24h format",
+    "Fahrenheit",
+    "metric/imperial",
+    "display duration",
+    "language",
+    "energy saving",
+    "raise to wake",
+    "always-on display",
+    "pan/touch vibration",
+    "heart monitor flags and interval mode",
+    "existing installed watchface selection",
+    "existing alarm toggle"
+  ],
+  "limits": [
+    "new public runtime not physically validated",
+    "alarm creation/deletion and bulk replacement not implemented; SDK patch replaces list and renumbers entries",
+    "full language list opaque on B45",
+    "Bluetooth indicator is state, not a validated setter",
+    "full firmware dump unavailable; GATT capability inventory only",
+    "no SET on unknown models or versions"
+  ],
+  "privacy": "No raw packets, device addresses, names, health measurements, alarm content or personal captures in this evidence."
+}

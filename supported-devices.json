@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "release": "0.5.0",
+  "research_index_commit": "ed07691",
+  "devices": [
+    {
+      "code": "LS16",
+      "name": "Solar Plus / RT3",
+      "support": "experimental",
+      "latest_collected_ota": "B45",
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS05",
+      "name": "Solar",
+      "support": "archive_only",
+      "latest_collected_ota": "V001947",
+      "research_version_references": [
+        "RH192IBV003868"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS11",
+      "name": "RS4 Plus",
+      "support": "archive_only",
+      "latest_collected_ota": "4.21",
+      "research_version_references": [
+        "V22.07.006.1.1.1.5.5"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS01",
+      "name": "Smart Watch",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V9"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS02",
+      "name": "Smart Watch 2",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "RH208DV000924",
+        "V003416"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS04",
+      "name": "RS3",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS05S",
+      "name": "RT",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V21.01.004.2.1.1.3.51"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS09A",
+      "name": "GS",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS09B",
+      "name": "GST",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS10",
+      "name": "RT2",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS12",
+      "name": "RS4",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V21.05.010.2.1.1.4.25",
+        "V21.05.010.2.1.1.4.30"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS13",
+      "name": "GST Lite",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "R001",
+      "name": "Solar Lite",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V23.12.001.1.1.16.11.38"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "S001 / HF001",
+      "name": "Watch 2 Pro",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V23.19.001.1.1.1.1.3"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS17",
+      "name": "RS4 Max",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V23.14.016.1.1.1.1.24"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "R002",
+      "name": "Watch R8",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "0.0.4",
+        "0.0.7"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "S002",
+      "name": "Watch S8",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS18",
+      "name": "Solar Pro",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "LS18_B04"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS19",
+      "name": "RS5",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V23.17.001.1.1.1.1.2"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS21 / HF008",
+      "name": "Solar Neo",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V24.19.001.1.1.9.1.48"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS20 / HF004",
+      "name": "Solar 5",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V24.18.001.1.1.1.1.5"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS24 / HF006",
+      "name": "Iron N1",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V24.23.001.1.1.9.1.31"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS23 / HF009",
+      "name": "Solar Ultra",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V24.24.001.1.1.1.11.69"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "S003 / HF010",
+      "name": "Watch S6",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "V24.26.001.2.1.9.1.26"
+      ],
+      "physical_dump": false
+    },
+    {
+      "code": "LS25 / HF011",
+      "name": "Watch 4",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS28 / HF014",
+      "name": "Iron Neo",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS26 / HF012",
+      "name": "Watch 4S",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS30",
+      "name": "Vibe",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HCR01",
+      "name": "Solar Lite 2",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HCS02",
+      "name": "Watch 3",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HSR01",
+      "name": "Solar Neo 2",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HCS04",
+      "name": "Watch Faro",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HSS02",
+      "name": "Watch Hyper",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HPS02",
+      "name": "Velo",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HF002",
+      "name": "GTS (catalog candidate)",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "HF003",
+      "name": "GTR (catalog candidate)",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS15",
+      "name": "RT3 LS15 (research variant)",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS11-551",
+      "name": "RS4 Plus LS11-551 (research variant)",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [],
+      "physical_dump": false
+    },
+    {
+      "code": "LS05-1",
+      "name": "Solar LS05-1 (research variant)",
+      "support": "generic_only",
+      "latest_collected_ota": null,
+      "research_version_references": [
+        "RH192IBV003006"
+      ],
+      "physical_dump": false
+    }
+  ]
+}

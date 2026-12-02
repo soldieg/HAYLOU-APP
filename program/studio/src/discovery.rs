@@ -24,13 +24,15 @@ const MODELS:&[(&str,&str,&[&str])]=&[
  ("HSR01","Solar Neo 2",&["HSR01","SOLAR NEO 2"]),("HCS04","Watch Faro",&["HCS04","WATCH FARO","FARO"]),
  ("HSS02","Watch Hyper",&["HSS02","WATCH HYPER","HYPER"]),("HPS02","Velo",&["HPS02","VELO"]),
  ("HF002","GTS (catalog candidate)",&["HF002","GTS"]),("HF003","GTR (catalog candidate)",&["HF003","GTR"]),
- ("LS21Y","Runner (catalog candidate)",&["LS21Y","RUNNER"])
+ ("LS15","RT3 LS15 (research variant)",&["LS15","HAYLOULS15","RT3 LS15"]),
+ ("LS11-551","RS4 Plus LS11-551 (research variant)",&["LS11 551","RS4 PLUS LS11 551"]),
+ ("LS05-1","Solar LS05-1 (research variant)",&["LS05 1","SOLAR LS05 1"])
 ];
 fn support(code:&str)->Support{match code{"LS16"=>Support::Ls16,"LS05"|"LS11"=>Support::Offline,_=>Support::Unsupported}}
 fn normalized(s:&str)->String{s.to_ascii_uppercase().split(|c:char|!c.is_ascii_alphanumeric()).filter(|s|!s.is_empty()).collect::<Vec<_>>().join(" ")}
 fn classify(s:&str)->Option<(String,Support)>{
  let n=normalized(s);let brand=n.split_whitespace().any(|v|v=="HAYLOU");let exact=n.strip_prefix("HAYLOU ").unwrap_or(&n);
- for &(code,name,aliases) in MODELS{for &a in aliases{if exact==a && (brand||a.starts_with("LS")||a.starts_with("HF")||a.starts_with("HC")||a.starts_with("HS")||a.starts_with("HP")){return Some((format!("{name} ({code})"),support(code)));}}}
+ for &(code,name,aliases) in MODELS{for &a in aliases{if exact==a && (brand||a.starts_with("LS")||a.starts_with("HF")||a.starts_with("HC")||a.starts_with("HS")||a.starts_with("HP")||a=="HAYLOULS15"){return Some((format!("{name} ({code})"),support(code)));}}}
  if brand{Some(("Haylou".into(),Support::Unknown))}else{None}
 }
 fn status(s:Support)->&'static str{match s{Support::Ls16=>tr("LS16: leitura experimental B45","LS16: experimental B45 reader"),Support::Offline=>tr("Firmware no acervo; protocolo físico pendente","Firmware archived; physical protocol pending"),Support::Unsupported=>tr("Modelo reconhecido; sem suporte","Recognized model; not supported"),Support::Unknown=>tr("Haylou detectado; modelo desconhecido","Haylou detected; unknown model")}}
@@ -76,9 +78,9 @@ impl Panel{
     if ui.add_enabled(!self.busy(),egui::Button::new(tr("Selecionar","Select"))).clicked(){selected=Some(row.clone());}
    });
   }
-  ui.separator();ui.collapsing(tr("Catálogo de modelos (37 entradas)","Model catalog (37 entries)"),|ui|{for &(code,name,_) in MODELS{ui.label(format!("{code} | {name} | {}",status(support(code))));}});
+  ui.separator();ui.collapsing(tr("Catálogo de modelos (39 entradas)","Model catalog (39 entries)"),|ui|{for &(code,name,_) in MODELS{ui.label(format!("{code} | {name} | {}",status(support(code))));}});
   ui.small(tr("Identificação pelo nome e código anunciado; não comprova identidade ou compatibilidade. Modelos desconhecidos recebem apenas leituras GATT padrão após autorização.","Identification by advertised name and model code, not proof of identity or compatibility. Unknown devices only receive standard GATT reads after authorization."));
   selected
  }
 }
-#[cfg(test)]mod tests{use super::*;#[test]fn exact_names(){assert_eq!(classify("HAYLOU Solar Plus").unwrap().1,Support::Ls16);assert_eq!(classify("Haylou Solar Lite 2").unwrap().1,Support::Unsupported);assert_eq!(classify("Haylou RS4 Plus").unwrap().1,Support::Offline);assert_eq!(classify("Haylou New Model").unwrap().1,Support::Unknown);assert!(classify("other Solar").is_none());assert_eq!(classify("LS16").unwrap().1,Support::Ls16)}#[test]fn distinct_catalog(){assert_eq!(MODELS.len(),37);let mut ids=std::collections::HashSet::new();for &(code,_,_) in MODELS{assert!(ids.insert(code));}}}
+#[cfg(test)]mod tests{use super::*;#[test]fn exact_names(){assert_eq!(classify("HAYLOU Solar Plus").unwrap().1,Support::Ls16);assert_eq!(classify("Haylou Solar Lite 2").unwrap().1,Support::Unsupported);assert_eq!(classify("Haylou RS4 Plus").unwrap().1,Support::Offline);assert_eq!(classify("Haylou New Model").unwrap().1,Support::Unknown);assert!(classify("other Solar").is_none());assert_eq!(classify("LS16").unwrap().1,Support::Ls16);assert_eq!(classify("HAYLOU LS15").unwrap().1,Support::Unsupported);assert_eq!(classify("HAYLOU LS11-551").unwrap().1,Support::Unsupported);assert_eq!(classify("HAYLOU LS05-1").unwrap().1,Support::Unsupported);assert_eq!(classify("HAYLOU RUNNER").unwrap().1,Support::Unknown)}#[test]fn distinct_catalog(){assert_eq!(MODELS.len(),39);let mut ids=std::collections::HashSet::new();for &(code,_,_) in MODELS{assert!(ids.insert(code));}}}

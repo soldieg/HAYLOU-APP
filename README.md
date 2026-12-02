@@ -1,81 +1,102 @@
 # Haylou Studio Universal
 
-Independent, open-source Windows tool for **reading real Haylou smartwatches over Bluetooth LE**. No simulated device, fictional values, or virtual smartwatch is exposed in the application.
+Independent, open-source Windows application for reading and controlling real Haylou smartwatches over Bluetooth LE. No virtual smartwatch or fictional device values.
 
-[Download latest release](https://github.com/soldieg/HAYLOU-APP/releases/latest) · [Request device support](https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml)
+[Download latest release](https://github.com/soldieg/HAYLOU-APP/releases/latest) · [Supported devices](SUPPORTED_DEVICES.md) · [39 research dossiers](devices/README.md) · [Request device support](https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml)
 
 ## English
 
 ### How to use
 
-1. Extract the Windows x64 release ZIP and run `haylou-studio-universal.exe`.
-2. Scan for nearby Haylou devices and select the correct watch. The device screen shows the advertised model/name; advertisement identification is not authentication.
-3. Confirm ownership and exclusive access (disconnect the official app and other collectors). Click **Read device**. The program opens an actual read-only BLE session, updates the display as responses arrive, and disconnects at the end.
-4. The **Device**, **Firmware**, and **Communication** views belong to the selected physical device. Unavailable fields remain "Not read". After disconnection, the displayed values are from the last read, not live telemetry.
+1. Extract the Windows x64 ZIP or run the standalone `haylou-studio-universal.exe`.
+2. Scan and select the watch. Confirm ownership and exclusive access (disconnect the official app and any other collector).
+3. Click **Read device**. The application obtains real BLE responses, reads available settings and disconnects. Unknown values remain "Not read".
+4. In **Device**, available controls show the read value and supported candidate choices. Prepare an individual change, review its evidence level, authorize it and apply. The application revalidates the exact LS16002/B45 identity and reads the old setting before a SET; a unique ACK and matching readback are required to confirm success. Changes are never retried automatically. If confirmation fails, read again before changing another setting.
+5. **Firmware** shows the actual firmware, latest locally collected OTA history, public GitHub support status and firmware-export capability examination. **Communication** explains and saves the technical exchange.
 
-### Supported reading
+### Compatibility
 
 | Device | Code | Latest collected OTA | Current support |
 | --- | --- | --- | --- |
-| Solar Plus / RT3 | LS16 | B45 | Experimental actual BLE reader: exact LS16002/B45 identity gate, 29 distinct historically observed GET requests (plus a final battery reread); settings/metadata decoders |
-| Solar | LS05 | V001947 | Firmware archive (V001142, V001947); generic GATT read only; proprietary protocol pending |
-| RS4 Plus | LS11 | 4.21 | Firmware archive (3.46, 3.55, 4.14, 4.21); generic GATT read only; proprietary protocol pending |
-| Other Haylou | Catalog or unknown | Not collected | Model recognition by advertisement and standard GATT identification/firmware/battery reads when exposed |
+| Solar Plus / RT3 | LS16 | B45 | Experimental physical reader and fixed setting controls for exact LS16002/B45 |
+| Solar | LS05 | V001947 | OTA archive; generic standard GATT reads only |
+| RS4 Plus | LS11 | 4.21 | OTA archive; generic standard GATT reads only |
+| Other Haylou | 39-entry catalog or unknown | Unknown | Advertisement recognition and standard GATT reads when available |
 
-The 37-entry catalog includes catalog/certification candidates. Names and model codes are matched conservatively; a name alone does not verify the actual hardware. Standard GATT reads may be unavailable. For LS16, further vendor GETs are permitted only after the expected GATT service, model and firmware have been validated. No SET, OTA/DFU, pairing, firmware write, or unknown proprietary command is used. Some settings and SDK feature flags are only partially interpreted; unknown or empty responses are not zero values. Sensor configuration is not a clinical measurement. The public reader has offline regression tests, but the new expanded physical session has not yet been tested on hardware.
+The [39 research dossiers](devices/README.md) preserve FCC and firmware evidence separately from actual app compatibility. Research-reported version strings are not necessarily current or downloaded OTA packages. The complete [model matrix](SUPPORTED_DEVICES.md) and [machine-readable catalog](supported-devices.json) are public. On selection, the application attempts to fetch that static catalog from GitHub using Windows curl, with local fallback. No selected-device identifier is sent. Remote information never grants permission to execute a new command.
 
-### Communication log and contributions
+### LS16 controls
 
-Each completed/cancelled read with recorded communications saves `communication.json`, `communication.bin` and a `communication.zip` containing the pair in a new local `communication_logs/session-...` folder beside the EXE. Logs contain relative time, direction, fixed operation name, request opcode/selector, byte count and result. They exclude BLE addresses, raw payloads, personal names, Windows information, location, account identifiers and health/history values. Model and a filtered firmware version are included as technical metadata. No automatic upload occurs.
+| Function | Implementation/evidence |
+| --- | --- |
+| Brightness (20/40/60/80/100), display duration (5/10/15 s) | Individual SET + readback; historical physical ACK/readback for brightness 20/40 only |
+| Metric/imperial, 12/24 h, Celsius/Fahrenheit, English/Portuguese watch language | Individual SET + readback; historical physical ACK/readback for 12 h and Celsius only; full supported-language list remains unresolved |
+| Power saving, raise to wake, AOD, Pan/touch vibration | Experimental SDK bit controls; preserve and verify all other reported bits |
+| Heart-rate monitor mode, real-time and monitoring flags | Experimental controls, not medical measurements |
+| Last reported heart-rate sample | Local read; not a new actively initiated measurement; no sample value or timestamp in exported logs |
+| Existing watch-face selection | Experimental; only a nonzero ID in a freshly read, fully parsed installed list |
+| Existing alarms | Read complete list; experimental enable/disable only; fresh list/count and preservation check before/after |
+| Bluetooth indicator, heart-rate alert limits, new alarm creation/time change, new watch-face upload | Read where available; no validated write path enabled |
 
-If your device is unsupported, use the Firmware view. It shows the version read from the watch and the latest **collected** OTA (not a claim about the latest manufacturer version). Review the public report and authorize publication. **Submit report directly (GitHub CLI)** uses your own already-authenticated GitHub CLI to create an issue containing sanitized metadata and up to 160 communication events. Alternatively, open the prefilled GitHub issue form in your browser. Attach the reviewed `communication.zip` manually. GitHub's public issue API does not provide arbitrary BIN attachment upload for ordinary contributors. GitHub account authentication is separate; no token is stored in the app.
+The expanded public runtime has **not yet been validated on physical hardware**. Historical evidence for individual operations is not proof of the new runtime. Device-reported SDK flags do not prove physical sensor support. Read-only and unsupported fields remain explicitly marked. A failed write/readback can mean the value changed; no automatic retry or rollback is claimed. No SET is sent to other models/firmware. No flashing, DFU, binding or unknown memory commands.
 
-**Important:** The previous V12 BIN/JSON captures are communications, not complete flash dumps. This release has no validated on-device firmware dump method. The contribution BIN is a versioned HAYLOG metadata file, not firmware. Please share only firmware files you are authorized to redistribute, with model/version/source/hash; never post private full-device dumps. No manufacturer firmware, APK, or private captures are bundled.
+### Firmware extraction and contributions
+
+Every connected session examines the GATT services and readable-characteristic count. This is an **extraction capability check**, not a flash read. No verified physical firmware export method currently exists in this application for any catalog model, including LS16. The official B45 OTA image and previous V12 communication captures do not establish the installed flash contents. The program never fabricates a firmware dump or labels communication bytes as firmware.
+
+The communication report explains how many read requests, validated replies/list results, verified changes and unresolved events were recorded. For each session with communication, the app saves `communication.json`, `communication.bin` (HAYLOG metadata, not firmware) and `communication.zip` containing the pair. It includes extraction-check status and model/filtered firmware metadata. No raw BLE payload, MAC, account identifiers, personal names, operating-system information, location, heart-rate samples or alarm content are exported.
+
+To contribute, review the public report and authorize publication. Direct submission uses your own authenticated GitHub CLI to create an issue containing the sanitized report; no embedded token. **Open form and select ZIP** opens the prefilled form and selects the actual ZIP in Windows Explorer. Drag the selected file onto GitHub's attachment area or choose it with the attachment button. The public issue API does not automatically attach the binary file. No automatic upload of a firmware image or private dump occurs. Share only manufacturer firmware or other files you are authorized to redistribute.
 
 ### Build (Windows x64)
 
-Install Rust stable and MSVC C++ build tools. From the repository root in PowerShell:
+Install stable Rust and MSVC C++ build tools. From the repository root:
 
 ```powershell
 .\program\scripts\build-release.ps1
 ```
 
-Use `-Offline` if dependencies are cached. The build tests the retained protocol/research libraries and the real-device application, then generates the standalone release at `dist\Haylou-Studio-Universal-v0.4.0`. The older source and release v0.3.0 remain available in Git history. Historical virtual-model libraries remain internal research/test dependencies, not application screens. Original firmware and private fixture tests requiring local files are not bundled.
+Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.5.0`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
 
 ## Português (Brasil)
 
-Ferramenta independente e de código aberto para **ler smartwatches Haylou reais por Bluetooth LE**. A interface não apresenta simuladores, valores fictícios ou relógio virtual.
+Ferramenta independente e de código aberto para ler e controlar smartwatches Haylou reais via Bluetooth LE. Não há simulador ou relógio virtual na interface.
 
 ### Como utilizar
 
-1. Extraia o ZIP Windows x64 e execute `haylou-studio-universal.exe`.
-2. Busque dispositivos, selecione o relógio e confirme propriedade e exclusividade (desconecte o Haylou Fun e outros coletores).
-3. Clique em **Ler dispositivo**. A sessão BLE é física, somente leitura, com atualização conforme as respostas chegam e desconexão ao final.
-4. As abas **Dispositivo**, **Firmware** e **Comunicação** pertencem ao aparelho selecionado. Campos indisponíveis permanecem "Não lido"; valores após desconexão são da última leitura, não telemetria ao vivo.
+1. Abra o EXE Windows x64, busque e selecione seu relógio.
+2. Confirme a propriedade e desconecte o aplicativo oficial e outros coletores.
+3. Clique em **Ler dispositivo**. O programa lê os dados reais; campos sem resposta permanecem "Não lido".
+4. Em **Dispositivo**, escolha a configuração, prepare uma alteração e confirme a autorização. A sessão verifica o modelo LS16002/B45, lê o valor atual, envia um SET permitido e exige ACK inequívoco e releitura correspondente. Não há repetição automática. Se uma mudança ficar incerta, leia novamente antes de prosseguir.
+5. As abas **Firmware** e **Comunicação** mostram a versão, o histórico coletado, a situação de suporte e o resumo técnico.
 
-### Compatibilidade
+### Dispositivos e controles
 
-| Modelo | Código | Último OTA coletado | Suporte atual |
+| Modelo | Código | Último OTA coletado | Suporte |
 | --- | --- | --- | --- |
-| Solar Plus / RT3 | LS16 | B45 | Leitor físico experimental: identidade LS16002/B45 validada, 29 GETs distintos observados historicamente (mais releitura da bateria); configurações e metadados |
-| Solar | LS05 | V001947 | Acervo V001142/V001947; leitura GATT padrão; protocolo proprietário pendente |
-| RS4 Plus | LS11 | 4.21 | Acervo 3.46/3.55/4.14/4.21; leitura GATT padrão; protocolo proprietário pendente |
-| Outros Haylou | Catálogo ou desconhecido | Não coletado | Reconhecimento por anúncio e leitura GATT padrão quando exposta |
+| Solar Plus / RT3 | LS16 | B45 | Leitura física e controles experimentais no perfil LS16002/B45 |
+| Solar | LS05 | V001947 | Acervo OTA; leitura GATT padrão |
+| RS4 Plus | LS11 | 4.21 | Acervo OTA; leitura GATT padrão |
+| Demais Haylou | Catálogo ou desconhecido | Não coletado | Detecção e GATT padrão quando disponível |
 
-O catálogo de 37 entradas inclui candidatos de catálogo/certificação. Nome anunciado não autentica o hardware. GETs proprietários adicionais só são executados após validar o canal GATT, modelo e firmware LS16. Sem SET, OTA/DFU, pareamento, gravação ou comandos proprietários desconhecidos. Configurações de sensores e flags SDK são informações de configuração, não medições clínicas. A nova sessão física ampliada ainda precisa ser validada em hardware.
+Os [39 dossiês técnicos](devices/README.md) preservam evidências FCC, variantes e versões relatadas, sem confundi-las com OTAs coletadas ou versões mais recentes. O [catálogo completo](SUPPORTED_DEVICES.md) contém 39 entradas. O programa consulta o [manifesto público](supported-devices.json) ao selecionar um dispositivo (curl do Windows; usa informações locais se indisponível). A consulta não transmite a identidade do relógio e não altera as permissões do protocolo.
 
-### Comunicação e contribuição
+Os controles do LS16 incluem brilho, tempo de tela, métrica, formato de hora, temperatura, idioma, economia de energia, levantar pulso, AOD, vibração Pan/toque, flags e modo de monitor cardíaco, e seleção de mostradores instalados. Há leitura local da última amostra cardíaca e lista de alarmes, com opção experimental de ativar/desativar alarmes existentes. O histórico anterior confirma ACK/releitura de brilho 20/40, formato 12 h e Celsius. Os demais valores/controles são experimentais.
 
-Ao terminar uma leitura com comunicação registrada, o aplicativo cria uma pasta local `communication_logs/session-...` ao lado do EXE, com **communication.bin**, **communication.json** e **communication.zip** contendo os dois arquivos. O log registra apenas tempo relativo, direção, operação, opcode/seletor da solicitação, tamanho e resultado. Não contém MAC, payload bruto, nome pessoal, Windows, localização, conta, dados de saúde ou histórico pessoal.
+Indicador Bluetooth, limites cardíacos, criação/exclusão/alteração de horário de alarmes e envio de novos mostradores ainda não têm escrita validada. A nova integração não foi testada fisicamente; os testes são offline. A amostra cardíaca é a última informada pelo relógio, não uma medição clínica iniciada no momento.
 
-Na aba Firmware, consulte a versão lida e a mais recente coletada no projeto (não necessariamente a última oficial). Revise a prévia do relatório e autorize sua publicação. **Enviar relatório direto (GitHub CLI)** cria a issue com metadados sanitizados e até 160 eventos utilizando o GitHub CLI instalado e autenticado pelo usuário. Como alternativa, abra o formulário preenchido no navegador. Anexe manualmente o ZIP revisado. O programa não incorpora token, não envia dados automaticamente e não publica arquivos privados.
+### Firmware e relatório
 
-**Atenção:** as capturas BIN/JSON V12 anteriores são registros de comunicação, não dumps integrais da flash. Ainda não existe método de dump físico validado neste aplicativo. O BIN novo é um log HAYLOG, não firmware. Compartilhe apenas firmwares cuja redistribuição seja autorizada, com modelo, versão, origem e hash.
+Toda sessão conectada examina as capacidades GATT para verificar a possibilidade de exportação. **Não há dump físico validado para nenhum modelo nesta versão.** O B45 oficial é um pacote OTA, não uma cópia da flash instalada. O programa não inventa dumps nem tenta comandos proprietários de memória desconhecidos.
+
+O relatório mostra consultas, resultados validados, alterações confirmadas e eventos não resolvidos. Os arquivos `communication.bin` e `communication.json` são metadados da comunicação; `communication.zip` contém os dois. Não são incluídos payload bruto, MAC, nomes pessoais, Windows, localização, conta, amostras cardíacas ou conteúdo de alarmes. O relatório inclui o estado do exame de extração, não um firmware inexistente.
+
+Revise e autorize a contribuição. O envio direto usa o GitHub CLI autenticado pelo próprio usuário. O botão **Abrir formulário e selecionar ZIP** abre o formulário preenchido e seleciona o ZIP real no Explorer. Arraste-o para a área de anexos ou use o botão de anexar. A API de issues não anexa esses arquivos automaticamente; não há token incorporado. Compartilhe somente arquivos autorizados.
 
 ### Compilação
 
-Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` no PowerShell da raiz. Use `-Offline` se as dependências já estiverem armazenadas. O pacote será gerado em `dist\Haylou-Studio-Universal-v0.4.0`. O conhecimento das bibliotecas de pesquisa e testes anteriores permanece no código, mas o aplicativo não exibe o ambiente virtual. A versão anterior continua no histórico do GitHub.
+Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.5.0`. A versão anterior foi preservada.
 
 ## License / Licença
 
-MIT for project-authored code. Third-party libraries retain their own licenses; firmware and manufacturer material are not relicensed or redistributed here. Independent research project, not affiliated with Haylou.
+MIT for project-authored code. Third-party libraries retain their licenses. No manufacturer firmware, private captures or proprietary SDK source is redistributed. Independent research project, not affiliated with Haylou.
