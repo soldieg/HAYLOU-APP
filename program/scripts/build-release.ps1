@@ -3,7 +3,11 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $repo=Split-Path $root
 $target=if($env:HAYLOU_BUILD_TARGET_DIR){$env:HAYLOU_BUILD_TARGET_DIR}else{Join-Path $repo 'target'}
-$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.6.1'
+$manifest=Join-Path $root 'studio\Cargo.toml'
+$metadata=(& cargo metadata --offline --locked --no-deps --format-version 1 --manifest-path $manifest) | ConvertFrom-Json
+if($LASTEXITCODE -ne 0){throw 'Cannot read the Studio version'}
+$version=($metadata.packages | Where-Object name -eq 'haylou-studio-universal').version
+$dist=Join-Path $repo "dist\Haylou-Studio-Universal-v$version"
 $env:CARGO_TARGET_DIR=$target
 $flags=@("--remap-path-prefix=$env:USERPROFILE=/user","--remap-path-prefix=$repo=/source","--remap-path-prefix=$target=/target")
 $env:CARGO_ENCODED_RUSTFLAGS=$flags -join [char]31

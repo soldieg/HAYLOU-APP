@@ -1,552 +1,203 @@
 {
   "schema": 1,
-  "source": "repository device dossiers, supported-devices.json, DEVICE_CARDS_V060.json",
+  "source": "Public product dossiers and manufacturer manuals",
   "devices": [
     {
       "code": "LS16",
-      "name": "Solar Plus / RT3",
       "dossier": "Haylou-Solar-Plus-RT3/README.md",
-      "official_app_model": "LS16",
-      "official_app_code": "02_89",
-      "official_app_name": "HAYLOU Solar Plus",
       "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS16_1168px.png",
-      "resolution": "466 x 466",
-      "latest_collected_ota": "B45",
-      "research_versions": []
+      "resolution": "466 × 466",
+      "source": "https://www.haylou.cn/upfile/1670913727866724.pdf",
+      "image": "https://ls-app-file.haylou.com/device/LS16_1168px.png"
     },
     {
       "code": "LS05",
-      "name": "Solar",
       "dossier": "Haylou-Solar/README.md",
-      "official_app_model": "LS05",
-      "official_app_code": "02_05",
-      "official_app_name": "HAYLOU Solar",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls05.png",
-      "resolution": null,
-      "latest_collected_ota": "V001947",
-      "research_versions": [
-        "RH192IBV003868"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls05.png"
     },
     {
       "code": "LS11",
-      "name": "RS4 Plus",
       "dossier": "Haylou-RS4-Plus/README.md",
-      "official_app_model": "LS11",
-      "official_app_code": "02_12",
-      "official_app_name": "HAYLOU RS4 Plus",
       "shape": "SQUARE",
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": "4.21",
-      "research_versions": [
-        "V22.07.006.1.1.1.5.5"
-      ]
+      "resolution": "368 × 448",
+      "source": "https://haylou.com/es/blogs/news/haylou-rs4-plus-debuts-full-screen-with-huge-impact"
     },
     {
       "code": "LS01",
-      "name": "Smart Watch",
-      "dossier": "Haylou-Smart-Watch/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V9"
-      ]
+      "dossier": "Haylou-Smart-Watch/README.md"
     },
     {
       "code": "LS02",
-      "name": "Smart Watch 2",
       "dossier": "Haylou-Smart-Watch-2/README.md",
-      "official_app_model": "LS02",
-      "official_app_code": "02_02",
-      "official_app_name": "HAYLOU Smart Watch2",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/ls02.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "RH208DV000924",
-        "V003416"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls02.png"
     },
     {
       "code": "LS04",
-      "name": "RS3",
       "dossier": "Haylou-RS3/README.md",
-      "official_app_model": "LS04",
-      "official_app_code": "02_04",
-      "official_app_name": "HAYLOU RS3",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls04.png",
-      "resolution": "390 x 390",
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/ls04.png"
     },
     {
       "code": "LS05S",
-      "name": "RT",
       "dossier": "Haylou-RT/README.md",
-      "official_app_model": "LS05S",
-      "official_app_code": "02_06",
-      "official_app_name": "HAYLOU RT",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls05s.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V21.01.004.2.1.1.3.51"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls05s.png"
     },
     {
       "code": "LS09A",
-      "name": "GS",
       "dossier": "Haylou-GS/README.md",
-      "official_app_model": "LS09A",
-      "official_app_code": "02_09",
-      "official_app_name": "HAYLOU GS",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls09a.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/ls09a.png"
     },
     {
       "code": "LS09B",
-      "name": "GST",
       "dossier": "Haylou-GST/README.md",
-      "official_app_model": "LS09B",
-      "official_app_code": "02_0A",
-      "official_app_name": "HAYLOU GST",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/ls09b.png",
-      "resolution": "240 x 280",
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/ls09b.png"
     },
     {
       "code": "LS10",
-      "name": "RT2",
       "dossier": "Haylou-RT2/README.md",
-      "official_app_model": "LS10",
-      "official_app_code": "02_11",
-      "official_app_name": "HAYLOU RT2",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls10.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/ls10.png"
     },
     {
       "code": "LS12",
-      "name": "RS4",
       "dossier": "Haylou-RS4/README.md",
-      "official_app_model": "LS12",
-      "official_app_code": "02_13",
-      "official_app_name": "HAYLOU RS4",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/ls12.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V21.05.010.2.1.1.4.25",
-        "V21.05.010.2.1.1.4.30"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls12.png"
     },
     {
       "code": "LS13",
-      "name": "GST Lite",
       "dossier": "Haylou-GST-Lite/README.md",
-      "official_app_model": "LS13",
-      "official_app_code": "02_14",
-      "official_app_name": "HAYLOU GST Lite",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/LS13_1.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS13_1.png"
     },
     {
       "code": "R001",
-      "name": "Solar Lite",
       "dossier": "Haylou-Solar-Lite/README.md",
-      "official_app_model": "R001",
-      "official_app_code": "02_90",
-      "official_app_name": "Solar Lite",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/R001_1168.png",
-      "resolution": "240 x 240",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V23.12.001.1.1.16.11.38"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/R001_1168.png"
     },
     {
       "code": "S001 / HF001",
-      "name": "Watch 2 Pro",
       "dossier": "Haylou-Watch-2-Pro/README.md",
-      "official_app_model": "S001",
-      "official_app_code": "02_91",
-      "official_app_name": "HAYLOU Watch 2 Pro",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/S001_584.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V23.19.001.1.1.1.1.3"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/S001_584.png"
     },
     {
       "code": "LS17",
-      "name": "RS4 Max",
       "dossier": "Haylou-RS4-Max/README.md",
-      "official_app_model": "LS17",
-      "official_app_code": "02_17",
-      "official_app_name": "HAYLOU RS4 Max",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/ls17_02.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V23.14.016.1.1.1.1.24"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls17_02.png"
     },
     {
       "code": "R002",
-      "name": "Watch R8",
       "dossier": "Haylou-Watch-R8/README.md",
-      "official_app_model": "R002",
-      "official_app_code": "02_92",
-      "official_app_name": "HAYLOU Watch R8",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/R002.png",
-      "resolution": "466 x 466",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "0.0.4",
-        "0.0.7"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/R002.png"
     },
     {
       "code": "S002",
-      "name": "Watch S8",
       "dossier": "Haylou-Watch-S8/README.md",
-      "official_app_model": "S002",
-      "official_app_code": "02_94",
-      "official_app_name": "HAYLOU Watch S8",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/S002.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/S002.png"
     },
     {
       "code": "LS18",
-      "name": "Solar Pro",
       "dossier": "Haylou-Solar-Pro/README.md",
-      "official_app_model": "LS18",
-      "official_app_code": "02_97",
-      "official_app_name": "HAYLOU Solar Pro",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS18_02.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "LS18_B04"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/LS18_02.png"
     },
     {
       "code": "LS19",
-      "name": "RS5",
       "dossier": "Haylou-RS5/README.md",
-      "official_app_model": "LS19",
-      "official_app_code": "02_98",
-      "official_app_name": "HAYLOU RS5",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/LS19_1.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V23.17.001.1.1.1.1.2"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/LS19_1.png"
     },
     {
       "code": "LS21 / HF008",
-      "name": "Solar Neo",
       "dossier": "Haylou-Solar-Neo/README.md",
-      "official_app_model": "LS21",
-      "official_app_code": "02_9B",
-      "official_app_name": "HAYLOU Solar Neo",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS21.png",
-      "resolution": "360 x 360",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V24.19.001.1.1.9.1.48"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/LS21.png"
     },
     {
       "code": "LS20 / HF004",
-      "name": "Solar 5",
       "dossier": "Haylou-Solar-5/README.md",
-      "official_app_model": "LS20",
-      "official_app_code": "02_99",
-      "official_app_name": "Haylou Solar 5",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/ls20_new_1.png",
-      "resolution": "480 x 480",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V24.18.001.1.1.1.1.5"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/ls20_new_1.png"
     },
     {
       "code": "LS24 / HF006",
-      "name": "Iron N1",
       "dossier": "Haylou-Iron-N1/README.md",
-      "official_app_model": "LS24",
-      "official_app_code": "02_9E",
-      "official_app_name": "HAYLOU IRON N1",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/LS24_new.png",
-      "resolution": "410 x 502",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V24.23.001.1.1.9.1.31"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/LS24_new.png"
     },
     {
       "code": "LS23 / HF009",
-      "name": "Solar Ultra",
       "dossier": "Haylou-Solar-Ultra/README.md",
-      "official_app_model": "LS23",
-      "official_app_code": "02_A2",
-      "official_app_name": "HAYLOU Solar Ultra",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS23_new.png",
-      "resolution": "480 x 480",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V24.24.001.1.1.1.11.69"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/LS23_new.png"
     },
     {
       "code": "S003 / HF010",
-      "name": "Watch S6",
       "dossier": "Haylou-Watch-S6/README.md",
-      "official_app_model": "S003",
-      "official_app_code": "02_A4",
-      "official_app_name": "HAYLOU Watch S6",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/s003_new.png",
-      "resolution": "240 x 296",
-      "latest_collected_ota": null,
-      "research_versions": [
-        "V24.26.001.2.1.9.1.26"
-      ]
+      "image": "https://ls-app-file.haylou.com/device/s003_new.png"
     },
     {
       "code": "LS25 / HF011",
-      "name": "Watch 4",
       "dossier": "Haylou-Watch-4/README.md",
-      "official_app_model": "LS25",
-      "official_app_code": "02_A5",
-      "official_app_name": "HAYLOU Watch 4",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/LS25.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS25.png"
     },
     {
       "code": "LS28 / HF014",
-      "name": "Iron Neo",
       "dossier": "Haylou-Iron-Neo/README.md",
-      "official_app_model": "LS28",
-      "official_app_code": "02_A7",
-      "official_app_name": "HAYLOU IRON Neo",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/LS28_NEW.png",
-      "resolution": "240 x 288",
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS28_NEW.png"
     },
     {
       "code": "LS26 / HF012",
-      "name": "Watch 4S",
       "dossier": "Haylou-Watch-4S/README.md",
-      "official_app_model": "LS26",
-      "official_app_code": "02_A6",
-      "official_app_name": "HAYLOU Watch 4S",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS26_new1.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS26_new1.png"
     },
     {
       "code": "LS30",
-      "name": "Vibe",
       "dossier": "Haylou-Vibe/README.md",
-      "official_app_model": "LS30",
-      "official_app_code": "02_A8",
-      "official_app_name": "HAYLOU Vibe",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS30.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS30.png"
     },
     {
       "code": "HCR01",
-      "name": "Solar Lite 2",
       "dossier": "Haylou-Solar-Lite-2/README.md",
-      "official_app_model": "HCR01",
-      "official_app_code": "02_A9",
-      "official_app_name": "HAYLOU Solar Lite 2",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/LS31.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/LS31.png"
     },
     {
       "code": "HCS02",
-      "name": "Watch 3",
       "dossier": "Haylou-Watch-3/README.md",
-      "official_app_model": "HCS02",
-      "official_app_code": "02_AA",
-      "official_app_name": "HAYLOU Watch 3",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/HCS02.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/HCS02.png"
     },
     {
       "code": "HSR01",
-      "name": "Solar Neo 2",
       "dossier": "Haylou-Solar-Neo-2/README.md",
-      "official_app_model": "HSR01",
-      "official_app_code": "02_AB",
-      "official_app_name": "HAYLOU Solar Neo 2",
-      "shape": "CIRCLE",
-      "image": "https://ls-app-file.haylou.com/device/Property 1=HSR01.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/Property 1=HSR01.png"
     },
     {
       "code": "HCS04",
-      "name": "Watch Faro",
       "dossier": "Haylou-Watch-Faro/README.md",
-      "official_app_model": "HCS04",
-      "official_app_code": "02_AD",
-      "official_app_name": "HAYLOU Watch Faro",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/HCS04_NEW.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/HCS04_NEW.png"
     },
     {
       "code": "HSS02",
-      "name": "Watch Hyper",
       "dossier": "Haylou-Watch-Hyper/README.md",
-      "official_app_model": "HSS02",
-      "official_app_code": "02_AC",
-      "official_app_name": "HAYLOU Watch Hyper",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/Property 1=HSS02.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/Property 1=HSS02.png"
     },
     {
       "code": "HPS02",
-      "name": "Velo",
       "dossier": "Haylou-Velo/README.md",
-      "official_app_model": "HPS02",
-      "official_app_code": "02_AE",
-      "official_app_name": "HAYLOU Velo",
-      "shape": "SQUARE",
-      "image": "https://ls-app-file.haylou.com/device/HPS02_new.png",
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "image": "https://ls-app-file.haylou.com/device/HPS02_new.png"
     },
     {
       "code": "HF002",
-      "name": "GTS (catalog candidate)",
-      "dossier": "Haylou-GTS-HF002/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "dossier": "Haylou-GTS-HF002/README.md"
     },
     {
       "code": "HF003",
-      "name": "GTR (catalog candidate)",
-      "dossier": "Haylou-GTR-HF003/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "dossier": "Haylou-GTR-HF003/README.md"
     },
     {
       "code": "LS15",
-      "name": "RT3 LS15 (research variant)",
-      "dossier": "Haylou-RT3-LS15/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "dossier": "Haylou-RT3-LS15/README.md"
     },
     {
       "code": "LS11-551",
-      "name": "RS4 Plus LS11-551 (research variant)",
       "dossier": "Haylou-RS4-Plus-LS11-551/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": []
+      "shape": "SQUARE",
+      "resolution": "368 × 448",
+      "source": "https://manuals.plus/m/fee6ec78817791497661dea4158cca17cdd56a347b73e9c2b61439dec65be8f2_optim.pdf"
     },
     {
       "code": "LS05-1",
-      "name": "Solar LS05-1 (research variant)",
-      "dossier": "Haylou-Solar-LS05-1/README.md",
-      "official_app_model": null,
-      "official_app_code": null,
-      "official_app_name": null,
-      "shape": null,
-      "image": null,
-      "resolution": null,
-      "latest_collected_ota": null,
-      "research_versions": [
-        "RH192IBV003006"
-      ]
+      "dossier": "Haylou-Solar-LS05-1/README.md"
     }
   ]
 }

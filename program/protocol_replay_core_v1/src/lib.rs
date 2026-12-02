@@ -106,7 +106,7 @@ pub fn audit(root:&Path)->R<(Value,Value)>{
         else if n.starts_with("APLICATIVO_HAYLOU_LS16"){for x in children(&d)?{if x.is_dir()&&basename(&x).starts_with("CAPTURA_FIRMWARE_RUST"){dirs.push(x);}}}
     }
     dirs.sort();dirs.dedup();
-    let mut sources=Vec::new();collect_sdk(root,&root.join("APK_STATIC_ANALYSIS"),&mut sources)?;
+    let mut sources=Vec::new();collect_sdk(root,&root.join("local_research"),&mut sources)?;
     let mut seen=BTreeSet::new();let mut catalog:BTreeMap<String,Value>=BTreeMap::new();
     let mut observations=Vec::new();let mut exclusions:BTreeMap<String,usize>=BTreeMap::new();
     let(mut unique,mut duplicates,mut indexed,mut invalid,mut total,mut gets,mut other,mut missing,mut empty)=(0,0,0,0,0,0,0,0,0);

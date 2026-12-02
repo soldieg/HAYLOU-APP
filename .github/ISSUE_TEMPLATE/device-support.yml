@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please do not post MAC addresses, serial numbers, accounts, tokens, health information, private logs, or full-device dumps. Only share firmware you have permission to redistribute, or a legitimate public URL.
-        Não publique MAC, número de série, conta, token, dados de saúde, logs privados ou dump integral. Compartilhe apenas firmware com redistribuição autorizada ou URL pública legítima.
+        Please do not post MAC addresses, serial numbers, accounts, tokens, health information, private logs, or full-device dumps. Share the reviewed public report from Studio.
+        Não publique MAC, número de série, conta, token, dados de saúde, logs privados ou dump integral. Compartilhe o relatório público revisado no Studio.
   - type: input
     id: model
     attributes:
@@ -30,7 +30,7 @@ body:
     id: source
     attributes:
       label: Firmware source and evidence / Origem do firmware e evidências
-      description: Legitimate URL or authorized file; hardware revision and SHA-256 if available / URL legítima ou arquivo autorizado; revisão e SHA-256 se disponíveis
+      description: Direct observation, manufacturer documentation or certification / Observação direta, documentação do fabricante ou homologação
   - type: checkboxes
     id: privacy
     attributes:

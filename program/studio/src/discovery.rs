@@ -1,5 +1,5 @@
 //! Advertisement-only discovery. No pairing, writes, or automatic upload.
-use btleplug::{api::{Central,Manager as _,Peripheral as _,ScanFilter},platform::Manager};
+use btleplug::{api::{Central,Manager as _,Peripheral as _,ScanFilter},platform::{Adapter,Manager,Peripheral}};
 use eframe::egui::{self,Color32};
 use std::{collections::BTreeMap,sync::mpsc::{self,Receiver,TryRecvError},time::Duration};
 use crate::i18n::tr;
@@ -36,7 +36,7 @@ fn classify(s:&str)->Option<(String,Support)>{
  if brand{Some(("Haylou".into(),Support::Unknown))}else{None}
 }
 fn status(s:Support)->&'static str{match s{Support::Ls16=>tr("LS16: leitura experimental B45","LS16: experimental B45 reader"),Support::Offline=>tr("Firmware no acervo; protocolo físico pendente","Firmware archived; physical protocol pending"),Support::Unsupported=>tr("Modelo reconhecido; sem suporte","Recognized model; not supported"),Support::Unknown=>tr("Haylou detectado; modelo desconhecido","Haylou detected; unknown model")}}
-#[derive(Clone,Debug)]pub struct Found{pub label:String,pub model:String,pub support:Support,pub address:String}
+#[derive(Clone,Debug)]pub struct Found{pub label:String,pub model:String,pub support:Support,pub address:String,pub link:Option<(Adapter,Peripheral)>,pub seen_in_scan:bool}
 async fn scan()->Result<Vec<Found>,String>{
  let manager=tokio::time::timeout(Duration::from_secs(8),Manager::new()).await.map_err(|_|"BLE manager timeout")?.map_err(|e|e.to_string())?;
  let adapters=tokio::time::timeout(Duration::from_secs(8),manager.adapters()).await.map_err(|_|"BLE adapters timeout")?.map_err(|e|e.to_string())?;
@@ -50,7 +50,7 @@ async fn scan()->Result<Vec<Found>,String>{
   for p in devices.map_err(|_|"Scan inventory timeout")?.map_err(|e|e.to_string())?{
    if let Ok(Ok(Some(props)))=tokio::time::timeout(Duration::from_secs(2),p.properties()).await{
     if let Some(label)=props.local_name{if let Some((model,support))=classify(&label){
-      let address=p.address().to_string();rows.insert(address.clone(),Found{label,model,support,address});
+      let address=p.address().to_string();rows.insert(address.clone(),Found{label,model,support,address,link:Some((a.clone(),p)),seen_in_scan:true});
     }}
    }
   }
@@ -61,20 +61,25 @@ pub struct Panel{pending:Option<Receiver<Result<Vec<Found>,String>>>,rows:Vec<Fo
 impl Panel{
  pub fn new()->Self{Self{pending:None,rows:vec![],error:None,scanned:false}}
  pub fn busy(&self)->bool{self.pending.is_some()}
- pub fn poll(&mut self){if let Some(rx)=&self.pending{match rx.try_recv(){Ok(r)=>{self.pending=None;self.scanned=true;match r{Ok(v)=>self.rows=v,Err(e)=>self.error=Some(e)}},Err(TryRecvError::Disconnected)=>{self.pending=None;self.error=Some("Scan worker ended".into())},Err(TryRecvError::Empty)=>{}}}}
+ pub fn poll(&mut self){if let Some(rx)=&self.pending{match rx.try_recv(){Ok(r)=>{self.pending=None;self.scanned=true;match r{Ok(mut v)=>{
+   for mut old in std::mem::take(&mut self.rows){
+    if !v.iter().any(|row|row.address==old.address){old.seen_in_scan=false;v.push(old);}
+   }
+   self.rows=v;
+  },Err(e)=>self.error=Some(e)}},Err(TryRecvError::Disconnected)=>{self.pending=None;self.error=Some("Scan worker ended".into())},Err(TryRecvError::Empty)=>{}}}}
  pub fn draw(&mut self,ui:&mut egui::Ui)->Option<Found>{
   self.poll();ui.heading(tr("Dispositivos Haylou","Haylou devices"));
   ui.label(tr("Busca Bluetooth LE por anúncios. A busca não conecta nem extrai firmware.","Bluetooth LE advertisement discovery. Scanning does not connect or extract firmware."));
   if ui.add_enabled(!self.busy(),egui::Button::new(tr("Buscar dispositivos","Scan for devices"))).clicked(){
-   let (tx,rx)=mpsc::channel();self.pending=Some(rx);self.rows.clear();self.error=None;self.scanned=false;
+   let (tx,rx)=mpsc::channel();self.pending=Some(rx);self.error=None;self.scanned=false;
    std::thread::spawn(move||{let result=tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e|e.to_string()).and_then(|rt|rt.block_on(scan()));let _=tx.send(result);});
   }
   if self.busy(){ui.spinner();ui.ctx().request_repaint_after(Duration::from_millis(150));}
   if let Some(e)=&self.error{ui.colored_label(Color32::LIGHT_RED,tr("Falha na busca Bluetooth.","Bluetooth discovery failed."));let _=e;}
-  if self.scanned&&self.rows.is_empty(){ui.label(tr("Nenhum anúncio Haylou reconhecido. Dispositivos sem nome podem não ser identificados.","No recognizable Haylou advertisements. Nameless devices may not be identified."));}
+  if self.scanned&&self.rows.is_empty(){ui.label(tr("Nenhum Haylou apareceu na busca. Um relógio conectado a outro aplicativo pode parar de anunciar.","No Haylou appeared in the scan. A watch connected to another app may stop advertising."));}
   let mut selected=None;
   for row in &self.rows{
-   ui.group(|ui|{ui.strong(&row.model);ui.label(tr("Nome anunciado:","Advertised name:"));ui.label(&row.label);ui.label(status(row.support));
+   ui.group(|ui|{ui.strong(&row.model);ui.label(tr("Nome anunciado:","Advertised name:"));ui.label(&row.label);ui.label(status(row.support));if !row.seen_in_scan{ui.small(tr("Visto em busca anterior","Seen in a previous scan"));}
     if ui.add_enabled(!self.busy(),egui::Button::new(tr("Selecionar","Select"))).clicked(){selected=Some(row.clone());}
    });
   }

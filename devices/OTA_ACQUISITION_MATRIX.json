@@ -1,977 +1,292 @@
 {
   "schema": 1,
-  "as_of": "2026-12-02",
-  "scope": "41 research dossiers; app selection is evidence-ranked, not runtime pairing validation. App routing is separate from firmware acquisition, variants, and flash dump support.",
-  "source_catalog": "haylou-fun-catalog.json",
-  "audit": {
-    "records": 80,
-    "unique_urls": 79,
-    "http_200": 7,
-    "http_404": 72,
-    "host": "ls-app-file.haylou.com",
-    "scope": "Local JSON acquisition records plus CSV filename probes; not all HTTP or APK requests. One 200 is a previously known LS11 version. Other six are newly acquired packages, including attribution conflict."
-  },
-  "apps": {
-    "fun": {
-      "name": "Haylou Fun",
-      "android_package": "com.yingsheng.hayloufun",
-      "infrastructure": "Haylou metadata / public file host; service contract varies by model",
-      "known_hosts": [
-        "morefitapphk.haylou.com",
-        "morefitappcn.haylou.com",
-        "ls-app-file.haylou.com"
-      ],
-      "status": "LS16 end-to-end metadata and multiple public OTA packages validated"
-    },
-    "fit": {
-      "name": "Haylou Fit",
-      "android_package": "com.yc.hayloufit",
-      "infrastructure": "Legacy UTE / Realtek ecosystem",
-      "known_hosts": [
-        "update.ute-tech.com.cn"
-      ],
-      "status": "Known LS05 historical public OTA; exact current LS02 service unresolved"
-    },
-    "watch": {
-      "name": "Haylou Watch",
-      "android_package": "com.smart.haylou",
-      "infrastructure": "SMA / SmartDevices",
-      "known_hosts": [
-        "api.smawatch.cn",
-        "api.smartdevices.health"
-      ],
-      "status": "App contract observed statically; no R8/S8 OTA obtained"
-    },
-    "move": {
-      "name": "Haylou Move",
-      "android_package": "com.crrepa.haylou.move",
-      "infrastructure": "CRREPA / Moyoung references",
-      "known_hosts": [
-        "api.crrepa.com"
-      ],
-      "status": "Download mechanism observed statically; no Iron Neo OTA obtained"
-    },
-    "filwans": {
-      "name": "Filwans Watch",
-      "android_package": "com.yingsheng.filwans",
-      "infrastructure": "Filwans metadata ecosystem",
-      "known_hosts": [
-        "morefitapphk.filwans.com",
-        "morefitappcn.filwans.com"
-      ],
-      "status": "Update contracts observed statically; no HF002/HF003 OTA obtained"
-    },
-    "sport": {
-      "name": "Haylou Sport",
-      "android_package": "com.ido.dongha_ls",
-      "infrastructure": "IDO/AngleFit historical Haylou service",
-      "known_hosts": [
-        "app.haylou.com",
-        "ms.app.haylou.com",
-        "ms.haylou.com"
-      ],
-      "status": "Update contract observed statically; LS01 firmwareId and OTA URL unresolved"
-    }
-  },
+  "scope": "Public model dossiers and offline archive attribution",
   "dossiers": [
     {
       "name": "HAYLOU Solar Ultra 2",
       "dossier": "Haylou-Solar-Ultra-2/README.md",
       "model_labels": "HSR03",
-      "version_evidence": "V26.36.001.1.1.1.1.3 (FCC sample; OTA attribution unresolved)",
-      "catalog_records": [],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/solar-ultra-2-hsr03-hsr03-haylou-solar-ultra-2-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "HSR03 manual names Fun, absent from analyzed 4.0.8 static catalog. .3 archive has HSS02 member, attribution conflict.",
       "ota_status": "acquired_attribution_conflict",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Lite 2",
       "dossier": "Haylou-Solar-Lite-2/README.md",
       "model_labels": "HCR01",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "HCR01",
-          "code": "02_A9",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manufacturer",
-      "evidence_urls": [
-        "https://haylou.com/products/haylou-solar-lite-2",
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun confirmed; version in HCR01 FCC report is N/A, not an OTA name.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch Hyper",
       "dossier": "Haylou-Watch-Hyper/README.md",
       "model_labels": "HSS02",
-      "version_evidence": "V26.36.001.1.1.1.1.21 (commercial review)",
-      "catalog_records": [
-        {
-          "model": "HSS02",
-          "code": "02_AC",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history 4.0.4/4.0.5 mentions Hyper.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch 4S",
       "dossier": "Haylou-Watch-4S/README.md",
       "model_labels": "LS26 / HF012",
-      "version_evidence": "Unknown / desconhecido (FreeRTOS)",
-      "catalog_records": [
-        {
-          "model": "LS26",
-          "code": "02_A6",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/hf012-4s-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun confirmed despite MOY/FreeRTOS reference.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch 4",
       "dossier": "Haylou-Watch-4/README.md",
       "model_labels": "LS25 / HF011",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "LS25",
-          "code": "02_A5",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/hf011-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun confirmed despite MOY board reference; SDK or board family does not determine app.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Iron Neo",
       "dossier": "Haylou-Iron-Neo/README.md",
       "model_labels": "LS28 / HF014",
-      "version_evidence": "Unknown / desconhecido (FreeRTOS)",
-      "catalog_records": [
-        {
-          "model": "LS28",
-          "code": "02_A7",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "move",
-      "app_evidence": "dual-evidence",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/iron-neo-smart-watch-manual",
-        "https://apps.apple.com/br/app/haylou-move/id6739205110",
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [
-        "fun"
-      ],
-      "notes": "HF014 manual and official Move listing identify Iron Neo; official Fun history 3.6.1 adds Iron Neo. Both documented; exact revision/app firmware path unresolved.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch S6",
       "dossier": "Haylou-Watch-S6/README.md",
       "model_labels": "S003 / HF010",
-      "version_evidence": "V24.26.001.2.1.9.1.26",
-      "catalog_records": [
-        {
-          "model": "S003",
-          "code": "02_A4",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_version_association_only",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Ultra",
       "dossier": "Haylou-Solar-Ultra/README.md",
       "model_labels": "LS23 / HF009",
-      "version_evidence": "V24.24.001.1.1.1.11.69",
-      "catalog_records": [
-        {
-          "model": "LS23",
-          "code": "02_A2",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar 5",
       "dossier": "Haylou-Solar-5/README.md",
       "model_labels": "LS20 / HF004",
-      "version_evidence": "V24.18.001.1.1.1.1.5",
-      "catalog_records": [
-        {
-          "model": "LS20",
-          "code": "02_99",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Iron N1",
       "dossier": "Haylou-Iron-N1/README.md",
       "model_labels": "LS24 / HF006",
-      "version_evidence": "V24.23.001.1.1.9.1.31",
-      "catalog_records": [
-        {
-          "model": "LS24",
-          "code": "02_9E",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Neo",
       "dossier": "Haylou-Solar-Neo/README.md",
       "model_labels": "LS21 / HF008",
-      "version_evidence": "V24.19.001.1.1.9.1.48",
-      "catalog_records": [
-        {
-          "model": "LS21",
-          "code": "02_9B",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU GTR / Filwans",
       "dossier": "Haylou-GTR-HF003/README.md",
       "model_labels": "HF003",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [],
-      "preferred_app_for_investigation": "filwans",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/filwans/hf003-gtr-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Confirmed for Filwans-branded HF003; verify any Haylou-branded variant separately.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU GTS / Filwans",
       "dossier": "Haylou-GTS-HF002/README.md",
       "model_labels": "HF002",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [],
-      "preferred_app_for_investigation": "filwans",
-      "app_evidence": "manual-and-manufacturer",
-      "evidence_urls": [
-        "https://manualspro.net/616090-filwans-hf002-gts-smart-watch-user-manual",
-        "https://www.filwans.com/products/gts-smartwatch"
-      ],
-      "other_app_catalog": [],
-      "notes": "Confirmed for Filwans-branded HF002; verify any Haylou-branded variant separately.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS5",
       "dossier": "Haylou-RS5/README.md",
       "model_labels": "LS19",
-      "version_evidence": "V23.17.001.1.1.1.1.2",
-      "catalog_records": [
-        {
-          "model": "LS19",
-          "code": "02_98",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch R8",
       "dossier": "Haylou-Watch-R8/README.md",
       "model_labels": "R002 / R8",
-      "version_evidence": "0.0.7 (updated from 0.0.4)",
-      "catalog_records": [
-        {
-          "model": "R002",
-          "code": "02_92",
-          "eigenvalue": "06050"
-        }
-      ],
-      "preferred_app_for_investigation": "watch",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/r8-smartwatch-manual-2",
-        "https://gagadget.com/en/gadgets-review/366293-haylou-watch-r8-review-a-mens-smartwatch-with-good-battery-life-for-little-money/"
-      ],
-      "other_app_catalog": [
-        "fun"
-      ],
-      "notes": "Manual and actual review name Haylou Watch, not Fun. Fun catalog appearance is not proof of OTA routing.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch S8",
       "dossier": "Haylou-Watch-S8/README.md",
       "model_labels": "S002 / S8",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "S002",
-          "code": "02_94",
-          "eigenvalue": "06050"
-        }
-      ],
-      "preferred_app_for_investigation": "watch",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://device.report/manual/11656595"
-      ],
-      "other_app_catalog": [
-        "fun"
-      ],
-      "notes": "Manual explicitly names Haylou Watch; Fun catalog entry is not proof of OTA routing.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Pro",
       "dossier": "Haylou-Solar-Pro/README.md",
       "model_labels": "LS18",
-      "version_evidence": "LS18_B04",
-      "catalog_records": [
-        {
-          "model": "LS18",
-          "code": "02_97",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS4 Max",
       "dossier": "Haylou-RS4-Max/README.md",
       "model_labels": "LS17",
-      "version_evidence": "V23.14.016.1.1.1.1.24",
-      "catalog_records": [
-        {
-          "model": "LS17",
-          "code": "02_17",
-          "eigenvalue": "0534c"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch 2 Pro",
       "dossier": "Haylou-Watch-2-Pro/README.md",
       "model_labels": "S001 / S001P / LS02 Pro; HF001 (separate certified variant)",
-      "version_evidence": "S001: unknown; HF001: V23.19.001.1.1.1.1.3",
-      "catalog_records": [
-        {
-          "model": "S001",
-          "code": "02_91",
-          "eigenvalue": "0534C"
-        },
-        {
-          "model": "S001P",
-          "code": "02_96",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual-and-catalog",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/hf001-watch-2-pro-smartwatch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "HF001 Haylou manual names Fun; S001/S001P appear in catalog. Filwans-branded GTS Mini variant must not be assumed to share OTA.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Lite",
       "dossier": "Haylou-Solar-Lite/README.md",
       "model_labels": "R001 / R001P",
-      "version_evidence": "V23.12.001.1.1.16.11.38",
-      "catalog_records": [
-        {
-          "model": "R001",
-          "code": "02_90",
-          "eigenvalue": "0534C"
-        },
-        {
-          "model": "R001P",
-          "code": "02_A1",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Plus RT3",
       "dossier": "Haylou-Solar-Plus-RT3/README.md",
       "model_labels": "LS16 / LS16002",
-      "version_evidence": "V1.0.0R0.8T0.9H0.0B45",
-      "catalog_records": [
-        {
-          "model": "LS16",
-          "code": "02_89",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RT3 LS15 (variant)",
       "dossier": "Haylou-RT3-LS15/README.md",
       "model_labels": "HAYLOULS15 / LS15",
-      "version_evidence": "V1.0",
-      "catalog_records": [],
-      "preferred_app_for_investigation": null,
-      "app_evidence": "unresolved",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Separate certification variant; no exact companion-app/firmware identity proven.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU GST",
       "dossier": "Haylou-GST/README.md",
       "model_labels": "LS09B",
-      "version_evidence": "V1.0",
-      "catalog_records": [
-        {
-          "model": "LS09B",
-          "code": "02_0A",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://device.report/manual/2657467"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU GST Lite",
       "dossier": "Haylou-GST-Lite/README.md",
       "model_labels": "LS13",
-      "version_evidence": "V1.0",
-      "catalog_records": [
-        {
-          "model": "LS13",
-          "code": "02_14",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/ls13-001-gst-lite-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS4 Plus LS11-551 (variant)",
       "dossier": "Haylou-RS4-Plus-LS11-551/README.md",
       "model_labels": "LS11-551",
-      "version_evidence": "V1.0",
-      "catalog_records": [],
-      "preferred_app_for_investigation": null,
-      "app_evidence": "unresolved",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Separate certification variant; no exact companion-app/firmware identity proven.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS4 Plus",
       "dossier": "Haylou-RS4-Plus/README.md",
       "model_labels": "LS11 / LS11001",
-      "version_evidence": "V22.07.001.1.1.1.4.21 (project); V22.07.006.1.1.1.5.5 (reported variant)",
-      "catalog_records": [
-        {
-          "model": "LS11",
-          "code": "02_12",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "Catalog entry is a lead, not a proof of active companion app or service.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS4",
       "dossier": "Haylou-RS4/README.md",
       "model_labels": "LS12",
-      "version_evidence": "V21.05.010.2.1.1.4.25 / V21.05.010.2.1.1.4.30",
-      "catalog_records": [
-        {
-          "model": "LS12",
-          "code": "02_13",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://device.report/manual/1802916"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app; no valid direct OTA URL yet.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU GS",
       "dossier": "Haylou-GS/README.md",
       "model_labels": "LS09A",
-      "version_evidence": "V1.0",
-      "catalog_records": [
-        {
-          "model": "LS09A",
-          "code": "02_09",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://www.manualslib.com/guide/2996036/haylou-gs-ls09a-smartwatch-manual.html"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RT2",
       "dossier": "Haylou-RT2/README.md",
       "model_labels": "LS10",
-      "version_evidence": "V1.0",
-      "catalog_records": [
-        {
-          "model": "LS10",
-          "code": "02_11",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/m/2fea0fcd3c7d45c55b8ba2bef04652456a57b1e8eaa7bb922bcfc9f7f05d26a8"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RS3",
       "dossier": "Haylou-RS3/README.md",
       "model_labels": "LS04",
-      "version_evidence": "V1.0",
-      "catalog_records": [
-        {
-          "model": "LS04",
-          "code": "02_04",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/rs3-ls04-smartwatch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app; storage filename not established.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU RT",
       "dossier": "Haylou-RT/README.md",
       "model_labels": "LS05S",
-      "version_evidence": "V21.01.004.2.1.1.3.51",
-      "catalog_records": [
-        {
-          "model": "LS05S",
-          "code": "02_06",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/ls05s-rt-smart-watch-manual"
-      ],
-      "other_app_catalog": [],
-      "notes": "Correct companion app. Prior version-only metadata returned code 800001004; direct filenames returned 404.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Smart Watch 2",
       "dossier": "Haylou-Smart-Watch-2/README.md",
       "model_labels": "LS02",
-      "version_evidence": "RH208DV000924; V003416 (owner report)",
-      "catalog_records": [
-        {
-          "model": "LS02",
-          "code": "02_02",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fit",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://manuals.plus/haylou/ls05-smart-watch-2-manual"
-      ],
-      "other_app_catalog": [
-        "fun"
-      ],
-      "notes": "Original manual heading on mirror is mislabeled LS05; body explicitly identifies LS02 and Haylou Fit. Fun catalog also lists LS02; migration/firmware route not verified.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar",
       "dossier": "Haylou-Solar/README.md",
       "model_labels": "LS05",
-      "version_evidence": "RH192IBV003868 (reported); V001947 (project hash)",
-      "catalog_records": [
-        {
-          "model": "LS05",
-          "code": "02_05",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fit",
-      "app_evidence": "historical-platform",
-      "evidence_urls": [
-        "https://github.com/eralpozcan/haylou-ls05",
-        "https://update.ute-tech.com.cn/ble/b5f657fe23dbd12aa96abe70932618c0/RH192IA/1594435107_8146.bin"
-      ],
-      "other_app_catalog": [
-        "fun"
-      ],
-      "notes": "UTE-family known public OTA history; original Haylou Fit ecosystem, also in Fun catalog. Do not extrapolate to revisions.",
       "ota_status": "acquired_model_corroborated",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Smart Watch",
       "dossier": "Haylou-Smart-Watch/README.md",
       "model_labels": "LS01",
-      "version_evidence": "V9",
-      "catalog_records": [],
-      "preferred_app_for_investigation": "sport",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://haylou.pk/ls01",
-        "https://manuals.plus/m/0f7e25dbe1b0764af517b74dcc40c1bdf30b3298c3b4a61e7fa2f7907b6fe24f"
-      ],
-      "other_app_catalog": [],
-      "notes": "Original LS01 uses Haylou Sport; firmwareId not established.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar LS05-1 (revision)",
       "dossier": "Haylou-Solar-LS05-1/README.md",
       "model_labels": "LS05-1",
-      "version_evidence": "RH192IBV003006",
-      "catalog_records": [],
-      "preferred_app_for_investigation": "fit",
-      "app_evidence": "manual",
-      "evidence_urls": [
-        "https://device.report/manual/4043043"
-      ],
-      "other_app_catalog": [],
-      "notes": "Manual explicitly identifies LS05-1 and Haylou Fit. Do not assign LS05 OTA automatically.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Runner",
       "dossier": "Haylou-Runner-LS21Y/README.md",
       "model_labels": "LS21Y",
-      "version_evidence": "—",
-      "catalog_records": [
-        {
-          "model": "LS21Y",
-          "code": "02_A3",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "catalog-only",
-      "evidence_urls": [],
-      "other_app_catalog": [],
-      "notes": "App-only identity, no confirmed commercial hardware or exact OTA project.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Solar Neo 2",
       "dossier": "Haylou-Solar-Neo-2/README.md",
       "model_labels": "HSR01",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "HSR01",
-          "code": "02_AB",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history 3.7.1 adds Solar Neo 2.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Velo",
       "dossier": "Haylou-Velo/README.md",
       "model_labels": "HPS02",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "HPS02",
-          "code": "02_AE",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history lists Velo addition.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Vibe",
       "dossier": "Haylou-Vibe/README.md",
       "model_labels": "LS30",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "LS30",
-          "code": "02_A8",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history 3.6.7 adds Vibe.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch 3",
       "dossier": "Haylou-Watch-3/README.md",
       "model_labels": "HCS02",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "HCS02",
-          "code": "02_AA",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history 3.7.0 adds Watch 3.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     },
     {
       "name": "HAYLOU Watch Faro",
       "dossier": "Haylou-Watch-Faro/README.md",
       "model_labels": "HCS04",
-      "version_evidence": "Unknown / desconhecido",
-      "catalog_records": [
-        {
-          "model": "HCS04",
-          "code": "02_AD",
-          "eigenvalue": "0534C"
-        }
-      ],
-      "preferred_app_for_investigation": "fun",
-      "app_evidence": "publisher-release-history",
-      "evidence_urls": [
-        "https://apps.apple.com/pt/app/haylou-fun/id1534983357"
-      ],
-      "other_app_catalog": [],
-      "notes": "Fun release history 3.7.2 adds Watch Faro.",
       "ota_status": "not_acquired",
-      "hardware_revision_equivalence": false,
       "physical_flash_dump_validated": false
     }
   ]

@@ -139,3 +139,9 @@ GitHub e 32 têm imagem específica associada. As comparações de modelo e firm
 são separadas e exatas; não comprovam compatibilidade ou última versão.
 
 See / Consulte [LEGACY_COMPARISON.md](LEGACY_COMPARISON.md).
+
+## Hello App
+
+[Abrir Hello App](https://soldieg.github.io/HAYLOU-APP/) · [HTML](docs/index.html)
+
+Use **Hello App** no Studio para abrir a mesma página offline. A página usa os dados de demonstração da referência.

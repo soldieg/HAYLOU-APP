@@ -1,8 +1,6 @@
 //! Verified official OTA package acquisition/extraction. This is never a physical flash dump.
-use crate::device_card::fetch_public;
 use sha2::{Digest,Sha256};
-use std::{fs,io::{Cursor,Read,Write},path::{Path,PathBuf},sync::mpsc::Sender,time::{SystemTime,UNIX_EPOCH}};
-const URL:&str="https://ls-app-file.haylou.com/firmwares/LS16_V1.0.0B45.zip";
+use std::{fs,io::{Cursor,Read,Write},path::{Path,PathBuf},time::{SystemTime,UNIX_EPOCH}};
 const ZIP_NAME:&str="LS16_V1.0.0B45.zip";
 const BIN_NAME:&str="Core1.0.0B45(LS16).bin";
 const MEMBER:&str="LS16_V1.0.0B45/Core1.0.0B45(LS16).bin";
@@ -26,10 +24,9 @@ pub fn extract(data:&[u8],root:&Path)->Result<PathBuf,&'static str>{
  let t=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_|"ota_save_failed")?.as_nanos();
  let dir=root.join(format!("LS16-B45-official-OTA-{t}"));fs::create_dir(&dir).map_err(|_|"ota_save_failed")?;
  let result=(||{write_new(&dir.join(ZIP_NAME),data)?;write_new(&dir.join(BIN_NAME),&bin)?;
- let m=serde_json::json!({"source":"manufacturer_public_OTA","url":URL,"model":"LS16","version":"B45","physical_dump":false,"zip_bytes":data.len(),"zip_sha256":ZIP_SHA,"bin_bytes":bin.len(),"bin_sha256":BIN_SHA,"warning":"OTA package only; not installed flash contents; no device write performed"});
+ let m=serde_json::json!({"source":"manufacturer_public_OTA","model":"LS16","version":"B45","physical_dump":false,"zip_bytes":data.len(),"zip_sha256":ZIP_SHA,"bin_bytes":bin.len(),"bin_sha256":BIN_SHA,"warning":"OTA package only; not installed flash contents; no device write performed"});
  write_new(&dir.join("manifest.json"),serde_json::to_string_pretty(&m).map_err(|_|"ota_save_failed")?.as_bytes())})();
  if result.is_err(){let _=fs::remove_dir_all(&dir);}result?;Ok(dir)
 }
-pub fn download(root:PathBuf,tx:Sender<Result<PathBuf,&'static str>>){std::thread::spawn(move||{let _=tx.send(fetch_public(URL,941008,30).and_then(|b|extract(&b,&root)));});}
 pub fn offline_audit(path:&Path)->bool{fs::read(path).ok().is_some_and(|b|validate(&b).is_ok())}
 #[cfg(test)]mod tests{use super::*;#[test]fn reject_nonofficial(){assert!(validate(b"fake").is_err());assert!(validate(&vec![0;941008]).is_err());}}
