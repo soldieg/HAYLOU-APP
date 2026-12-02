@@ -29,14 +29,6 @@ fn text<'a>(row: &'a Value, key: &str) -> &'a str {
     row[key].as_str().unwrap_or("—")
 }
 
-fn app_name(row: &Value) -> &str {
-    row["preferred_app_for_investigation"]
-        .as_str()
-        .and_then(|key| matrix()["apps"].get(key))
-        .and_then(|app| app["name"].as_str())
-        .unwrap_or_else(|| tr("App a confirmar", "App to be confirmed"))
-}
-
 fn status(code: &str) -> &str {
     match code {
         "acquired_model_corroborated" => tr("Modelo corroborado", "Model corroborated"),
@@ -222,24 +214,21 @@ impl Panel {
             }
         }
         ui.separator();
-        ui.label(tr("Pesquisar modelo ou aplicativo", "Search model or app"));
+        ui.label(tr("Pesquisar modelo", "Search model"));
         ui.text_edit_singleline(&mut self.query);
         let needle = self.query.trim().to_lowercase();
         for row in rows {
-            let app = app_name(row);
             let model = text(row, "model_labels");
             let name = text(row, "name");
-            if !format!("{model} {name} {app}")
+            if !format!("{model} {name}")
                 .to_lowercase()
                 .contains(&needle)
             {
                 continue;
             }
             ui.push_id(text(row, "dossier"), |ui| {
-                ui.collapsing(format!("{name} · {model} · {app}"), |ui| {
+                ui.collapsing(format!("{name} · {model}"), |ui| {
                     ui.strong(status(text(row, "ota_status")));
-                    ui.label(text(row, "version_evidence"));
-                    ui.label(text(row, "notes"));
                     ui.hyperlink_to(
                         tr("Dossiê e fontes", "Dossier and sources"),
                         format!("{DOSSIERS}{}", text(row, "dossier")),
@@ -331,16 +320,6 @@ mod tests {
         assert!(rows
             .iter()
             .all(|r| r["physical_flash_dump_validated"] == false));
-    }
-
-    #[test]
-    fn dossier_with_no_known_app_has_a_display_label() {
-        let rows = matrix()["dossiers"].as_array().unwrap();
-        let fallback = tr("App a confirmar", "App to be confirmed");
-        assert_eq!(
-            rows.iter().filter(|row| app_name(row) == fallback).count(),
-            2
-        );
     }
 
     #[test]

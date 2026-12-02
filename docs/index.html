@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haylou Studio · Hub público</title>
+<style>
+:root{color-scheme:dark;--bg:#101614;--panel:#181f1c;--raised:#222d27;--line:#344139;--text:#f3f6ee;--muted:#aabbb0;--accent:#d8f78e;--ink:#202917;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+a{color:var(--accent)}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.shell{max-width:1080px;margin:auto;padding:0 26px 104px}.top{padding:23px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}
+.top a{text-decoration:none}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.layout{display:grid;grid-template-columns:minmax(200px,0.7fr) minmax(0,1.5fr);gap:16px;margin-top:24px}
+.face{width:122px;height:122px;border:8px double #889a88;border-radius:50%;display:grid;place-items:center;position:relative;background:#101614;isolation:isolate}
+.face::before{content:"";position:absolute;width:58px;height:196px;background:#344139;border-radius:14px;z-index:-2}
+.face::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bg);z-index:-1}
+.face span{display:block;width:9px;height:9px;background:var(--accent);border-radius:50%}
+.watch{height:222px;display:grid;place-items:center;overflow:hidden}.side{align-self:start}
+h1,h2,h3,p{margin:0 0 .7rem}h1{line-height:1.05;font-size:clamp(2rem,6vw,3.55rem);letter-spacing:-.045em}
+h2{font-size:1.4rem}.muted,small{color:var(--muted)}
+ul{padding-left:1.25rem}li+li{margin-top:.55rem}
+.entry{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;text-decoration:none;margin-top:8px}.entry:hover{background:var(--raised)}
+summary{cursor:pointer}details{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+.dock{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),570px);display:grid;grid-template-columns:repeat(4,1fr);padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:20px;gap:4px}
+.dock a{display:grid;place-items:center;min-height:49px;color:var(--muted);text-decoration:none;border-radius:14px;font-size:.87rem}
+.dock a[aria-current="page"]{background:var(--raised);color:var(--accent);font-weight:650}
+[hidden]{display:none!important}@media(max-width:680px){.shell{padding-inline:12px}.layout{grid-template-columns:1fr}.watch{height:164px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><strong>Haylou Studio</strong><a href="https://github.com/soldieg/HAYLOU-APP">Ver projeto no GitHub</a></header>
+<main class="layout">
+<aside class="panel side" aria-label="Dispositivo em destaque">
+<div class="watch" aria-hidden="true"><div class="face"><span></span></div></div>
+<h2>Solar Plus / RT3</h2>
+<p class="muted">LS16 · 466 × 466</p>
+<a href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/Haylou-Solar-Plus-RT3/README.md">Ficha pública</a>
+</aside>
+<div>
+<section class="panel" id="relogio" data-tab>
+<h1>Relógios Haylou</h1><p>Consulte modelos, especificações públicas e homologações.</p>
+<a class="entry" href="https://github.com/soldieg/HAYLOU-APP/tree/main/devices">Ver catálogo de dispositivos</a>
+<a class="entry" href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/Haylou-RS4-Plus/README.md">RS4 Plus · LS11</a>
+</section>
+<section class="panel" id="controles" data-tab hidden>
+<h1>Controles</h1><p>Use o Studio no Windows para conectar o relógio e fazer uma leitura. Os controles disponíveis dependem do modelo e do firmware.</p>
+<a class="entry" href="https://github.com/soldieg/HAYLOU-APP#readme">Abrir instruções do Studio</a>
+</section>
+<section class="panel" id="comunicacao" data-tab hidden>
+<h1>Comunicação</h1><p>No Studio, use <strong>Ler tudo</strong> para gerar o relatório local da sessão. Em <strong>Avançado</strong>, revise o que será compartilhado.</p>
+<a class="entry" href="https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml">Contribuir com um modelo</a>
+</section>
+<section class="panel" id="avancado" data-tab hidden>
+<h1>Avançado</h1><p>A verificação de memória é realizada no aplicativo para Windows. A leitura integral da flash do LS16 continua pendente.</p>
+<details><summary>Pacotes e capturas</summary><p>O acervo identifica arquivos locais por SHA-256. O diagnóstico Bluetooth registra os resultados da comunicação com a unidade.</p></details>
+<a class="entry" href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/OTA_ACQUISITION_PLAN.md">Consultar a documentação do acervo</a>
+</section>
+</div>
+</main>
+</div>
+<nav class="dock" aria-label="Navegação principal">
+<a href="#relogio">Relógio</a><a href="#controles">Controles</a><a href="#comunicacao">Comunicação</a><a href="#avancado">Avançado</a>
+</nav>
+<script>
+const sections = [...document.querySelectorAll("[data-tab]")];
+const tabs = [...document.querySelectorAll(".dock a")];
+function showPage() {
+  const id = location.hash.slice(1);
+  const active = sections.find(section => section.id === id) || sections[0];
+  for (const section of sections) section.hidden = section !== active;
+  for (const tab of tabs) {
+    if (tab.hash === "#" + active.id) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+}
+addEventListener("hashchange", showPage);
+showPage();
+</script>
+</body>
+</html>

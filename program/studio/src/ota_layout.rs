@@ -45,7 +45,7 @@ pub fn ls11(b:&[u8])->Result<Value,String>{
  let orig=le32(b,36)?;let chunk=le32(b,40)?;let first=le32(b,44)?;
  if orig==0||orig>16*1024*1024||chunk!=10240||first<2||first as usize>b.len()-48{return Err("invalid compression header".into())}
  if b[48..50]!=[0x78,0xda]{return Err("unexpected zlib header".into())}
- Ok(json!({"family":"SiFli OTA format (APK and SDK evidence)","component":"HCPU","compressed_file_bytes":b.len(),"original_length_field":orig,
+ Ok(json!({"family":"SiFli OTA container metadata","component":"HCPU","compressed_file_bytes":b.len(),"original_length_field":orig,
   "chunk_length_field":chunk,"expected_chunks_if_standard":orig.div_ceil(chunk),"first_compressed_length_field":first,
   "stream_offset":48,"zlib_header":"78 DA","layout_candidate":true,"decompression_verified":false}))
 }

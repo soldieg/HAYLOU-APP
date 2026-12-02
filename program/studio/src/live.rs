@@ -232,25 +232,7 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Action{Read,FirmwareCheck,ReadModules,ReadHeart,ReadGroup(ReadGroup),Change(Setting,u32),AlarmToggle(u8,bool)}
-#[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum ReadGroup{Screen,System,Resources,Health,Alarms}
-impl ReadGroup{
- fn queries(self)->&'static [Query]{match self{
- Self::Screen=>&[Query::Base(Kind::Battery),Query::Base(Kind::Brightness),Query::Base(Kind::Duration),Query::Base(Kind::BatteryState),Query::Base(Kind::FeatureMask),Query::Extended(XKind::Raise),Query::Extended(XKind::Aod),Query::Extended(XKind::FaceStyles)],
- Self::System=>&[Query::Base(Kind::Units),Query::Base(Kind::TimeFormat),Query::Weather,Query::Extended(XKind::Language),Query::Extended(XKind::SupportedLanguages),Query::Extended(XKind::BluetoothIndicator),Query::Base(Kind::Capabilities),Query::Extended(XKind::Sedentary),Query::Extended(XKind::SocialMask)],
- Self::Resources=>&[Query::Base(Kind::WatchfaceId),Query::Base(Kind::WatchfaceList),Query::WatchfaceStorage,Query::WatchfaceVersion,Query::MusicStorage,Query::AlbumStorage,Query::MapsStorage,Query::ProtocolVersion],
- Self::Health=>&[Query::Base(Kind::HeartRateInterval),Query::Base(Kind::HeartRateAlarm),Query::Extended(XKind::WorkoutIndicator),Query::Extended(XKind::SleepIndicator),Query::LatestBpm],
- Self::Alarms=>&[]
- }}
- pub fn keys(self)->&'static [&'static str]{match self{
- Self::Screen=>&["battery","brightness","duration","charging","saving","feature_mask","energy_bit_11","pan_vibration","touch_vibration","raise","aod","heart_bit_18","heart_bit_16","face_styles"],
- Self::System=>&["units","time_format","weather_unit","language","language_list","bt_indicator","capability_word_1","capability_word_2","sedentary_schedule","sedentary_interval_code","sedentary_pause","social_mask"],
- Self::Resources=>&["watchface_id","watchface_count","watchface_ids","unparsed_watchface_bytes","watchface_storage","watchface_version","music_storage","album_storage","maps_storage","protocol_version"],
- Self::Health=>&["heart_interval","heart_alarm","heart_alarm_upper","heart_alarm_lower","workout_indicator","sleep_indicator","latest_bpm"],
- Self::Alarms=>&["alarm_count","reminder_count"]
- }}
-}
+pub enum Action{Read,FirmwareCheck,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
 impl Setting{
  pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
  pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
@@ -380,16 +362,6 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
    Action::AlarmToggle(id,on)=>return apply_alarm(p,&tx,&ack,&mut stream,id,on,s).await,
    Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
    Action::FirmwareCheck=>return Ok(()),
-   Action::ReadModules=>{for(k,v)in get(p,&tx,&ack,&mut stream,Query::Extended(XKind::DeviceInfoB45),s).await?{s.field(k,v)}return Ok(())},
-   Action::ReadGroup(group)=>{
-    if group==ReadGroup::Alarms{let rows=alarms(p,&tx,&ack,&mut stream,s).await?;let _=s.out.send(Event::Alarms(rows.into_iter().map(|(a,_)|a).collect()));}
-    else{let mut valid=0usize;for &q in group.queries(){s.check()?;match get(p,&tx,&ack,&mut stream,q,s).await{
-      Ok(rows)=>{valid+=1;for(k,v)in rows{s.field(k,v)}},
-      Err("empty_response"|"invalid_response"|"uninterpreted_response"|"no_response"|"ambiguous_response")=>{},
-      Err(e)=>return Err(e)
-     }}if valid==0{return Err("group_no_valid_reply")}}
-    return Ok(())
-   },
    Action::Read=>{}
   }
   for q in EXTRA{
@@ -458,6 +430,7 @@ impl DumpCheck{
  }
  // A successful GATT inventory never authorizes a flash read.
  // There is currently no validated dump backend in this release.
+ #[cfg(test)]
  pub fn extraction_enabled(self)->bool{false}
 }
 pub fn spawn(target:Found,out:Sender<Event>,cancel:Arc<AtomicBool>,action:Action){
@@ -574,27 +547,32 @@ pub fn summary(log:&[Log])->(usize,usize,usize,usize){
  (gets,valid,confirmed,unresolved)
 }
 pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
- let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.6.1\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
- text.push_str(&format!("Firmware extraction check: {}. No physical dump is present.\n\n",DumpCheck::from_fields(values).code()));
- for (key,name) in [("legacy_diagnostic_channel","Legacy diagnostic channel visible"),("legacy_ota_service_visible","Legacy OTA service visible"),("legacy_ota_control_writable","Legacy OTA control writable"),("legacy_ota_data_writable","Legacy OTA data writable")]{if let Some(v)=observed_flag(values,key){text.push_str(&format!("- {name}: {v}\n"));}}
- text.push_str("\nOTA channel visibility is not a firmware-read method.\n\n");
- let (gets,valid,confirmed,unresolved)=summary(log);text.push_str(&format!("Summary: {gets} read requests; {valid} validated replies/list results; {confirmed} changes confirmed by readback; {unresolved} unresolved events.\\n\\n"));
- text.push_str("| relative ms | direction | operation | opcode | selector | bytes | result |\n|---:|---|---|---|---|---:|---|\n");
- for r in log.iter().take(160){text.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} |\n",r.ms,r.direction,r.operation,r.opcode.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.selector.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.bytes,r.result))}
- if log.len()>160{text.push_str("\nOnly the first 160 events are included here; the full reviewed communication.zip can be attached manually.\n");}
- text.push_str("\nBIN and JSON are communication metadata, not a firmware dump. No proprietary firmware is uploaded by this report.\n");text
+ let (gets,valid,confirmed,unresolved)=summary(log);
+ let mut body=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Source: direct BLE observation\n- Physical flash dump: unavailable\n- Read requests: {gets}\n- Validated results: {valid}\n- Readback-confirmed changes: {confirmed}\n- Unresolved events: {unresolved}\n\n",safe_model(target),known_version(values).unwrap_or("unknown"));
+ body.push_str("| Relative ms | Direction | Operation | Bytes | Result |\n|---:|---|---|---:|---|\n");
+ let mut included=0;
+ for r in log{
+  let line=format!("| {} | {} | {} | {} | {} |\n",r.ms,r.direction,r.operation,r.bytes,r.result);
+  if body.len()+line.len()>60000{break}
+  body.push_str(&line);included+=1;
+ }
+ if included<log.len() {body.push_str(&format!("\nIncluded {included}/{} events within the issue size limit.\n",log.len()));}
+ body
 }
 pub fn submit_issue(target:Found,values:BTreeMap<&'static str,Reading>,log:Vec<Log>,sender:Sender<Result<String,&'static str>>){
  std::thread::spawn(move||{
   let result=(||->R<String>{
    use std::process::{Command,Stdio};
-   use std::io::Read;
+   use std::io::{Read,Write};
    let body=issue_report(&target,&values,&log);
    let title=format!("[Device support] {}",safe_model(&target));
    let mut command=Command::new("gh");
-   command.args(["issue","create","--repo","soldieg/HAYLOU-APP","--title",&title,"--body",&body]).env("GH_PROMPT_DISABLED","1").env("GH_HOST","github.com").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+   command.args(["issue","create","--repo","soldieg/HAYLOU-APP","--title",&title,"--body-file","-"]).env("GH_PROMPT_DISABLED","1").env("GH_HOST","github.com").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
    #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
    let mut child=command.spawn().map_err(|_|"github_cli_unavailable")?;
+   if child.stdin.take().ok_or("github_submission_failed")?.write_all(body.as_bytes()).is_err(){
+    let _=child.kill();let _=child.wait();return Err("github_submission_failed");
+   }
    let deadline=Instant::now()+Duration::from_secs(45);
    loop{
     match child.try_wait(){Ok(Some(status))=>{
@@ -613,8 +591,8 @@ pub fn submit_issue(target:Found,values:BTreeMap<&'static str,Reading>,log:Vec<L
 }
 pub fn issue_url(target:&Found,values:&BTreeMap<&'static str,Reading>)->String{
  let model=safe_model(target);let fw=known_version(values).unwrap_or("unknown");
- let source=format!("Direct BLE read; firmware dump NOT available. Latest collected OTA: {}. Attach the reviewed communication.zip containing communication.json and communication.bin if available. These are metadata, not firmware.",history(&target.model).map(|x|x.0).unwrap_or("unknown"));
- format!("https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml&title={}&model={}&firmware={}&source={}",pct(&format!("[Device support] {model}")),pct(model),pct(fw),pct(&source))
+ let source="Direct BLE observation. Public metadata only. Physical flash dump unavailable.";
+ format!("https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml&title={}&model={}&firmware={}&source={}",pct(&format!("[Device support] {model}")),pct(model),pct(fw),pct(source))
 }
 pub fn selfcheck()->bool{
  SETTINGS.iter().all(|s|s.choices().iter().all(|v|s.payload(*v).is_ok()))&&Setting::Brightness.payload(0).is_err()&&Setting::Language.payload(99).is_err()&&
@@ -634,13 +612,6 @@ pub fn selfcheck()->bool{
  assert!(fields(b,&rx(b,&[1,2,0,0,0,0,73])).is_err());let q=Query::Weather;assert_eq!(fields(q,&rx(q,&[1,0])).unwrap(),vec![("weather_unit",Reading::Temperature(true))]);assert!(fields(q,&rx(q,&[1,3])).is_err());
  }
  #[test]fn settings_allowlist(){assert_eq!(Setting::Brightness.payload(40).unwrap(),(7,vec![40]));assert!(Setting::Brightness.payload(0).is_err());assert!(Setting::Duration.payload(99).is_err());assert_eq!(Setting::Metric.payload(1).unwrap(),(12,vec![0]));assert_eq!(Setting::Hour24.payload(0).unwrap(),(15,vec![1,1,2]));assert_eq!(Setting::Raise.payload(1).unwrap(),(0x90,vec![1,14,1]));assert_eq!(Setting::Language.payload(11).unwrap(),(0x0b,vec![11]));assert!(Setting::Language.payload(99).is_err());assert_eq!(Setting::Energy.payload(1).unwrap(),(0x90,vec![1,11,1]));assert!(Setting::Watchface.payload(0).is_err());}
- #[test]fn focused_groups_only_use_existing_gets(){
- for group in [ReadGroup::Screen,ReadGroup::System,ReadGroup::Resources,ReadGroup::Health,ReadGroup::Alarms]{
-  assert!(group.queries().iter().all(|q|allowed(*q)));
-  assert!(group.queries().len()<EXTRA.len());
-  assert!(!group.keys().is_empty());
- }
- }
  #[test]fn ota_channels_are_not_dump_methods(){
  assert_eq!(ota_write_channels(Some(CharPropFlags::READ),None),(false,false));
  assert_eq!(ota_write_channels(Some(CharPropFlags::WRITE),Some(CharPropFlags::WRITE_WITHOUT_RESPONSE)),(true,true));

@@ -139,3 +139,9 @@ GitHub e 32 têm imagem específica associada. As comparações de modelo e firm
 são separadas e exatas; não comprovam compatibilidade ou última versão.
 
 See / Consulte [LEGACY_COMPARISON.md](LEGACY_COMPARISON.md).
+
+## Hub público
+
+[Abrir o hub](https://soldieg.github.io/HAYLOU-APP/) · [Código da página](docs/index.html)
+
+O hub reúne as fichas públicas. O Studio no Windows executa as leituras e prepara o relatório revisável para contribuição.
