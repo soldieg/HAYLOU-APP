@@ -13,7 +13,7 @@ Downloaded mirror archives were statically inspected without installation or exe
 | [Haylou Watch](https://play.google.com/store/apps/details?id=com.smart.haylou) | com.smart.haylou | 110059853 | 30ed150e397fd47e8b2da352d14e36b0566b536582a38a7802c3140be756df8e | 12 |
 | [Filwans Watch](https://play.google.com/store/apps/details?id=com.yingsheng.filwans) | com.yingsheng.filwans | 49895972 | 98cdb5b82acc2549667da07add25c6d9804359025bb98035e9cd3656d4fab954 | 7 |
 
-Haylou Sport (LS01): [manual](https://manuals.plus/haylou/haylou-smartwatch-user-manual), [historical app com.ido.dongha_ls](https://www.appbrain.com/app/haylou-sport/com.ido.dongha_ls). Haylou Move: [com.crrepa.haylou.move](https://play.google.com/store/apps/details?id=com.crrepa.haylou.move), related ZL54CJ/Zwear lead. These two additional archives have not yet been downloaded or statically analyzed. / Ainda não baixados/analisados.
+Haylou Sport (LS01): [manual](https://manuals.plus/haylou/haylou-smartwatch-user-manual), [historical app com.ido.dongha_ls](https://www.appbrain.com/app/haylou-sport/com.ido.dongha_ls). Haylou Move: [com.crrepa.haylou.move](https://play.google.com/store/apps/details?id=com.crrepa.haylou.move), related ZL54CJ/Zwear lead. Both additional archives were downloaded and inspected in the follow-up below. / Ambos os arquivos adicionais foram baixados e inspecionados na etapa complementar abaixo.
 
 ## Static findings / Resultados estáticos
 
@@ -22,7 +22,7 @@ Haylou Sport (LS01): [manual](https://manuals.plus/haylou/haylou-smartwatch-user
 - **Haylou Watch:** 657581 DEX strings examined. Observed api.smartdevices.health, api.smawatch.cn and SMA storage hosts. DFU-related methods, `r8_pair.webp` resource and two font binaries (`arialuni_U24.bin`, `korean_lane.bin`) found. Two firmware URL strings explicitly identify KUMI test files; excluded as not established Haylou firmware. No Haylou R8/S8 OTA acquired.
 - **Haylou Fit:** 3149 parsed DEX strings; no confirmed OTA route or exact model table extracted. Two unclassified binary resources `res/Bv.bin` (644672 bytes) and `res/sU.bin` (521896 bytes) are candidates for format identification, not proven firmware.
 
-PT-BR: Os quatro pacotes foram inspecionados sem instalar. Filwans compartilha arquitetura de consulta semelhante à Haylou; Haylou Watch usa infraestrutura SMA. Recursos de fontes, mostradores, arquivos de teste KUMI e binários sem formato confirmado não são considerados firmwares Haylou. As duas outras aplicações legadas foram identificadas, não analisadas.
+PT-BR: Os quatro pacotes foram inspecionados sem instalar. Filwans compartilha arquitetura de consulta semelhante à Haylou; Haylou Watch usa infraestrutura SMA. Recursos de fontes, mostradores, arquivos de teste KUMI e binários sem formato confirmado não são considerados firmwares Haylou. As duas outras aplicações legadas foram posteriormente baixadas e analisadas, conforme a etapa complementar.
 
 ## Actual public firmware download rechecks / Downloads reais revalidados
 
@@ -35,3 +35,39 @@ PT-BR: Os quatro pacotes foram inspecionados sem instalar. Filwans compartilha a
 These are existing archived versions re-downloaded in the research session, not three new supported models. ZIP structure was checked; no firmware was installed. LS16 previously acquired via documented vendor metadata, expected/computed MD5 ca578a7d349b28aa313fc29a6c736ddb; archive includes Core1.0.0B45(LS16).bin (1620864 bytes). Prior generic metadata requests without individual watch identity returned HTTP 500 for LS16/LS11/LS12/LS05S/LS17/LS19/LS20/LS23. Candidate LS11 4.28 storage URL returned HTTP 404; [forum attachment](https://4pda.to/forum/index.php?showtopic=1045780&st=5460) remains a lead, not a validated download.
 
 PT-BR: Pacotes existentes baixados novamente; estrutura ZIP e hashes conferidos, nenhum novo modelo obteve OTA. Consultas sem identidade individual retornaram erro 500, e o caminho candidato 4.28 retornou 404. Não foram usados identificadores inventados, gravação, DFU ou contorno de autenticação. A emulação de um relógio real e a captura dinâmica dos demais aplicativos não foram realizadas.
+
+## Follow-up: legacy apps / Etapa complementar: aplicativos legados
+
+| App | Package | Bytes | SHA-256 | DEX parsed |
+|---|---|---:|---|---:|
+| [Haylou Sport](https://apkpure.net/haylou-sport/com.ido.dongha_ls/download) | com.ido.dongha_ls | 24075274 | 53db0b54696f1d7aa14fffc08057de0dc7b9623068b9f1625bcab89603c254c0 | 2 |
+| [Haylou Move](https://play.google.com/store/apps/details?id=com.crrepa.haylou.move) | com.crrepa.haylou.move | 66715814 | 8d0a7ceb7b706a9ac2fb996f576d68243816b2cd5c198c1e3474093d6a06bf3d | 3 |
+
+- Haylou Sport: 100474 DEX strings parsed; app.haylou.com, ms.app.haylou.com, ms.haylou.com; firmware/getLatestByFirmwareId route string, legacy getLatest reference; resource names device_ls_round.png, ic_search_device_ls_icon.png and iv_device_ls.png. Resource-to-product mapping and actual OTA URL not validated. No public firmware downloaded from this service.
+- Haylou Move: 179578 DEX strings parsed; api.crrepa.com and Moyoung upgrade references. These are service references, not validated OTA file links. No device catalog or new OTA identified.
+- On the research Windows PC, no ADB or Android emulator executable was found in PATH or the standard Android SDK location. No dynamic emulation or connection was performed; static inspection and authorized public downloads only.
+
+PT-BR: Haylou Sport e Haylou Move baixados e analisados estaticamente. Foram encontradas referências a rotas/servidores de atualização e recursos de imagem, não URLs de firmwares confirmados. ADB/emulador não encontrados no PATH nem no SDK padrão; não houve emulação dinâmica.
+
+## Newly extracted embedded firmware family / Família de firmware incorporado recém-extraída
+
+Haylou Fit contained two binary resources with Realtek headers and the same RH266FP version family. The bytes were extracted to the local research directory, not uploaded to GitHub. The commercial Haylou model association is unresolved; these are not additional confirmed Haylou product OTA acquisitions.
+
+| Original APK entry | Header target | Embedded version | Bytes | SHA-256 | Interpretation |
+|---|---|---|---:|---|---|
+| res/sU.bin | RTL8762C | RH266FPV000682 | 521896 | 1ad7fdaa783062cae446941e1df0a0ec82711e553bc32ecfd58c395d5d8da710 | Firmware image |
+| res/Bv.bin | RTL8762D | RH266FPV000682_U0001 | 644672 | 440bd17ece826d745789c68ad4cfbf0b060519df2d241b60f6e9fc6d4f7a2fda | Associated UI/resources candidate |
+
+Independent [RH266FP reverse-engineering documentation](https://github.com/davidbuzz/RyzeWaveWatch/blob/main/docs/PROTOCOL.md) describes the identical version and byte lengths for a sibling GloryFit-family APK's rh266fp.bin and rh266fp_ui.bin. This corroborates the interpretation of application image and UI package, but is not an independent byte-hash match or proof of a specific Haylou retail device. Local sU.bin contains readable UTE GUI file paths, DFU log strings, and repeated exact RH266FPV000682. No cross-flash. These candidates are outside the 41 Haylou product dossiers pending model association.
+
+PT-BR: Dois BINs extraídos do Haylou Fit, família RH266FP, cabeçalhos RTL8762C/D. A documentação independente corrobora versão/tamanhos e a distinção firmware principal e interface; não confirma igualdade byte a byte nem nome comercial Haylou. Os arquivos permanecem no acervo local de pesquisa, sem redistribuição.
+
+## Additional real OTA rechecks / Revalidações OTA adicionais
+
+| Model | File | HTTP | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| LS11 | [3.55](https://ls-app-file.haylou.com/firmwares/V22.07.001.1.1.1.3.55_code_res_font_ota.zip) | 200 | 25296009 | 4c6eba887146f6eefdcb7eee1ee65b37c900113dd976ded58a4ac21237488e31 |
+| LS11 | [4.14](https://ls-app-file.haylou.com/firmwares/V22.07.001.1.1.1.4.14_5_1_code_res_font.zip) | 200 | 25563403 | fb965c937e04083d819314ec95f5e60ce184b4b684a34fa3e470b4054800c89d |
+| LS11 | [4.21](https://ls-app-file.haylou.com/firmwares/V22.07.001.1.1.1.4.21_5_1_code_res_font.zip) | 200 | 25563931 | 8081273bcf7dad56774c673a73ea8b8742aeb5f60b71d8ff0ed5696287b2b804 |
+
+All three ZIPs passed CRC and matched the corresponding existing local archives. The public forum request for LS11 4.28 returned HTTP 403; no attachment obtained. Six known OTA files were actually re-downloaded in the combined session. No new commercial Haylou model OTA was validated. / Os três ZIPs passaram CRC e coincidiram com o acervo local. A consulta do fórum 4.28 retornou 403. Seis arquivos OTA conhecidos foram efetivamente baixados novamente. Nenhuma OTA de novo modelo comercial Haylou foi validada.
