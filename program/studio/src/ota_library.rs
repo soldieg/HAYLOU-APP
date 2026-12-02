@@ -29,6 +29,14 @@ fn text<'a>(row: &'a Value, key: &str) -> &'a str {
     row[key].as_str().unwrap_or("—")
 }
 
+fn app_name(row: &Value) -> &str {
+    row["preferred_app_for_investigation"]
+        .as_str()
+        .and_then(|key| matrix()["apps"].get(key))
+        .and_then(|app| app["name"].as_str())
+        .unwrap_or_else(|| tr("App a confirmar", "App to be confirmed"))
+}
+
 fn status(code: &str) -> &str {
     match code {
         "acquired_model_corroborated" => tr("Modelo corroborado", "Model corroborated"),
@@ -142,7 +150,6 @@ pub struct Panel {
 impl Panel {
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let rows = matrix()["dossiers"].as_array().unwrap();
-        let apps = matrix()["apps"].as_object().unwrap();
         let count = |code| rows.iter().filter(|row| row["ota_status"] == code).count();
         ui.heading(tr(
             "Acervo e rotas de firmware",
@@ -219,12 +226,7 @@ impl Panel {
         ui.text_edit_singleline(&mut self.query);
         let needle = self.query.trim().to_lowercase();
         for row in rows {
-            let app = text(&apps[text(row, "preferred_app_for_investigation")], "name");
-            let app = if app == "—" {
-                tr("App a confirmar", "App to be confirmed")
-            } else {
-                app
-            };
+            let app = app_name(row);
             let model = text(row, "model_labels");
             let name = text(row, "name");
             if !format!("{model} {name} {app}")
@@ -329,6 +331,16 @@ mod tests {
         assert!(rows
             .iter()
             .all(|r| r["physical_flash_dump_validated"] == false));
+    }
+
+    #[test]
+    fn dossier_with_no_known_app_has_a_display_label() {
+        let rows = matrix()["dossiers"].as_array().unwrap();
+        let fallback = tr("App a confirmar", "App to be confirmed");
+        assert_eq!(
+            rows.iter().filter(|row| app_name(row) == fallback).count(),
+            2
+        );
     }
 
     #[test]
