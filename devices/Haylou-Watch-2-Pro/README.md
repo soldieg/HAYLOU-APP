@@ -36,11 +36,45 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-S001). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+### 2AMQ6-S001
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-S001#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| User Manual | Users Manual | 2023-05-22 | PDF 4.3 MB |
+| Internal Photos | Internal Photos | 2023-05-22 | PDF 583.8 KB |
+| External Photos | External Photos | 2023-05-22 | PDF 701.7 KB |
+| Label & Label Location | ID Label/Location Info | 2023-05-22 | PDF 139.8 KB |
+| Test Setup Photos | Test Setup Photos | 2023-05-22 | PDF 300.9 KB |
+| Antenna Specification | Test Report | 2023-05-22 | PDF 376.5 KB |
+| Test Report | Test Report | 2023-05-22 | PDF 2.5 MB |
+| RF Exposure | RF Exposure Info | 2023-05-22 | PDF 103.6 KB |
+
+### 2AMQ6-HF001
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-HF001#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| User Manual | Users Manual | 2024-06-07 | PDF 3.7 MB |
+| Internal Photo | Internal Photos | 2024-06-07 | PDF 535.1 KB |
+| External Photo | External Photos | 2024-06-07 | PDF 1,017.7 KB |
+| Label | ID Label/Location Info | 2024-06-07 | PDF 287.7 KB |
+| Test Setup Photo | Test Setup Photos | 2024-06-07 | PDF 738.6 KB |
+| Antenna spec | Test Report | 2024-06-07 | PDF 1 MB |
+| Test report part 1 | Test Report | 2024-06-07 | PDF 3.9 MB |
+| Test report part 1 | Test Report | 2024-06-07 | PDF 6 MB |
+| Test report part 2 | Test Report | 2024-06-07 | PDF 4.5 MB |
+| Test report part 2 | Test Report | 2024-06-07 | PDF 6 MB |
+| Test report part 3 | Test Report | 2024-06-07 | PDF 2.7 MB |
+| RF Exposure Info | RF Exposure Info | 2024-06-07 | PDF 177 KB |
+
+HF001 is a separate certification; association with Watch 2 Pro remains provisional. / HF001 é homologação separada; associação com Watch 2 Pro provisória.
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

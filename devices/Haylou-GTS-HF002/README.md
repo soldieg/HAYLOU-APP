@@ -18,7 +18,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | 2024-06-06 |
 | Software identification / Identificação de software | Unknown / desconhecido |
 | Evidence type / Tipo de evidência | Certification candidate / candidato de homologação |
-| Board/platform / Placa/plataforma | Not verified / não confirmada |
 | Factory in report / Fábrica no relatório | Shenzhen Kingwear Technology Development Co., Ltd. LonghuaBranch |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
@@ -36,11 +35,28 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HF002). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+### 2AMQ6-HF002
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-HF002#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2024-06-06 | PDF 2 MB |
+| INT PHO | Internal Photos | 2024-06-06 | PDF 418.5 KB |
+| EXT PHO | External Photos | 2024-06-06 | PDF 329.6 KB |
+| LABEL | ID Label/Location Info | 2024-06-06 | PDF 178.9 KB |
+| SETUP PHO | Test Setup Photos | 2024-06-06 | PDF 224.6 KB |
+| ANT SPEC | Test Report | 2024-06-06 | PDF 1.6 MB |
+| BLE REPORT P1 | Test Report | 2024-06-06 | PDF 4.4 MB |
+| BLE REPORT P2 | Test Report | 2024-06-06 | PDF 3.5 MB |
+| BT REPORT P1 | Test Report | 2024-06-06 | PDF 5.3 MB |
+| BT REPORT P2 | Test Report | 2024-06-06 | PDF 4.7 MB |
+| BT REPORT P3 | Test Report | 2024-06-06 | PDF 5 MB |
+| RF Exposure Info | RF Exposure Info | 2024-06-06 | PDF 110.8 KB |
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

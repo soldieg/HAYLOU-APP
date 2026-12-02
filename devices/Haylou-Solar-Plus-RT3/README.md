@@ -18,7 +18,7 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | 2022-09-07 |
 | Software identification / Identificação de software | V1.0.0R0.8T0.9H0.0B45 |
 | Evidence type / Tipo de evidência | Project reader / leitor do projeto |
-| Board/platform / Placa/plataforma | Realtek RTL87x3E SDK family correlation / correlação com família SDK RTL87x3E; exact SoC marking not confirmed / marcação exata não confirmada |
+| Board/platform / Placa/plataforma | FCC sample PCB HR02_MB_V1.2; Realtek RTL87x3E SDK family correlation / correlação com família SDK RTL87x3E; exact SoC marking not confirmed / marcação exata não confirmada |
 | Factory in report / Fábrica no relatório | Dongguan Zhengrong Electronic Co., Ltd. (FCC test sample / amostra) |
 | Studio status / Estado Studio | Experimental vendor read / leitura proprietária experimental |
 
@@ -51,18 +51,47 @@ Exact SoC/flash/display/touch/sensors markings; original complete flash backup w
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS16). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+### 2AMQ6-LS16
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS16#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| User Manual | Users Manual | 2022-09-07 | PDF 1.3 MB |
+| Internal Photo | Internal Photos | 2022-09-07 | PDF 1.1 MB |
+| External Photo | External Photos | 2022-09-07 | PDF 1.2 MB |
+| Label | ID Label/Location Info | 2022-09-07 | PDF 30.1 KB |
+| Test Setup Photo | Test Setup Photos | 2022-09-07 | PDF 366.8 KB |
+| Test report part 1 | Test Report | 2022-09-07 | PDF 2.4 MB |
+| Test report part 2 | Test Report | 2022-09-07 | PDF 3.8 MB |
+| Test report part 3 | Test Report | 2022-09-07 | PDF 5.6 MB |
+| RF Exposure Info | RF Exposure Info | 2022-09-07 | PDF 356.9 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 6104941](https://fccid.io/document/6104941) · [External 6104973](https://fccid.io/document/6104973).
+
+### Visually confirmed hardware / Hardware conferido visualmente
+
+Source: [FCC internal photos, document 6104941, pp. 3–5](https://fccid.io/pdf.php?id=6104941) · [document metadata and SHA-256](https://fccid.io/document/6104941).
+
+| Component / Componente | Marking or observation / Marcação ou observação | Page / Página |
+|---|---|---|
+| Main PCB / placa principal | `HR02_MB_V1.2` | 3–4 |
+| Battery / bateria | `ABD 402030`, 3.8 V, 280 mAh, 1.064 Wh, dated 2022-05-13 | 3–4 |
+| PCB printed labels / inscrições da placa | GND, +5V, CH; D0, DCK, GND; MIC; IO1 | 3–4 |
+| Battery reverse side / verso da bateria | Pouch cell and leads visible | 5 |
+
+These are markings of the FCC sample; they do not prove the same revision in every retail watch. Exact IC markings were not legible enough to confirm. Pages 1–2 could not be rendered in the review. No circuit schematic is public. The FCC radio report lists software and hardware version as N/A; B45 comes from project evidence, not FCC. / São marcações da amostra FCC, não de toda unidade comercial. Não foi possível confirmar a marcação exata dos CIs nem renderizar as páginas 1–2. B45 vem das evidências do projeto, não da FCC.
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-LS16)
 - [FCC test report](https://fccid.io/2AMQ6-LS16/Test-Report/Test-report-part-1-6104971.pdf)
 - [FCC internal photographs (6104941)](https://fccid.io/2AMQ6-LS16/Internal-Photos/Internal-Photo-6104941)
-- [FCC external photographs (6104973; link indexed, opening failed)](https://fccid.io/2AMQ6-LS16/External-Photos/External-Photo-6104973)
+- [FCC external photographs (6104973)](https://fccid.io/2AMQ6-LS16/External-Photos/External-Photo-6104973)
 - [Official product page / distributor](https://haylou.com.py/product/detail/haylou-solar-plus-ls16)
 - [Official manual](https://www.haylou.cn/upfile/1670913727866724.pdf)
 - [Owner discussion](https://4pda.to/forum/index.php?showtopic=1057387)

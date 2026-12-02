@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | V1.0 |
 | Evidence type / Tipo de evidência | FCC test software only / software de ensaio FCC |
 | Board/platform / Placa/plataforma | V1.0 |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -36,11 +35,30 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS09B). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS09B — complete FCC exhibit index](https://fccid.io/2AMQ6-LS09B#exhibits). Only publicly listed technical exhibits are reproduced as references; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| Internal photos | Internal Photos | 2022-04-21 | PDF 5.5 MB |
+| Internal Photos | Internal Photos | 2021-09-30 | PDF 2.1 MB |
+| External Photos | External Photos | 2022-04-21 | PDF 2.6 MB |
+| External Photos | External Photos | 2021-09-30 | PDF 676.1 KB |
+| External photos | External Photos | 2021-07-29 | PDF 676.1 KB |
+| Label | ID Label/Location Info | 2022-04-21 | PDF 60 KB |
+| Label | ID Label/Location Info | 2021-07-29 | PDF 1.8 MB |
+| Test setup Photos | Test Setup Photos | 2022-04-21 | PDF 299.2 KB |
+| Test Report | Test Report | 2022-04-21 | PDF 3.5 MB |
+| Test Report | Test Report | 2021-09-30 | PDF 2.4 MB |
+| RF Exposure report | RF Exposure Info | 2022-04-21 | PDF 350.8 KB |
+| RF exposure report | RF Exposure Info | 2021-09-30 | PDF 261.1 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 5478448](https://fccid.io/document/5478448) · [External 5478447](https://fccid.io/document/5478447).
+
+The 2022 Class II change identifies GST Lite LS13; [internal exhibit 5835786](https://fccid.io/document/5835786) and [external exhibit 5835785](https://fccid.io/document/5835785) belong to that later filing. Do not mix the two hardware revisions. / A alteração de 2022 identifica GST Lite LS13; não misturar as revisões.
+
+The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

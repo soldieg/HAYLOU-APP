@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | V9 |
 | Evidence type / Tipo de evidência | FCC test software only / software de ensaio FCC |
 | Board/platform / Placa/plataforma | V1.0 (FCC) |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -36,11 +35,21 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS01). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS01 — complete FCC exhibit index](https://fccid.io/2AMQ6-LS01#exhibits). Only publicly listed technical exhibits are reproduced as references; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2019-09-11 | PDF 3.4 MB |
+| INT PHO | Internal Photos | 2019-09-11 | PDF 1.9 MB |
+| EXT PHO | External Photos | 2019-09-11 | PDF 880.3 KB |
+| label & location | ID Label/Location Info | 2019-09-11 | PDF 650.8 KB |
+| test setup photo | Test Setup Photos | 2019-09-11 | PDF 450.8 KB |
+| BLE REPORT | Test Report | 2019-09-11 | PDF 5.3 MB |
+| RF expo evaluation | RF Exposure Info | 2019-09-11 | PDF 147.9 KB |
+
+The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

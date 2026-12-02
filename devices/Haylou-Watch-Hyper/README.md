@@ -18,8 +18,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | 2026-06-12 |
 | Software identification / Identificação de software | Unknown / desconhecido |
 | Evidence type / Tipo de evidência | FCC test and announcement / ensaio e anúncio |
-| Board/platform / Placa/plataforma | Not verified / não confirmada |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -36,11 +34,25 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HSS02). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-HSS02 — complete FCC exhibit index](https://fccid.io/2AMQ6-HSS02#exhibits). Only publicly listed technical exhibits are referenced; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| 13_HSS02 Users Manual | Users Manual | 2026-06-12 | PDF 3.9 MB |
+| 09_HSS02 Internal Photos | Internal Photos | 2026-06-12 | PDF 872.2 KB |
+| 08_HSS02 External Photos | External Photos | 2026-06-12 | PDF 1,008.6 KB |
+| 07_HSS02 Label Sample and Location | ID Label/Location Info | 2026-06-12 | PDF 215.3 KB |
+| 15_HSS02 Test Setup Photos | Test Setup Photos | 2026-06-12 | PDF 683.7 KB |
+| 14_HSS02 Test Report DSS BT R1 | Test Report | 2026-06-12 | PDF 3.1 MB |
+| 14_HSS02 Test Report DSS BT appendix | Test Report | 2026-06-12 | PDF 5.7 MB |
+| 14_HSS02 Test Report DTS BLE | Test Report | 2026-06-12 | PDF 2.9 MB |
+| 14_HSS02 Test Report DTS BLE appendix | Test Report | 2026-06-12 | PDF 3.5 MB |
+| 16_HSS02 Antenna Specification | Test Report | 2026-06-12 | PDF 1.1 MB |
+| 17_HSS02 RF Exp Info | RF Exposure Info | 2026-06-12 | PDF 351.1 KB |
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

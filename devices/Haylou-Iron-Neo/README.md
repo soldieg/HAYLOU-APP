@@ -36,11 +36,28 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HF014). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-HF014 — complete FCC exhibit index](https://fccid.io/2AMQ6-HF014#exhibits). Only publicly listed technical exhibits are referenced; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2025-02-27 | PDF 1.9 MB |
+| INT PHO | Internal Photos | 2025-02-27 | PDF 686 KB |
+| EXT PHO | External Photos | 2025-02-27 | PDF 500.8 KB |
+| LABEL | ID Label/Location Info | 2025-02-27 | PDF 3.6 MB |
+| SETUP PHO | Test Setup Photos | 2025-02-27 | PDF 208.6 KB |
+| ANT SPEC | Test Report | 2025-02-27 | PDF 839.8 KB |
+| BLE TEST REPORT P1 | Test Report | 2025-02-27 | PDF 2.3 MB |
+| BLE TEST REPORT P2 | Test Report | 2025-02-27 | PDF 4.2 MB |
+| BLE TEST REPORT P3 | Test Report | 2025-02-27 | PDF 2.5 MB |
+| BT TEST REPORT P1 | Test Report | 2025-02-27 | PDF 2.8 MB |
+| BT TEST REPORT P2 | Test Report | 2025-02-27 | PDF 4.5 MB |
+| BT TEST REPORT P3 | Test Report | 2025-02-27 | PDF 4.8 MB |
+| BT TEST REPORT P4 | Test Report | 2025-02-27 | PDF 4 MB |
+| RF EXPO | RF Exposure Info | 2025-02-27 | PDF 157.1 KB |
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

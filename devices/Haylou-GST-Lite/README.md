@@ -36,11 +36,24 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS09B). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS09B — complete FCC exhibit index](https://fccid.io/2AMQ6-LS09B#exhibits). Only publicly listed technical exhibits are referenced; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| Internal photos | Internal Photos | 2022-04-21 | PDF 5.5 MB |
+| External Photos | External Photos | 2022-04-21 | PDF 2.6 MB |
+| Label | ID Label/Location Info | 2022-04-21 | PDF 60 KB |
+| Test setup Photos | Test Setup Photos | 2022-04-21 | PDF 299.2 KB |
+| Test Report | Test Report | 2022-04-21 | PDF 3.5 MB |
+| RF Exposure report | RF Exposure Info | 2022-04-21 | PDF 350.8 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 5835786](https://fccid.io/document/5835786) · [External 5835785](https://fccid.io/document/5835785).
+
+This is the later Class II filing, report 5839112, for GST Lite LS13; photographs 5835786/5835785 correspond to the 2022 filing, not the original 2021 GST. / Trata-se da alteração de 2022 para GST Lite LS13, relatório 5839112; as fotos 5835786/5835785 não são as do GST original de 2021.
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

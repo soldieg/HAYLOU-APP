@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | RH192IBV003868 (reported); V001947 (project hash) |
 | Evidence type / Tipo de evidência | Owner report + verified offline manifest / relato + manifesto offline |
 | Board/platform / Placa/plataforma | RTL8762C in OTA header; RH192 platform / cabeçalho OTA; plataforma RH192 |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Firmware archive + standard GATT / acervo + GATT padrão |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -43,11 +42,23 @@ PT-BR: O manifesto público registra os hashes da amostra analisada, não redist
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS05). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS05 — complete FCC exhibit index](https://fccid.io/2AMQ6-LS05#exhibits). Only publicly listed technical exhibits are reproduced as references; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2020-04-26 | PDF 1.3 MB |
+| INT | Internal Photos | 2020-04-26 | PDF 570.6 KB |
+| EXT | External Photos | 2020-04-26 | PDF 511.5 KB |
+| LABEL | ID Label/Location Info | 2020-04-26 | PDF 410.3 KB |
+| SETUP | Test Setup Photos | 2020-04-26 | PDF 240.1 KB |
+| DTS REP | Test Report | 2020-04-26 | PDF 4.3 MB |
+| RF EXPO INFO | RF Exposure Info | 2020-04-26 | PDF 235.9 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 4701427](https://fccid.io/document/4701427) · [External 4701426](https://fccid.io/document/4701426).
+
+The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

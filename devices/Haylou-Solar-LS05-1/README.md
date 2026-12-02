@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | RH192IBV003006 |
 | Evidence type / Tipo de evidência | Public physical test / teste físico público |
 | Board/platform / Placa/plataforma | RH192IB (firmware identifier / identificador) |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Research variant only / apenas variante em pesquisa |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -35,12 +34,6 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 ## Photographs and certification / Fotos e homologação
 
 No separate FCC photo dossier verified. Use the linked public product/manual sources; no photo borrowed from another model. / Sem dossiê fotográfico FCC separado confirmado. Consulte as fontes de produto/manual; nenhuma foto de outro modelo foi utilizada.
-
-## Remaining gaps / Pendências
-
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
 
 ## Sources / Fontes
 

@@ -18,8 +18,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | Not established / não estabelecida |
 | Software identification / Identificação de software | Unknown / desconhecido |
 | Evidence type / Tipo de evidência | Catalog / catálogo |
-| Board/platform / Placa/plataforma | Not verified / não confirmada |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -35,12 +33,6 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 ## Photographs and certification / Fotos e homologação
 
 No separate FCC photo dossier verified. Use the linked public product/manual sources; no photo borrowed from another model. / Sem dossiê fotográfico FCC separado confirmado. Consulte as fontes de produto/manual; nenhuma foto de outro modelo foi utilizada.
-
-## Remaining gaps / Pendências
-
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
 
 ## Sources / Fontes
 

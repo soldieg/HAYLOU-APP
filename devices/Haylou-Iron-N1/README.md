@@ -18,7 +18,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | 2024-07-03 |
 | Software identification / Identificação de software | V24.23.001.1.1.9.1.31 |
 | Evidence type / Tipo de evidência | Real unit review / avaliação de unidade |
-| Board/platform / Placa/plataforma | Not verified / não confirmada |
 | Factory in report / Fábrica no relatório | Dongguan Branch of Shenzhen SAGA Digital Co., Ltd. |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
@@ -36,11 +35,26 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HF006). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-HF006 — complete FCC exhibit index](https://fccid.io/2AMQ6-HF006#exhibits). Only publicly listed technical exhibits are referenced; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2024-07-03 | PDF 3.9 MB |
+| INT PHO | Internal Photos | 2024-07-03 | PDF 579.2 KB |
+| EXT PHO | External Photos | 2024-07-03 | PDF 827.3 KB |
+| LABEL | ID Label/Location Info | 2024-07-03 | PDF 74.6 KB |
+| SETUP PHOTO | Test Setup Photos | 2024-07-03 | PDF 681.8 KB |
+| ANT SPEC | Test Report | 2024-07-03 | PDF 871.3 KB |
+| BLE TEST REPORT P1 REV | Test Report | 2024-07-03 | PDF 5 MB |
+| BLE TEST REPORT P2 REV | Test Report | 2024-07-03 | PDF 4.1 MB |
+| DSS TEST REPORT P1 | Test Report | 2024-07-03 | PDF 5.8 MB |
+| DSS TEST REPORT P2 | Test Report | 2024-07-03 | PDF 6 MB |
+| DSS TEST REPORT P3 | Test Report | 2024-07-03 | PDF 2.5 MB |
+| RF EXPO LETTER | RF Exposure Info | 2024-07-03 | PDF 197.2 KB |
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

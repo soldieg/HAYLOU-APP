@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | V23.14.016.1.1.1.1.24 |
 | Evidence type / Tipo de evidência | FCC sample / amostra FCC |
 | Board/platform / Placa/plataforma | LS17_MB_V0.3 |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -36,11 +35,25 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS17). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+### 2AMQ6-LS17
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS17#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| User manual | Users Manual | 2023-07-19 | PDF 2.3 MB |
+| Internal Photos | Internal Photos | 2023-07-19 | PDF 1,007.1 KB |
+| External Photos | External Photos | 2023-07-19 | PDF 687.1 KB |
+| Label and Location | ID Label/Location Info | 2023-07-19 | PDF 130.3 KB |
+| Test Setup Photos-DTS | Test Setup Photos | 2023-07-19 | PDF 281.9 KB |
+| Antenna specification | Test Report | 2023-07-19 | PDF 1.2 MB |
+| Appendix Test Data for BLE FCC | Test Report | 2023-07-19 | PDF 1.9 MB |
+| BLE Test Report | Test Report | 2023-07-19 | PDF 789.2 KB |
+| RF Exposure | RF Exposure Info | 2023-07-19 | PDF 85.3 KB |
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

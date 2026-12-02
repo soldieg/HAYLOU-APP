@@ -18,8 +18,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | FCC action date (not launch) / Data FCC (não lançamento) | 2021-01-05 |
 | Software identification / Identificação de software | V21.01.004.2.1.1.3.51 |
 | Evidence type / Tipo de evidência | Public device protocol project / projeto público |
-| Board/platform / Placa/plataforma | Not verified / não confirmada |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -36,11 +34,24 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS05S). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS05S — complete FCC exhibit index](https://fccid.io/2AMQ6-LS05S#exhibits). Only publicly listed technical exhibits are reproduced as references; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| UM | Users Manual | 2021-01-05 | PDF 1.7 MB |
+| internal photo | Internal Photos | 2021-01-05 | PDF 888.3 KB |
+| external photo | External Photos | 2021-01-05 | PDF 1.1 MB |
+| label and location | ID Label/Location Info | 2021-01-05 | PDF 1.2 MB |
+| setup photo | Test Setup Photos | 2021-01-05 | PDF 259.7 KB |
+| DTS REP 1 | Test Report | 2021-01-05 | PDF 5.2 MB |
+| DTS REP 2 | Test Report | 2021-01-05 | PDF 5.7 MB |
+| RF expo info | RF Exposure Info | 2021-01-05 | PDF 278.5 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 5066851](https://fccid.io/document/5066851) · [External 5066850](https://fccid.io/document/5066850).
+
+The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

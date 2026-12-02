@@ -36,11 +36,30 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS18). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+### 2AMQ6-LS18
+
+Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS18#exhibits). Listing is not visual inspection. / Listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| User manual | Users Manual | 2024-01-06 | PDF 3.5 MB |
+| Internal photos | Internal Photos | 2024-01-06 | PDF 640.7 KB |
+| External photos | External Photos | 2024-01-06 | PDF 683.7 KB |
+| Label | ID Label/Location Info | 2024-01-06 | PDF 439.1 KB |
+| Test setup | Test Setup Photos | 2024-01-06 | PDF 723.6 KB |
+| Antenna specification | Test Report | 2024-01-06 | PDF 488.6 KB |
+| Test report part 1 | Test Report | 2024-01-06 | PDF 5.9 MB |
+| Test report part 1 | Test Report | 2024-01-06 | PDF 5 MB |
+| Test report part 2 | Test Report | 2024-01-06 | PDF 6 MB |
+| Test report part 2 | Test Report | 2024-01-06 | PDF 4.4 MB |
+| Test report part 3 | Test Report | 2024-01-06 | PDF 3.1 MB |
+| RF Exposure | RF Exposure Info | 2024-01-06 | PDF 150.3 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 7033130](https://fccid.io/document/7033130) · [External 7033128](https://fccid.io/document/7033128).
+
+The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 

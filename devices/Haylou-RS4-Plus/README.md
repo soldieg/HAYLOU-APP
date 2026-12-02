@@ -19,7 +19,6 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Software identification / Identificação de software | V22.07.001.1.1.1.4.21 (project); V22.07.006.1.1.1.5.5 (reported variant) |
 | Evidence type / Tipo de evidência | Verified offline manifest + forum / manifesto offline + fórum |
 | Board/platform / Placa/plataforma | SiFli HCPU compression metadata; exact chip marking unverified / metadados de compressão; chip exato não confirmado |
-| Factory in report / Fábrica no relatório | Not established / não estabelecida |
 | Studio status / Estado Studio | Firmware archive + standard GATT / acervo + GATT padrão |
 
 ## Public specifications and observations / Especificações e observações públicas
@@ -50,11 +49,25 @@ PT-BR: A estrutura ZIP, componentes, hashes e metadados SiFli HCPU são evidênc
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-LS11). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
 
-## Remaining gaps / Pendências
+## Public FCC exhibits / Documentos públicos FCC
 
-- Latest official firmware, exact package filename/URL, source and hash unless explicitly documented above. / Firmware oficial mais recente, nome/URL do pacote, fonte e hash salvo evidência explícita acima.
-- PCB revision, SoC, flash, display controller, touch and sensor markings unless confirmed above; validate using matching public images or authorized device inspection. / Revisão, SoC, flash, controlador de tela, touch e sensores salvo confirmação acima; validar em fotos correspondentes ou inspeção autorizada.
-- Distinguish advertised capability, third-party observation, project simulation and physical validation. No cross-model OTA compatibility assumed. / Distinguir capacidade anunciada, observação de terceiros, simulação e validação física. Não presumir compatibilidade OTA.
+Source / Fonte: [2AMQ6-LS11 — complete FCC exhibit index](https://fccid.io/2AMQ6-LS11#exhibits). Only publicly listed technical exhibits are reproduced as references; a file listing is not a visual inspection. / Apenas documentos técnicos públicos são referenciados; listar o arquivo não equivale a inspecionar sua imagem.
+
+| Exhibit name / Documento | Type / Tipo | Available / Disponível | Size / Tamanho |
+|---|---|---|---|
+| USERS MANUAL | Users Manual | 2021-10-14 | PDF 2.6 MB |
+| INTERNAL PHOTO | Internal Photos | 2021-10-14 | PDF 905.8 KB |
+| EXTERNAL PHOTO | External Photos | 2021-10-14 | PDF 526.7 KB |
+| LABEL | ID Label/Location Info | 2021-10-14 | PDF 44.3 KB |
+| SETUP PHOTO | Test Setup Photos | 2021-10-14 | PDF 301.9 KB |
+| DTS BLE REPORT 1 | Test Report | 2021-10-14 | PDF 5.2 MB |
+| DTS BLE REPORT 2 | Test Report | 2021-10-14 | PDF 4.1 MB |
+| DTS BLE REPORT 3 | Test Report | 2021-10-14 | PDF 5.5 MB |
+| RF REPOSURE LETTER | RF Exposure Info | 2021-10-14 | PDF 133.8 KB |
+
+Direct photo exhibits / Fotos diretas: [Internal 5491425](https://fccid.io/document/5491425) · [External 5491424](https://fccid.io/document/5491424).
+
+The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
 ## Sources / Fontes
 
