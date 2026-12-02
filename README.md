@@ -144,4 +144,4 @@ See / Consulte [LEGACY_COMPARISON.md](LEGACY_COMPARISON.md).
 
 [Abrir Hello App](https://soldieg.github.io/HAYLOU-APP/) · [HTML](docs/index.html)
 
-Use **Hello App** no Studio para abrir a mesma página offline. A página usa os dados de demonstração da referência.
+O site mantém o modo de demonstração. No Windows, clique em **Hello App** no Studio para abrir a mesma interface e use **Avançado** para ler e controlar um relógio real. Essa sessão roda apenas no computador. A publicação no GitHub usa a confirmação do Studio.
