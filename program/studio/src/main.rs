@@ -7,7 +7,7 @@ mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
 use discovery::{Found,Support};
-use live::{Action,Alarm,DumpCheck,Event,Log,Reading,Setting,State};
+use live::{Action,Alarm,AlarmEdit,DumpCheck,Event,Log,Reading,Setting,State};
 use i18n::tr;
 use std::{collections::BTreeMap,path::PathBuf,sync::{Arc,mpsc::{self,Receiver,TryRecvError},atomic::{AtomicBool,Ordering}},time::Duration};
 
@@ -44,7 +44,8 @@ fn result_label(s:&str)->&str{match s{
  "no_response"=>tr("Sem resposta","No response"),"ambiguous_response"=>tr("Resposta ambígua","Ambiguous response"),"candidate"=>tr("Resposta candidata","Candidate response"),"discarded"=>tr("Descartado","Discarded"),"transport_accepted"=>tr("Aceito pelo transporte","Transport accepted"),
  "read_requested"=>tr("Leitura solicitada","Read requested"),"get_requested"=>tr("GET solicitado","GET requested"),"write_requested"=>tr("ACK solicitado","ACK requested"),"requested"=>tr("Solicitado","Requested"),"confirmed"=>tr("Confirmado","Confirmed"),"connected"=>tr("Conectado","Connected"),
  "model_or_firmware_not_validated"=>tr("Modelo ou firmware diferente do perfil validado; GETs adicionais não executados.","Model or firmware differs from the validated profile; additional GETs not sent."),
- "vendor_characteristic_absent"=>tr("Canal proprietário esperado ausente","Expected vendor channel absent"),"existing_connection"=>tr("Já existe uma conexão. Desconecte o outro aplicativo antes de ler.","Existing connection. Disconnect the other app before reading."),
+ "vendor_characteristic_absent"=>tr("Canal proprietário esperado ausente","Expected vendor channel absent"),"existing_connection"=>tr("Outro aplicativo está usando a conexão. Desconecte nele para alterar o relógio.","Another app is using the link. Disconnect it there before changing the watch."),
+ "shared_connection_read_only"=>tr("Conexão em uso. Apenas dados Bluetooth padrão foram consultados. Libere a conexão para controles e alarmes.","Link already in use. Only standard Bluetooth data was queried. Free the connection to use controls and alarms."),
  "cleanup_unconfirmed"|"connection_unconfirmed"=>tr("Estado da conexão não confirmado","Connection state unconfirmed"),"advertisement_changed"|"target_not_unique"=>tr("Não foi possível confirmar o dispositivo selecionado","Could not confirm selected device"),
  "adapter_unavailable"|"unsupported_platform"=>tr("Adaptador ou plataforma indisponível","Adapter or platform unavailable"),"exclusive_reader_busy"=>tr("Outro coletor está em uso","Another reader is active"),
  "link_lost"|"link_or_allowlist_failure"=>tr("Conexão perdida ou operação recusada","Connection lost or operation rejected"),"notification_stream_ended"|"notification_queue_busy"|"response_limit"=>tr("Canal de notificações instável","Notification channel unstable"),
@@ -54,11 +55,11 @@ fn display(r:&Reading)->String{match r{
  Reading::Text(s)=>s.clone(),Reading::Number(n)=>n.to_string(),Reading::Percent(n)=>format!("{n}%"),Reading::Seconds(n)=>format!("{n} s"),Reading::Kilobytes(n)=>format!("{n} KB"),Reading::Flag(v)=>if *v{tr("Sim","Yes")}else{tr("Não","No")}.into(),
  Reading::Metric(v)=>if *v{tr("Métricas","Metric")}else{tr("Imperiais","Imperial")}.into(),Reading::Hour24(v)=>if *v{"24 h"}else{"12 h"}.into(),Reading::Hex(n)=>format!("0x{n:08X}"),Reading::Count(n)=>n.to_string(),Reading::Ids(a)=>a.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Reading::HeartSample{bpm,unix}=>format!("{} BPM | {} {}",bpm,tr("amostra Unix","sample Unix"),unix),Reading::Temperature(c)=>if *c{"°C"}else{"°F"}.into()}}
 #[derive(Clone,Copy,PartialEq,Eq)]enum Tab{Info,Controls,Log,Advanced}
-struct App{full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
+struct App{alarm_editor:Option<(u8,u8,u8)>,full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
 impl App{
- fn new()->Self{Self{full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
+ fn new()->Self{Self{alarm_editor:None,full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
  fn busy(&self)->bool{self.pending.is_some()}
- fn select(&mut self,d:Found){self.full_read_ready=false;self.sidebar_active=false;self.reference_card.select(&d);self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
+ fn select(&mut self,d:Found){self.alarm_editor=None;self.full_read_ready=false;self.sidebar_active=false;self.reference_card.select(&d);self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
  fn refresh_catalog(&mut self){if let Some(d)=&self.device{self.catalog=None;self.catalog_checked=false;self.catalog_error=false;let(tx,rx)=mpsc::channel();self.catalog_rx=Some(rx);live::fetch_catalog(d.model.clone(),tx);}}
  fn start(&mut self){self.start_action(Action::Read);}
  fn start_action(&mut self,action:Action){
@@ -71,7 +72,7 @@ impl App{
   },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
-  },Action::AlarmToggle(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
+  },Action::Alarm(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
   self.sidebar_active=true;self.full_read_ready=false;self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.share=false;self.notice=None;self.submitted=None;self.submission_error=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
  }
  fn can_edit(&self)->bool{!self.busy()&&self.state==State::Disconnected&&self.owned&&self.submission.is_none()&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16)&&matches!(self.fields.get("model"),Some(Reading::Text(x)) if x=="LS16002")&&matches!(self.fields.get("firmware"),Some(Reading::Text(x)) if x=="V1.0.0R0.8T0.9H0.0B45")}
@@ -95,7 +96,7 @@ impl App{
     if result==DumpCheck::Inconclusive{self.fields.insert("firmware_export_check_error",Reading::Text(s.into()));}
     self.notice=Some(result.code());
    }
-   if matches!(self.action,Action::Change(..)|Action::AlarmToggle(..))&&(s!="completed"||self.state==State::Uncertain){self.fields.remove("model");self.fields.remove("firmware");self.confirm=None;self.experimental=false;}if matches!(self.state,State::Locating|State::Connecting){self.state=State::Idle;}self.save();}
+   if matches!(self.action,Action::Change(..)|Action::Alarm(..))&&(s!="completed"||self.state==State::Uncertain){self.fields.remove("model");self.fields.remove("firmware");self.confirm=None;self.experimental=false;}if matches!(self.state,State::Locating|State::Connecting)||(s=="shared_connection_read_only"){self.state=State::Idle;}self.save();}
  }
  fn field_row(&self,ui:&mut egui::Ui,key:&str){ui.label(label(key));if let Some(v)=self.fields.get(key){ui.label(if key=="language"{match v{Reading::Number(0)=>tr("Inglês (0)","English (0)").into(),Reading::Number(11)=>tr("Português (11)","Portuguese (11)").into(),_=>display(v)}}else{display(v)});}else{ui.label(RichText::new(tr("Não lido","Not read")).weak());}ui.end_row();}
  fn info(&mut self,ui:&mut egui::Ui){
@@ -135,7 +136,7 @@ impl App{
     ui.end_row();
    }
   });
-  ui.collapsing(tr("Alarmes existentes","Existing alarms"),|ui|{
+  ui.collapsing(tr("Alarmes","Alarms"),|ui|{
    if let Some(alarms)=&self.alarms{
     if alarms.is_empty(){ui.label(tr("Nenhum alarme existente confirmado.","No existing alarms confirmed."));}
     for alarm in alarms{
@@ -143,15 +144,35 @@ impl App{
      ui.horizontal(|ui|{
       ui.label(format!("ID {} | {}",alarm.id,times));
       ui.label(if alarm.enabled{tr("Ativo","On")}else{tr("Inativo","Off")});
-      if ui.add_enabled(can,egui::Button::new(if alarm.enabled{tr("Desativar","Disable")}else{tr("Ativar","Enable")})).clicked(){self.confirm=Some(Action::AlarmToggle(alarm.id,!alarm.enabled));self.experimental=false;}
+      if ui.add_enabled(can,egui::Button::new(if alarm.enabled{tr("Desativar","Disable")}else{tr("Ativar","Enable")})).clicked(){self.confirm=Some(Action::Alarm(alarm.id,AlarmEdit::Enabled(!alarm.enabled)));self.experimental=false;}
+      if let [(h,m)]=alarm.times.as_slice() {
+        if ui.add_enabled(can,egui::Button::new(tr("Editar horário","Edit time"))).clicked(){
+          self.alarm_editor=Some((alarm.id,*h,*m));
+        }
+      }
      });
     }
    }else{ui.label(tr("A lista precisa ser lida integralmente antes de qualquer alteração.","The full list must be read before any change."));}
    ui.small(tr("Alteração de estado de alarmes existentes: experimental. Criação, exclusão e mudança de horários ainda não validadas.","Existing alarm state changes are experimental. Creation, deletion and time changes are not yet validated."));
+   if let Some((id,mut hour,mut minute))=self.alarm_editor{
+    let mut send=false;
+    ui.horizontal_wrapped(|ui|{
+     ui.label(tr("Novo horário", "New time"));
+     ui.add(egui::DragValue::new(&mut hour).range(0..=23));
+     ui.label(":");
+     ui.add(egui::DragValue::new(&mut minute).range(0..=59));
+     send=ui.add_enabled(can,egui::Button::new(tr("Enviar horário","Send time"))).clicked();
+    });
+    self.alarm_editor=Some((id,hour,minute));
+    if send{self.alarm_editor=None;self.confirm=Some(Action::Alarm(id,AlarmEdit::Time(hour,minute)));}
+   }
+   ui.small(tr("Horários existentes podem ser alterados. Criar outro alarme ainda exige validar a atribuição de um novo slot.",
+               "Existing alarm times can be edited. Creating another alarm still requires verified slot assignment."));
+
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::Alarm(id,AlarmEdit::Enabled(on))=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Alarm(id,AlarmEdit::Time(h,m))=>(format!("{} ID {id} → {h:02}:{m:02}",tr("Alarme","Alarm")),true),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -166,7 +187,7 @@ impl App{
    if let Some(r)=self.fields.get("latest_bpm"){ui.label(display(r));}
   });
   ui.small(tr("A amostra cardíaca é a última informada pelo relógio, não uma medição iniciada neste momento. Não vai para o log público.","The heart-rate sample is the last one reported by the watch, not a measurement started now. It is not included in public logs."));
-  ui.small(tr("Indicador Bluetooth, criação de alarmes, limites cardíacos e instalação de novos mostradores: leitura quando disponível; escrita ainda pendente. Uma configuração lida não prova que exista comando de escrita compatível.","Bluetooth indicator, new alarms, heart-rate limits and installation of new watch faces: read where available; writes pending. A readable setting does not prove a compatible write command."));
+  ui.small(tr("Indicador Bluetooth, limites cardíacos e instalação de novos mostradores: leitura quando disponível; escrita ainda pendente. Uma configuração lida não prova que exista comando de escrita compatível.","Bluetooth indicator, heart-rate limits and installation of new watch faces: read where available; writes pending. A readable setting does not prove a compatible write command."));
  }
  fn advanced(&mut self,ui:&mut egui::Ui){
   let Some(device)=self.device.clone() else{return};
@@ -308,13 +329,14 @@ fn open_zip(p:&std::path::Path){
 }
 fn studio_theme(ctx:&egui::Context){
  let mut v=egui::Visuals::dark();
- v.panel_fill=Color32::from_rgb(16,22,20);
- v.window_fill=Color32::from_rgb(24,31,28);
- v.widgets.inactive.bg_fill=Color32::from_rgb(34,45,39);
- v.widgets.hovered.bg_fill=Color32::from_rgb(46,60,51);
- v.selection.bg_fill=Color32::from_rgb(64,82,48);
- v.selection.stroke.color=Color32::from_rgb(216,247,142);
- v.hyperlink_color=Color32::from_rgb(216,247,142);
+ v.panel_fill=Color32::from_rgb(9,10,11);
+ v.window_fill=Color32::from_rgb(26,28,32);
+ v.widgets.inactive.bg_fill=Color32::from_rgb(36,39,46);
+ v.widgets.hovered.bg_fill=Color32::from_rgb(52,56,64);
+ v.selection.bg_fill=Color32::from_rgb(35,55,83);
+ v.selection.stroke.color=Color32::from_rgb(158,200,255);
+ v.override_text_color=Some(Color32::from_rgb(245,246,248));
+ v.hyperlink_color=Color32::from_rgb(158,200,255);
  ctx.set_visuals(v);
 }
 fn main()->eframe::Result{
@@ -332,11 +354,11 @@ fn main()->eframe::Result{
 
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
  let opts=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1100.0,780.0]).with_min_inner_size([800.0,540.0]),..Default::default()};
- eframe::run_native("Haylou Studio Universal 0.6.1",opts,Box::new(|cc|{studio_theme(&cc.egui_ctx);Ok(Box::new(App::new()))}))
+ eframe::run_native(concat!("Haylou Studio Universal ",env!("CARGO_PKG_VERSION")),opts,Box::new(|cc|{studio_theme(&cc.egui_ctx);Ok(Box::new(App::new()))}))
 }
 #[cfg(test)]mod tests{
  use super::*;
  #[test]fn initial_fields_are_empty(){let a=App::new();assert!(a.fields.is_empty()&&a.device.is_none()&&a.log.is_empty());assert_eq!(a.state,State::Idle);}
- #[test]fn select_resets_previous_state(){let mut a=App::new();a.fields.insert("battery",Reading::Percent(99));a.select(Found{label:"Haylou Solar".into(),model:"Solar (LS05)".into(),support:Support::Offline,address:"02:00:00:00:00:16".into()});assert!(a.fields.is_empty());assert!(!a.owned);assert_eq!(a.state,State::Idle);}
+ #[test]fn select_resets_previous_state(){let mut a=App::new();a.fields.insert("battery",Reading::Percent(99));a.select(Found{label:"Haylou Solar".into(),model:"Solar (LS05)".into(),support:Support::Offline,address:"02:00:00:00:00:16".into(),link:None,seen_in_scan:false});assert!(a.fields.is_empty());assert!(!a.owned);assert_eq!(a.state,State::Idle);}
  #[test]fn display_real_values(){assert_eq!(display(&Reading::Percent(73)),"73%");assert_eq!(display(&Reading::Seconds(5)),"5 s");}
 }

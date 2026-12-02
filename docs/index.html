@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haylou Studio · Hub público</title>
 <style>
-:root{color-scheme:dark;--bg:#101614;--panel:#181f1c;--raised:#222d27;--line:#344139;--text:#f3f6ee;--muted:#aabbb0;--accent:#d8f78e;--ink:#202917;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#090a0b;--panel:#1a1c20;--raised:#24272e;--line:#343840;--text:#f5f6f8;--muted:#a9aeb8;--accent:#9ec8ff;--ink:#0e2035;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
 a{color:var(--accent)}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .shell{max-width:1080px;margin:auto;padding:0 26px 104px}.top{padding:23px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}
 .top a{text-decoration:none}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
 .layout{display:grid;grid-template-columns:minmax(200px,0.7fr) minmax(0,1.5fr);gap:16px;margin-top:24px}
-.face{width:122px;height:122px;border:8px double #889a88;border-radius:50%;display:grid;place-items:center;position:relative;background:#101614;isolation:isolate}
-.face::before{content:"";position:absolute;width:58px;height:196px;background:#344139;border-radius:14px;z-index:-2}
+.watch img{max-width:100%;max-height:222px;object-fit:contain}.face{width:122px;height:122px;border:8px double #889a88;border-radius:50%;display:grid;place-items:center;position:relative;background:#090a0b;isolation:isolate}
+.face::before{content:"";position:absolute;width:58px;height:196px;background:#343840;border-radius:14px;z-index:-2}
 .face::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bg);z-index:-1}
 .face span{display:block;width:9px;height:9px;background:var(--accent);border-radius:50%}
 .watch{height:222px;display:grid;place-items:center;overflow:hidden}.side{align-self:start}
@@ -32,7 +32,7 @@ summary{cursor:pointer}details{margin:14px 0;border-top:1px solid var(--line);pa
 <header class="top"><strong>Haylou Studio</strong><a href="https://github.com/soldieg/HAYLOU-APP">Ver projeto no GitHub</a></header>
 <main class="layout">
 <aside class="panel side" aria-label="Dispositivo em destaque">
-<div class="watch" aria-hidden="true"><div class="face"><span></span></div></div>
+<div class="watch"><img src="https://ls-app-file.haylou.com/device/LS16_1168px.png" alt="Haylou Solar Plus" referrerpolicy="no-referrer"></div>
 <h2>Solar Plus / RT3</h2>
 <p class="muted">LS16 · 466 × 466</p>
 <a href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/Haylou-Solar-Plus-RT3/README.md">Ficha pública</a>

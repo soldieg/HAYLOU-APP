@@ -7,11 +7,13 @@
       "dossier": "Haylou-Solar-Plus-RT3/README.md",
       "shape": "CIRCLE",
       "resolution": "466 × 466",
-      "source": "https://www.haylou.cn/upfile/1670913727866724.pdf"
+      "source": "https://www.haylou.cn/upfile/1670913727866724.pdf",
+      "image": "https://ls-app-file.haylou.com/device/LS16_1168px.png"
     },
     {
       "code": "LS05",
-      "dossier": "Haylou-Solar/README.md"
+      "dossier": "Haylou-Solar/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls05.png"
     },
     {
       "code": "LS11",
@@ -26,123 +28,153 @@
     },
     {
       "code": "LS02",
-      "dossier": "Haylou-Smart-Watch-2/README.md"
+      "dossier": "Haylou-Smart-Watch-2/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls02.png"
     },
     {
       "code": "LS04",
-      "dossier": "Haylou-RS3/README.md"
+      "dossier": "Haylou-RS3/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls04.png"
     },
     {
       "code": "LS05S",
-      "dossier": "Haylou-RT/README.md"
+      "dossier": "Haylou-RT/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls05s.png"
     },
     {
       "code": "LS09A",
-      "dossier": "Haylou-GS/README.md"
+      "dossier": "Haylou-GS/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls09a.png"
     },
     {
       "code": "LS09B",
-      "dossier": "Haylou-GST/README.md"
+      "dossier": "Haylou-GST/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls09b.png"
     },
     {
       "code": "LS10",
-      "dossier": "Haylou-RT2/README.md"
+      "dossier": "Haylou-RT2/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls10.png"
     },
     {
       "code": "LS12",
-      "dossier": "Haylou-RS4/README.md"
+      "dossier": "Haylou-RS4/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls12.png"
     },
     {
       "code": "LS13",
-      "dossier": "Haylou-GST-Lite/README.md"
+      "dossier": "Haylou-GST-Lite/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS13_1.png"
     },
     {
       "code": "R001",
-      "dossier": "Haylou-Solar-Lite/README.md"
+      "dossier": "Haylou-Solar-Lite/README.md",
+      "image": "https://ls-app-file.haylou.com/device/R001_1168.png"
     },
     {
       "code": "S001 / HF001",
-      "dossier": "Haylou-Watch-2-Pro/README.md"
+      "dossier": "Haylou-Watch-2-Pro/README.md",
+      "image": "https://ls-app-file.haylou.com/device/S001_584.png"
     },
     {
       "code": "LS17",
-      "dossier": "Haylou-RS4-Max/README.md"
+      "dossier": "Haylou-RS4-Max/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls17_02.png"
     },
     {
       "code": "R002",
-      "dossier": "Haylou-Watch-R8/README.md"
+      "dossier": "Haylou-Watch-R8/README.md",
+      "image": "https://ls-app-file.haylou.com/device/R002.png"
     },
     {
       "code": "S002",
-      "dossier": "Haylou-Watch-S8/README.md"
+      "dossier": "Haylou-Watch-S8/README.md",
+      "image": "https://ls-app-file.haylou.com/device/S002.png"
     },
     {
       "code": "LS18",
-      "dossier": "Haylou-Solar-Pro/README.md"
+      "dossier": "Haylou-Solar-Pro/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS18_02.png"
     },
     {
       "code": "LS19",
-      "dossier": "Haylou-RS5/README.md"
+      "dossier": "Haylou-RS5/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS19_1.png"
     },
     {
       "code": "LS21 / HF008",
-      "dossier": "Haylou-Solar-Neo/README.md"
+      "dossier": "Haylou-Solar-Neo/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS21.png"
     },
     {
       "code": "LS20 / HF004",
-      "dossier": "Haylou-Solar-5/README.md"
+      "dossier": "Haylou-Solar-5/README.md",
+      "image": "https://ls-app-file.haylou.com/device/ls20_new_1.png"
     },
     {
       "code": "LS24 / HF006",
-      "dossier": "Haylou-Iron-N1/README.md"
+      "dossier": "Haylou-Iron-N1/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS24_new.png"
     },
     {
       "code": "LS23 / HF009",
-      "dossier": "Haylou-Solar-Ultra/README.md"
+      "dossier": "Haylou-Solar-Ultra/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS23_new.png"
     },
     {
       "code": "S003 / HF010",
-      "dossier": "Haylou-Watch-S6/README.md"
+      "dossier": "Haylou-Watch-S6/README.md",
+      "image": "https://ls-app-file.haylou.com/device/s003_new.png"
     },
     {
       "code": "LS25 / HF011",
-      "dossier": "Haylou-Watch-4/README.md"
+      "dossier": "Haylou-Watch-4/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS25.png"
     },
     {
       "code": "LS28 / HF014",
-      "dossier": "Haylou-Iron-Neo/README.md"
+      "dossier": "Haylou-Iron-Neo/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS28_NEW.png"
     },
     {
       "code": "LS26 / HF012",
-      "dossier": "Haylou-Watch-4S/README.md"
+      "dossier": "Haylou-Watch-4S/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS26_new1.png"
     },
     {
       "code": "LS30",
-      "dossier": "Haylou-Vibe/README.md"
+      "dossier": "Haylou-Vibe/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS30.png"
     },
     {
       "code": "HCR01",
-      "dossier": "Haylou-Solar-Lite-2/README.md"
+      "dossier": "Haylou-Solar-Lite-2/README.md",
+      "image": "https://ls-app-file.haylou.com/device/LS31.png"
     },
     {
       "code": "HCS02",
-      "dossier": "Haylou-Watch-3/README.md"
+      "dossier": "Haylou-Watch-3/README.md",
+      "image": "https://ls-app-file.haylou.com/device/HCS02.png"
     },
     {
       "code": "HSR01",
-      "dossier": "Haylou-Solar-Neo-2/README.md"
+      "dossier": "Haylou-Solar-Neo-2/README.md",
+      "image": "https://ls-app-file.haylou.com/device/Property 1=HSR01.png"
     },
     {
       "code": "HCS04",
-      "dossier": "Haylou-Watch-Faro/README.md"
+      "dossier": "Haylou-Watch-Faro/README.md",
+      "image": "https://ls-app-file.haylou.com/device/HCS04_NEW.png"
     },
     {
       "code": "HSS02",
-      "dossier": "Haylou-Watch-Hyper/README.md"
+      "dossier": "Haylou-Watch-Hyper/README.md",
+      "image": "https://ls-app-file.haylou.com/device/Property 1=HSS02.png"
     },
     {
       "code": "HPS02",
-      "dossier": "Haylou-Velo/README.md"
+      "dossier": "Haylou-Velo/README.md",
+      "image": "https://ls-app-file.haylou.com/device/HPS02_new.png"
     },
     {
       "code": "HF002",

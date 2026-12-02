@@ -15,3 +15,7 @@
 ## Observação direta
 
 Uma unidade LS16002 reportou o firmware V1.0.0R0.8T0.9H0.0B45 por Bluetooth. A captura registra diagnóstico. A leitura integral da flash continua pendente.
+
+## Foto do dispositivo
+
+<img src="https://ls-app-file.haylou.com/device/LS16_1168px.png" alt="HAYLOU Solar Plus (LS16) — official app image" width="220" />
