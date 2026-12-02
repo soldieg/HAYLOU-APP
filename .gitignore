@@ -19,3 +19,6 @@ capture.json
 **/*PRIVATE*.json
 .env
 .env.*
+
+communication_logs/
+**/communication_logs/

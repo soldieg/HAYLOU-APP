@@ -1,6 +1,6 @@
 [package]
 name = "haylou-studio-universal"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 publish = false
 [dependencies]
@@ -20,6 +20,8 @@ ls16-protocol-replay = {package="ls16-protocol-replay-core-v1",path="../protocol
 ls16-core-transport = {path="../core_transport"}
 serde_json = "1"
 btleplug = "=0.11.8"
+futures = "0.3"
+uuid = "1"
 tokio = {version="1.48",features=["rt","time"]}
 sha2 = "=0.10.9"
 ls16-boot-lab-h008d = {path="../boot_lab_h008d"}

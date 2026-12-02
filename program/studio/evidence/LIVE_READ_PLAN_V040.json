@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "source": "local V12 communication capture metadata; no capture contents redistributed",
+  "records_examined": 53,
+  "records_marked_physical_firmware_dump": 0,
+  "distinct_live_vendor_queries": 29,
+  "operations": [
+    {
+      "opcode": "0x03",
+      "selector": "0x00",
+      "historical_request_count": 9,
+      "historical_response_window_count": 9
+    },
+    {
+      "opcode": "0x03",
+      "selector": "0x07",
+      "historical_request_count": 9,
+      "historical_response_window_count": 9
+    },
+    {
+      "opcode": "0x08",
+      "selector": "0x00",
+      "historical_request_count": 7,
+      "historical_response_window_count": 7
+    },
+    {
+      "opcode": "0x07",
+      "selector": "0x00",
+      "historical_request_count": 7,
+      "historical_response_window_count": 7
+    },
+    {
+      "opcode": "0x25",
+      "selector": "0x00",
+      "historical_request_count": 5,
+      "historical_response_window_count": 5
+    },
+    {
+      "opcode": "0x0c",
+      "selector": "0x00",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x0f",
+      "selector": "0x01",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x08",
+      "selector": "0x01",
+      "historical_request_count": 4,
+      "historical_response_window_count": 4
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x02",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x0f",
+      "selector": "0x02",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x1e",
+      "selector": "0x00",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x5c",
+      "selector": "0x00",
+      "historical_request_count": 11,
+      "historical_response_window_count": 11
+    },
+    {
+      "opcode": "0x5d",
+      "selector": "0x00",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x90",
+      "selector": "0x00",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x03",
+      "selector": "0x08",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x05",
+      "selector": "0x00",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x0b",
+      "selector": "0x00",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x0b",
+      "selector": "0x01",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x19",
+      "selector": "0x02",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x90",
+      "selector": "0x0e",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x90",
+      "selector": "0x18",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x9c",
+      "selector": "0x00",
+      "historical_request_count": 2,
+      "historical_response_window_count": 2
+    },
+    {
+      "opcode": "0x9e",
+      "selector": "0x00",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x0f",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x09",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x04",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x0e",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x03",
+      "historical_request_count": 3,
+      "historical_response_window_count": 3
+    },
+    {
+      "opcode": "0x41",
+      "selector": "0x0a",
+      "historical_request_count": 1,
+      "historical_response_window_count": 1
+    }
+  ],
+  "limitations": [
+    "historical response windows are not validation of new physical session",
+    "response opcode does not prove echoed selector",
+    "no full flash dump",
+    "nonempty responses may remain uninterpreted"
+  ]
+}

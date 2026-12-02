@@ -3,7 +3,6 @@ use btleplug::{api::{Central,Manager as _,Peripheral as _,ScanFilter},platform::
 use eframe::egui::{self,Color32};
 use std::{collections::BTreeMap,sync::mpsc::{self,Receiver,TryRecvError},time::Duration};
 use crate::i18n::tr;
-const ISSUES:&str="https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml";
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]pub enum Support{Ls16,Offline,Unsupported,Unknown}
 // Model codes, marketed names, aliases. Certification/catalog-only entries are not confirmed products.
 const MODELS:&[(&str,&str,&[&str])]=&[
@@ -34,8 +33,8 @@ fn classify(s:&str)->Option<(String,Support)>{
  for &(code,name,aliases) in MODELS{for &a in aliases{if exact==a && (brand||a.starts_with("LS")||a.starts_with("HF")||a.starts_with("HC")||a.starts_with("HS")||a.starts_with("HP")){return Some((format!("{name} ({code})"),support(code)));}}}
  if brand{Some(("Haylou".into(),Support::Unknown))}else{None}
 }
-fn status(s:Support)->&'static str{match s{Support::Ls16=>tr("LS16: leitura experimental B45","LS16: experimental B45 reader"),Support::Offline=>tr("Somente analise offline","Offline analysis only"),Support::Unsupported=>tr("Modelo reconhecido; sem suporte","Recognized model; not supported"),Support::Unknown=>tr("Haylou detectado; modelo desconhecido","Haylou detected; unknown model")}}
-#[derive(Clone)]struct Found{label:String,model:String,support:Support,address:String}
+fn status(s:Support)->&'static str{match s{Support::Ls16=>tr("LS16: leitura experimental B45","LS16: experimental B45 reader"),Support::Offline=>tr("Firmware no acervo; protocolo físico pendente","Firmware archived; physical protocol pending"),Support::Unsupported=>tr("Modelo reconhecido; sem suporte","Recognized model; not supported"),Support::Unknown=>tr("Haylou detectado; modelo desconhecido","Haylou detected; unknown model")}}
+#[derive(Clone,Debug)]pub struct Found{pub label:String,pub model:String,pub support:Support,pub address:String}
 async fn scan()->Result<Vec<Found>,String>{
  let manager=tokio::time::timeout(Duration::from_secs(8),Manager::new()).await.map_err(|_|"BLE manager timeout")?.map_err(|e|e.to_string())?;
  let adapters=tokio::time::timeout(Duration::from_secs(8),manager.adapters()).await.map_err(|_|"BLE adapters timeout")?.map_err(|e|e.to_string())?;
@@ -61,26 +60,24 @@ impl Panel{
  pub fn new()->Self{Self{pending:None,rows:vec![],error:None,scanned:false}}
  pub fn busy(&self)->bool{self.pending.is_some()}
  pub fn poll(&mut self){if let Some(rx)=&self.pending{match rx.try_recv(){Ok(r)=>{self.pending=None;self.scanned=true;match r{Ok(v)=>self.rows=v,Err(e)=>self.error=Some(e)}},Err(TryRecvError::Disconnected)=>{self.pending=None;self.error=Some("Scan worker ended".into())},Err(TryRecvError::Empty)=>{}}}}
- pub fn draw(&mut self,ui:&mut egui::Ui)->Option<String>{
+ pub fn draw(&mut self,ui:&mut egui::Ui)->Option<Found>{
   self.poll();ui.heading(tr("Dispositivos Haylou","Haylou devices"));
-  ui.label(tr("Busca Bluetooth LE por anuncios. Nenhuma conexao, pareamento, gravacao ou coleta automatica de firmware.","Bluetooth LE advertisement discovery. No connection, pairing, write or automatic firmware extraction."));
+  ui.label(tr("Busca Bluetooth LE por anúncios. A busca não conecta nem extrai firmware.","Bluetooth LE advertisement discovery. Scanning does not connect or extract firmware."));
   if ui.add_enabled(!self.busy(),egui::Button::new(tr("Buscar dispositivos","Scan for devices"))).clicked(){
    let (tx,rx)=mpsc::channel();self.pending=Some(rx);self.rows.clear();self.error=None;self.scanned=false;
    std::thread::spawn(move||{let result=tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e|e.to_string()).and_then(|rt|rt.block_on(scan()));let _=tx.send(result);});
   }
   if self.busy(){ui.spinner();ui.ctx().request_repaint_after(Duration::from_millis(150));}
-  if let Some(e)=&self.error{ui.colored_label(Color32::LIGHT_RED,e);}
-  if self.scanned&&self.rows.is_empty(){ui.label(tr("Nenhum anuncio Haylou reconhecido. Dispositivos sem nome podem nao ser identificados.","No recognizable Haylou advertisements. Nameless devices may not be identified."));}
+  if let Some(e)=&self.error{ui.colored_label(Color32::LIGHT_RED,tr("Falha na busca Bluetooth.","Bluetooth discovery failed."));let _=e;}
+  if self.scanned&&self.rows.is_empty(){ui.label(tr("Nenhum anúncio Haylou reconhecido. Dispositivos sem nome podem não ser identificados.","No recognizable Haylou advertisements. Nameless devices may not be identified."));}
   let mut selected=None;
   for row in &self.rows{
    ui.group(|ui|{ui.strong(&row.model);ui.label(tr("Nome anunciado:","Advertised name:"));ui.label(&row.label);ui.label(status(row.support));
-    if row.support==Support::Ls16{if ui.button(tr("Selecionar para leitura LS16","Select for LS16 reader")).clicked(){selected=Some(row.address.clone());}}
-    else{ui.label(tr("Ajude a implementar suporte: informe modelo e versao de firmware. Compartilhe apenas firmware que pode redistribuir; nunca envie MAC, dados de saude ou dump privado.","Help add support: report model and firmware version. Share only firmware you can redistribute; never upload MAC addresses, health data or private dumps."));
-     ui.hyperlink_to(tr("Solicitar suporte no GitHub","Request support on GitHub"),ISSUES);}
+    if ui.add_enabled(!self.busy(),egui::Button::new(tr("Selecionar","Select"))).clicked(){selected=Some(row.clone());}
    });
   }
-  ui.separator();ui.collapsing(tr("Catalogo de modelos (37 entradas)","Model catalog (37 entries)"),|ui|{for &(code,name,_) in MODELS{ui.label(format!("{code} | {name} | {}",status(support(code))));}});
-  ui.small(tr("Identificacao pelo nome e codigo anunciado, nao prova de identidade ou compatibilidade. Nenhum dispositivo desconhecido recebe comandos.","Identification by advertised name and model code, not proof of identity or compatibility. Unknown devices receive no commands."));
+  ui.separator();ui.collapsing(tr("Catálogo de modelos (37 entradas)","Model catalog (37 entries)"),|ui|{for &(code,name,_) in MODELS{ui.label(format!("{code} | {name} | {}",status(support(code))));}});
+  ui.small(tr("Identificação pelo nome e código anunciado; não comprova identidade ou compatibilidade. Modelos desconhecidos recebem apenas leituras GATT padrão após autorização.","Identification by advertised name and model code, not proof of identity or compatibility. Unknown devices only receive standard GATT reads after authorization."));
   selected
  }
 }
