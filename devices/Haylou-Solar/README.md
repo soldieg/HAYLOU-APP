@@ -60,6 +60,21 @@ Direct photo exhibits / Fotos diretas: [Internal 4701427](https://fccid.io/docum
 
 The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
+### FCC test-sample hardware and software / Hardware e software da amostra FCC
+
+[Report for 2AMQ6-LS05](https://fcc.report/FCC-ID/2AMQ6-LS05/4701484.pdf) explicitly lists:
+
+| Field / Campo | Recorded value / Valor registrado |
+|---|---|
+| Hardware version | `V1.0` |
+| Software version | `V1.0` |
+
+Generic FCC test version; RTL8762C identified independently in firmware analysis. / Versão genérica FCC; RTL8762C identificado independentemente na análise de firmware.
+
+### Visually inspected internal photographs / Fotos internas conferidas visualmente
+
+[Original exhibit 4701427, all 3 pages](https://device.report/m/19ea73494a32efe2b1e4d5581f0d6a7cbe4e22eb4b59f6f14fbee400396f28d5.pdf) (FCC sample explicitly marked Haylou-LS05). Page 1 shows the separated circular case/display assembly, circular PCB and pouch battery; page 2 shows the battery and populated PCB; page 3 shows PCB reverse and the antenna annotated ANT. Exact IC markings are not legible at the reviewed resolution; no component number is inferred from the photos. / Página 1 mostra caixa/tela circular, placa e bateria separadas; página 2 mostra bateria e placa populada; página 3 mostra verso e antena marcada ANT. Marcações exatas dos CIs não são legíveis na resolução conferida.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-LS05)

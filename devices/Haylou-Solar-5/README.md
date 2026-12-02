@@ -51,6 +51,18 @@ Source / Fonte: [2AMQ6-HF004 — complete FCC exhibit index](https://fccid.io/2A
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
+### FCC test-sample hardware and software / Hardware e software da amostra FCC
+
+[Report for 2AMQ6-HF004](https://fccid.ai/m/d4bbdb4daee8a2545222328f43f375fa26c7a4895ea699c9cd39fc00bab66af7.pdf) explicitly lists:
+
+| Field / Campo | Recorded value / Valor registrado |
+|---|---|
+| Hardware version | `HS01-MB-V1.3` |
+| Software version | `24.18.001.1.1.1.1.2` |
+| Factory / Fábrica | Shenzhen Kingwear Technology Development Co., Ltd. LonghuaBranch |
+
+This is the exact report field, separate from the commercial version recorded by the reviewer. / Campo exato do relatório, separado da versão comercial registrada na avaliação.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HF004)

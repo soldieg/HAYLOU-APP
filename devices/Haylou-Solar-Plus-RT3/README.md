@@ -73,16 +73,18 @@ Direct photo exhibits / Fotos diretas: [Internal 6104941](https://fccid.io/docum
 
 ### Visually confirmed hardware / Hardware conferido visualmente
 
-Source: [FCC internal photos, document 6104941, pp. 3–5](https://fccid.io/pdf.php?id=6104941) · [document metadata and SHA-256](https://fccid.io/document/6104941).
+Source: [FCC internal photos, document 6104941, pp. 1–5](https://device.report/m/cd1c05d15323a680542f74455092cd6dee79b84e78fc825fd2caf13a59f2be9b.pdf) · [document metadata and SHA-256](https://fccid.io/document/6104941).
 
 | Component / Componente | Marking or observation / Marcação ou observação | Page / Página |
 |---|---|---|
 | Main PCB / placa principal | `HR02_MB_V1.2` | 3–4 |
 | Battery / bateria | `ABD 402030`, 3.8 V, 280 mAh, 1.064 Wh, dated 2022-05-13 | 3–4 |
-| PCB printed labels / inscrições da placa | GND, +5V, CH; D0, DCK, GND; MIC; IO1 | 3–4 |
+| PCB printed labels / inscrições da placa | GND, +5V, CH, MIC (legible labels only / apenas inscrições legíveis) | 3–4 |
+| Antenna / antena | Wire antenna marked ANT in FCC photo / antena de fio marcada ANT | 1 |
+| Internal assembly / conjunto interno | Main PCB and display assembly separated; flexible display connector visible / placa principal e conjunto da tela separados; conector flexível visível | 2 |
 | Battery reverse side / verso da bateria | Pouch cell and leads visible | 5 |
 
-These are markings of the FCC sample; they do not prove the same revision in every retail watch. Exact IC markings were not legible enough to confirm. Pages 1–2 could not be rendered in the review. No circuit schematic is public. The FCC radio report lists software and hardware version as N/A; B45 comes from project evidence, not FCC. / São marcações da amostra FCC, não de toda unidade comercial. Não foi possível confirmar a marcação exata dos CIs nem renderizar as páginas 1–2. B45 vem das evidências do projeto, não da FCC.
+These are markings of the FCC sample; they do not prove the same revision in every retail watch. Exact IC markings were not legible enough to confirm. All five internal-photo pages were visually reviewed using the public mirror. No circuit schematic is public. The FCC radio report lists software and hardware version as N/A; B45 comes from project evidence, not FCC. / São marcações da amostra FCC, não de toda unidade comercial. As cinco páginas de fotos internas foram conferidas visualmente; a marcação exata dos CIs não pôde ser confirmada. B45 vem das evidências do projeto, não da FCC.
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 

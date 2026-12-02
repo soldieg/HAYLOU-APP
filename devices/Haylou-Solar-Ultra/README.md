@@ -57,6 +57,18 @@ Direct photo exhibits / Fotos diretas: [Internal 7872132](https://fccid.io/docum
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
+### FCC test-sample hardware and software / Hardware e software da amostra FCC
+
+[Report for 2AMQ6-HF009](https://fccid.co/api/files/s1/2amq6_hf009_testreport_7872163_6295bfbe5e.pdf) explicitly lists:
+
+| Field / Campo | Recorded value / Valor registrado |
+|---|---|
+| Hardware version | `HS05_MB_V1.0_20240718` |
+| Software version | `24.24.001.1.1.1.11.3` |
+| Factory / Fábrica | Shenzhen Kingwear Technology Development Co., Ltd. Longhua Branch |
+
+Report lists brand mark Haylou/Filwans; this is evidence of a shared certification, not OTA compatibility. / O relatório lista Haylou/Filwans; evidência de homologação compartilhada, não compatibilidade OTA.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HF009)

@@ -54,6 +54,17 @@ Source / Fonte: [2AMQ6-HSS02 — complete FCC exhibit index](https://fccid.io/2A
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
+### FCC test-sample hardware and software / Hardware e software da amostra FCC
+
+[Report for 2AMQ6-HSS02](https://fccid.co/api/files/s2/fccids/2AMQ6-HSS02/files/98974713_14_HSS02_Test_Report_DSS_BT_R1.pdf) explicitly lists:
+
+| Field / Campo | Recorded value / Valor registrado |
+|---|---|
+| Hardware version | `V6.0` |
+| Software version | `V6.0` |
+
+Generic test hardware/software V6.0; not an established commercial OTA filename. Report supply: DC 3.87 V battery or 5 V adapter. / V6.0 genérico de ensaio; não é nome confirmado de OTA comercial. Alimentação do ensaio: bateria 3,87 V ou adaptador 5 V.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HSS02)
