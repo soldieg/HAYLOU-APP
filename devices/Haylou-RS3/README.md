@@ -50,9 +50,13 @@ Source / Fonte: [2AMQ6-LS04 — complete FCC exhibit index](https://fccid.io/2AM
 | BLE REP | Test Report | 2021-02-08 | PDF 3.8 MB |
 | RF expo info | RF Exposure Info | 2021-02-08 | PDF 160.9 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 5119682](https://fccid.io/document/5119682) · [External 5119681](https://fccid.io/document/5119681).
+Direct photo exhibits / Fotos diretas: [Internal 5119682](https://fccid.io/2AMQ6-LS04/Internal-Photos/internal-photo-5119682) · [External 5119681](https://fccid.io/2AMQ6-LS04/External-Photos/external-photo-5119681).
 
 The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** RS3. Evidence / Evidência: [manual or original report](https://fccid.io/2AMQ6-LS04/User-Manual/Users-Manual-5119739) · [exact FCC filing](https://fccid.io/2AMQ6-LS04). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

@@ -14,7 +14,7 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 |---|---|
 | Commercial name / Nome comercial | HAYLOU Solar LS05-1 (revision) |
 | Model and aliases / Modelo e aliases | LS05-1 |
-| FCC ID / Homologação | Not independently verified / não confirmado separadamente |
+| FCC ID / Homologação | [2AMQ6-LS05 (shared filing / processo compartilhado)](https://fccid.io/2AMQ6-LS05) |
 | FCC action date (not launch) / Data FCC (não lançamento) | Not established / não estabelecida |
 | Software identification / Identificação de software | RH192IBV003006 |
 | Evidence type / Tipo de evidência | Public physical test / teste físico público |
@@ -33,7 +33,11 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 ## Photographs and certification / Fotos e homologação
 
-No separate FCC photo dossier verified. Use the linked public product/manual sources; no photo borrowed from another model. / Sem dossiê fotográfico FCC separado confirmado. Consulte as fontes de produto/manual; nenhuma foto de outro modelo foi utilizada.
+The original LS05 FCC report explicitly lists both LS05 and LS05-1. The photo sample's precise variant is not established; no separate LS05-1 photo identification is claimed. / O relatório original LS05 lista LS05 e LS05-1. A variante exata da amostra fotografada não foi estabelecida; não se afirma identificação fotográfica separada.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar LS05-1 (shared FCC model declaration). Evidence / Evidência: [manual, report or manufacturer product page](https://fcc.report/FCC-ID/2AMQ6-LS05/4701484.pdf) · [exact FCC filing](https://fccid.io/2AMQ6-LS05). The exact FCC report lists LS05 and LS05-1; this does not mean the firmware is interchangeable. / O relatório FCC lista LS05 e LS05-1; isso não implica compatibilidade de firmware. This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

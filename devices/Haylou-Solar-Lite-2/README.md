@@ -49,16 +49,20 @@ Source / Fonte: [2AMQ6-HCR01 — complete FCC exhibit index](https://fccid.io/2A
 | Test Report | Test Report | 2026-09-25 | PDF 4.5 MB |
 | RF Exposure Report | RF Exposure Info | 2026-09-25 | PDF 378.8 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 9685058](https://fccid.io/document/9685058) · [External 9685057](https://fccid.io/document/9685057).
+Direct photo exhibits / Fotos diretas: [Internal 9685058](https://fccid.io/2AMQ6-HCR01/Internal-Photos/Internal-Photos-9685058) · [External 9685057](https://fccid.io/2AMQ6-HCR01/External-Photos/External-Photos-9685057).
 
 The FCC index lists the user manual as metadata only, scheduled for release on 2027-03-24; it is not treated as a public FCC manual on 2026-12-02. / O manual consta somente como metadado, com liberação prevista para 24/03/2027; não é tratado como manual FCC público em 02/12/2026.
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar Lite 2. Evidence / Evidência: [manual, report or manufacturer product page](https://lo.manuals.plus/haylou/hcr01-solar-lite-2-smartwatch-manual) · [exact FCC filing](https://fccid.io/2AMQ6-HCR01). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HCR01)
 - [Official product](https://haylou.com/products/haylou-solar-lite-2)
-- [Manual](https://device.report/m/cb574a39b7700f7c342836877430ba6fea8e40328d1a3cf7ca869c2ab99b404e.pdf)
+- [Manual](https://device.report/m/cb574a39b7700f7c342836877430ba6fea8e40328d1a3cf7ca869c2ab99b404e)
 - [Studio discovery catalog / catálogo do Studio](../../program/studio/src/discovery.rs)
 - [Public supported-device reference / referência pública](https://github.com/tibor-borsos-developments/hello-haylou)

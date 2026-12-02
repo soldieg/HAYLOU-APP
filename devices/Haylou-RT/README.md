@@ -49,9 +49,13 @@ Source / Fonte: [2AMQ6-LS05S — complete FCC exhibit index](https://fccid.io/2A
 | DTS REP 2 | Test Report | 2021-01-05 | PDF 5.7 MB |
 | RF expo info | RF Exposure Info | 2021-01-05 | PDF 278.5 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 5066851](https://fccid.io/document/5066851) · [External 5066850](https://fccid.io/document/5066850).
+Photo exhibits / Fotos: internal 5066851 and external 5066850, verified via [document inventory](https://device.report/haylou/2amq6ls05s). Open the exact FCC filing above. / Abra o processo FCC correspondente acima.
 
 The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** RT. Evidence / Evidência: [manual or original report](https://fccid.co/api/files/s1/2amq6_ls05s_usersmanual_5066858_39119c6c99.pdf) · [exact FCC filing](https://fccid.io/2AMQ6-LS05S). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

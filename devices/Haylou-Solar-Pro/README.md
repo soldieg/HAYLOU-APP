@@ -57,9 +57,13 @@ Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS18#exhibit
 | Test report part 3 | Test Report | 2024-01-06 | PDF 3.1 MB |
 | RF Exposure | RF Exposure Info | 2024-01-06 | PDF 150.3 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 7033130](https://fccid.io/document/7033130) · [External 7033128](https://fccid.io/document/7033128).
+Direct photo exhibits / Fotos diretas: [Internal 7033130](https://fccid.io/2AMQ6-LS18/Internal-Photos/Internal-photos-7033130) · [External 7033128](https://fccid.io/2AMQ6-LS18/External-Photos/External-photos-7033128).
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar Pro. Evidence / Evidência: [manual, report or manufacturer product page](https://fccid.io/2AMQ6-LS18/User-Manual/User-manual-7033139) · [exact FCC filing](https://fccid.io/2AMQ6-LS18). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

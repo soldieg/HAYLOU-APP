@@ -63,6 +63,10 @@ The FCC test-software field, if present, describes the test sample, not necessar
 
 This is the exact report field, separate from the commercial version recorded by the reviewer. / Campo exato do relatório, separado da versão comercial registrada na avaliação.
 
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar 5. Evidence / Evidência: [manual or original report](https://device.report/manual/14690320) · [exact FCC filing](https://fccid.io/2AMQ6-HF004). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HF004)

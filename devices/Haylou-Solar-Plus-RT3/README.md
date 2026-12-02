@@ -69,11 +69,11 @@ Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS16#exhibit
 | Test report part 3 | Test Report | 2022-09-07 | PDF 5.6 MB |
 | RF Exposure Info | RF Exposure Info | 2022-09-07 | PDF 356.9 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 6104941](https://fccid.io/document/6104941) · [External 6104973](https://fccid.io/document/6104973).
+Direct photo exhibits / Fotos diretas: [Internal 6104941](https://fccid.io/2AMQ6-LS16/Internal-Photos/Internal-Photo-6104941) · [External 6104973](https://fccid.io/2AMQ6-LS16/External-Photos/External-Photo-6104973).
 
 ### Visually confirmed hardware / Hardware conferido visualmente
 
-Source: [FCC internal photos, document 6104941, pp. 1–5](https://device.report/m/cd1c05d15323a680542f74455092cd6dee79b84e78fc825fd2caf13a59f2be9b.pdf) · [document metadata and SHA-256](https://fccid.io/document/6104941).
+Source: [FCC internal photos, document 6104941, pp. 1–5](https://fccid.io/2AMQ6-LS16/Internal-Photos/Internal-Photo-6104941) · [document metadata and SHA-256](https://fccid.io/2AMQ6-LS16/Internal-Photos/Internal-Photo-6104941).
 
 | Component / Componente | Marking or observation / Marcação ou observação | Page / Página |
 |---|---|---|
@@ -87,6 +87,10 @@ Source: [FCC internal photos, document 6104941, pp. 1–5](https://device.report
 These are markings of the FCC sample; they do not prove the same revision in every retail watch. Exact IC markings were not legible enough to confirm. All five internal-photo pages were visually reviewed using the public mirror. No circuit schematic is public. The FCC radio report lists software and hardware version as N/A; B45 comes from project evidence, not FCC. / São marcações da amostra FCC, não de toda unidade comercial. As cinco páginas de fotos internas foram conferidas visualmente; a marcação exata dos CIs não pôde ser confirmada. B45 vem das evidências do projeto, não da FCC.
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar Plus RT3. Evidence / Evidência: [manual, report or manufacturer product page](https://fccid.io/2AMQ6-LS16/User-Manual/User-Manual-6104965) · [exact FCC filing](https://fccid.io/2AMQ6-LS16). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

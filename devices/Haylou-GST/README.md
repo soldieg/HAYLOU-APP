@@ -54,11 +54,15 @@ Source / Fonte: [2AMQ6-LS09B — complete FCC exhibit index](https://fccid.io/2A
 | RF Exposure report | RF Exposure Info | 2022-04-21 | PDF 350.8 KB |
 | RF exposure report | RF Exposure Info | 2021-09-30 | PDF 261.1 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 5478448](https://fccid.io/document/5478448) · [External 5478447](https://fccid.io/document/5478447).
+Direct photo exhibits / Fotos diretas: [Internal 5478448](https://fccid.io/2AMQ6-LS09B/Internal-Photos/Internal-Photos-5478448) · [External 5478447](https://fccid.io/2AMQ6-LS09B/External-Photos/External-Photos-5478447).
 
-The 2022 Class II change identifies GST Lite LS13; [internal exhibit 5835786](https://fccid.io/document/5835786) and [external exhibit 5835785](https://fccid.io/document/5835785) belong to that later filing. Do not mix the two hardware revisions. / A alteração de 2022 identifica GST Lite LS13; não misturar as revisões.
+The 2022 Class II change identifies GST Lite LS13; [internal exhibit 5835786](https://fccid.io/2AMQ6-LS09B/Internal-Photos/Internal-photos-5835786) and [external exhibit 5835785](https://fccid.io/2AMQ6-LS09B/External-Photos/External-Photos-5835785) belong to that later filing. Do not mix the two hardware revisions. / A alteração de 2022 identifica GST Lite LS13; não misturar as revisões.
 
 The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** GST (original LS09B). Evidence / Evidência: [manual or original report](https://device.report/manual/3089958) · [exact FCC filing](https://fccid.io/2AMQ6-LS09B). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

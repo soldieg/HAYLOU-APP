@@ -53,7 +53,7 @@ Source / Fonte: [2AMQ6-HF009 — complete FCC exhibit index](https://fccid.io/2A
 | Test report part 3 | Test Report | 2024-12-03 | PDF 2.6 MB |
 | Test report part 4 | Test Report | 2024-12-03 | PDF 4.2 MB |
 
-Direct photo exhibits / Fotos diretas: [Internal 7872132](https://fccid.io/document/7872132).
+Direct photo exhibits / Fotos diretas: [Internal 7872132](https://fccid.io/2AMQ6-HF009/Internal-Photos/Internal-photos-7872132) · [External 7872130](https://fccid.io/2AMQ6-HF009/External-Photos/External-photos-7872130).
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
 
@@ -68,6 +68,10 @@ The FCC test-software field, if present, describes the test sample, not necessar
 | Factory / Fábrica | Shenzhen Kingwear Technology Development Co., Ltd. Longhua Branch |
 
 Report lists brand mark Haylou/Filwans; this is evidence of a shared certification, not OTA compatibility. / O relatório lista Haylou/Filwans; evidência de homologação compartilhada, não compatibilidade OTA.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar Ultra. Evidence / Evidência: [manual, report or manufacturer product page](https://device.report/manual/15157702) · [exact FCC filing](https://fccid.io/2AMQ6-HF009). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

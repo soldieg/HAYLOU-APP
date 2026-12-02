@@ -65,6 +65,10 @@ The FCC test-software field, if present, describes the test sample, not necessar
 
 Generic test hardware/software V6.0; not an established commercial OTA filename. Report supply: DC 3.87 V battery or 5 V adapter. / V6.0 genérico de ensaio; não é nome confirmado de OTA comercial. Alimentação do ensaio: bateria 3,87 V ou adaptador 5 V.
 
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Watch Hyper. Evidence / Evidência: [manual or manufacturer product page](https://haylou.com/products/haylou-watch-hyper) · [exact FCC filing](https://fccid.io/2AMQ6-HSS02). [FCC HSS02 manual](https://fccid.io/2AMQ6-HSS02/User-Manual/13-HSS02-Users-Manual-9384781) · [ANATEL 03254-26-13388](https://www.radardatelecom.com.br/certificacoes/fabricante/dongguan-liesheng-electronic-co-ltd?ano=2026). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HSS02)

@@ -1,4 +1,4 @@
-# HAYLOU GTS (candidate)
+# HAYLOU GTS
 
 [← Device index / Índice de dispositivos](../README.md) · [Project README](../../README.md)
 
@@ -12,20 +12,20 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 
 | Field / Campo | Value / Valor |
 |---|---|
-| Commercial name / Nome comercial | HAYLOU GTS (candidate) |
+| Commercial name / Nome comercial | HAYLOU GTS |
 | Model and aliases / Modelo e aliases | HF002 |
 | FCC ID / Homologação | [2AMQ6-HF002](https://fccid.io/2AMQ6-HF002) |
 | FCC action date (not launch) / Data FCC (não lançamento) | 2024-06-06 |
 | Software identification / Identificação de software | Unknown / desconhecido |
-| Evidence type / Tipo de evidência | Certification candidate / candidato de homologação |
+| Evidence type / Tipo de evidência | Confirmed smartwatch, dual brand / smartwatch confirmado, dupla marca |
 | Factory in report / Fábrica no relatório | Shenzhen Kingwear Technology Development Co., Ltd. LonghuaBranch |
 | Studio status / Estado Studio | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
 
 ## Public specifications and observations / Especificações e observações públicas
 
-**English:** FCC confirms a smartwatch, not the Haylou GTS retail name; GTS/Filwans association is provisional. Hardware/software N/A. No compatibility claim.
+**English:** The manual identifies the Filwans name; Brazilian ANATEL registration also identifies the Haylou name. Firmware compatibility across variants is not established.
 
-**Português (Brasil):** FCC confirma smartwatch, não o nome comercial Haylou GTS; associação GTS/Filwans provisória. Hardware/software N/A. Sem afirmação de compatibilidade.
+**Português (Brasil):** Manual identifica a marca Filwans; registro brasileiro ANATEL também identifica a marca Haylou. Compatibilidade de firmware entre variantes não estabelecida.
 
 ## Firmware and protocol / Firmware e protocolo
 
@@ -57,6 +57,10 @@ Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-HF002#exhibi
 | RF Exposure Info | RF Exposure Info | 2024-06-06 | PDF 110.8 KB |
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** GTS (Haylou / Filwans). Evidence / Evidência: [manual or original report](https://manualspro.net/616090-filwans-hf002-gts-smart-watch-user-manual) · [exact FCC filing](https://fccid.io/2AMQ6-HF002). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware. The ANATEL record 05542-24-13388 confirms the Haylou/Filwans commercial names. / Registro ANATEL 05542-24-13388 confirma os nomes comerciais Haylou/Filwans. [ANATEL index](https://www.radardatelecom.com.br/certificacoes/fabricante/dongguan-liesheng-electronic-co-ltd?ano=2024).
 
 ## Sources / Fontes
 

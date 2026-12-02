@@ -50,9 +50,13 @@ Source / Fonte: [2AMQ6-LS11-551 — complete FCC exhibit index](https://fccid.io
 | DSS REPORTS | Test Report | 2021-12-02 | PDF 2.8 MB |
 | RF EXPOSURE LETTER | RF Exposure Info | 2021-12-02 | PDF 260.8 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 5565257](https://fccid.io/document/5565257) · [External 5565256](https://fccid.io/document/5565256).
+Direct photo exhibits / Fotos diretas: [Internal 5565257](https://fccid.io/2AMQ6-LS11-551/Internal-Photos/INTERNAL-PHOTO-5565257) · [External 5565256](https://fccid.io/2AMQ6-LS11-551/External-Photos/EXTERNAL-PHOTO-5565256).
 
 The FCC test-software field, if present, describes the test sample and is not necessarily a retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** RS4 Plus LS11-551. Evidence / Evidência: [manual or original report](https://device.report/manual/1740828) · [exact FCC filing](https://fccid.io/2AMQ6-LS11-551). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

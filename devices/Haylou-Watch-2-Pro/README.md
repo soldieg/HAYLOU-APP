@@ -13,7 +13,7 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 | Field / Campo | Value / Valor |
 |---|---|
 | Commercial name / Nome comercial | HAYLOU Watch 2 Pro |
-| Model and aliases / Modelo e aliases | S001 / S001P / LS02 Pro; HF001 association provisional |
+| Model and aliases / Modelo e aliases | S001 / S001P / LS02 Pro; HF001 (separate certified variant) |
 | FCC ID / Homologação | [2AMQ6-S001](https://fccid.io/2AMQ6-S001) |
 | FCC action date (not launch) / Data FCC (não lançamento) | 2023-05-22 |
 | Software identification / Identificação de software | S001: unknown; HF001: V23.19.001.1.1.1.1.3 |
@@ -24,9 +24,9 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 
 ## Public specifications and observations / Especificações e observações públicas
 
-**English:** S001 report explicitly identifies Watch 2 Pro. HF001/GTS Mini is a candidate related hardware identity, not proof of shared firmware. No validated binary.
+**English:** S001 report explicitly identifies Watch 2 Pro. HF001 is identified as Watch 2 Pro in its manual and as Watch 2 Pro / Filwans GTS Mini in ANATEL 04873-24-13388; this does not prove shared firmware. No validated binary.
 
-**Português (Brasil):** Relatório S001 identifica explicitamente Watch 2 Pro. HF001/GTS Mini é possível hardware relacionado, não prova de firmware compartilhado. Sem binário validado.
+**Português (Brasil):** Relatório S001 identifica explicitamente Watch 2 Pro. HF001 é identificado como Watch 2 Pro no manual e Watch 2 Pro / Filwans GTS Mini na ANATEL 04873-24-13388; isso não prova firmware compartilhado. Sem binário validado.
 
 ## Firmware and protocol / Firmware e protocolo
 
@@ -72,9 +72,13 @@ Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-HF001#exhibi
 | Test report part 3 | Test Report | 2024-06-07 | PDF 2.7 MB |
 | RF Exposure Info | RF Exposure Info | 2024-06-07 | PDF 177 KB |
 
-HF001 is a separate certification; association with Watch 2 Pro remains provisional. / HF001 é homologação separada; associação com Watch 2 Pro provisória.
+HF001 is a separate certified Watch 2 Pro variant, not necessarily equivalent to S001. / HF001 é variante homologada separadamente, não necessariamente equivalente a S001.
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Watch 2 Pro. Evidence / Evidência: [manual or manufacturer product page](https://fccid.io/2AMQ6-S001/User-Manual/User-Manual-6544863) · [exact FCC filing](https://fccid.io/2AMQ6-S001). [HF001 manual](https://manuals.plus/haylou/hf001-watch-2-pro-smartwatch-manual) · [HF001 FCC](https://fccid.io/2AMQ6-HF001) · [ANATEL 04873-24-13388](https://www.radardatelecom.com.br/certificacoes/fabricante/dongguan-liesheng-electronic-co-ltd?ano=2024). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

@@ -49,11 +49,15 @@ Source / Fonte: [2AMQ6-LS09B — complete FCC exhibit index](https://fccid.io/2A
 | Test Report | Test Report | 2022-04-21 | PDF 3.5 MB |
 | RF Exposure report | RF Exposure Info | 2022-04-21 | PDF 350.8 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 5835786](https://fccid.io/document/5835786) · [External 5835785](https://fccid.io/document/5835785).
+Direct photo exhibits / Fotos diretas: [Internal 5835786](https://fccid.io/2AMQ6-LS09B/Internal-Photos/Internal-photos-5835786) · [External 5835785](https://fccid.io/2AMQ6-LS09B/External-Photos/External-Photos-5835785).
 
 This is the later Class II filing, report 5839112, for GST Lite LS13; photographs 5835786/5835785 correspond to the 2022 filing, not the original 2021 GST. / Trata-se da alteração de 2022 para GST Lite LS13, relatório 5839112; as fotos 5835786/5835785 não são as do GST original de 2021.
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** GST Lite (LS13; 2022 Class II change). Evidence / Evidência: [manual or original report](https://fccid.ai/m/10f1d4788c8c63b00fa9ec40e46e989294bea08bec1a8d34c615e2a7bc68cc51.pdf) · [exact FCC filing](https://fccid.io/2AMQ6-LS09B). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

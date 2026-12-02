@@ -55,9 +55,13 @@ Source / Fonte: [complete FCC exhibit index](https://fccid.io/2AMQ6-LS19#exhibit
 | test Report | Test Report | 2024-03-12 | PDF 3.8 MB |
 | RF Exposure Info | RF Exposure Info | 2024-03-12 | PDF 363.9 KB |
 
-Direct photo exhibits / Fotos diretas: [Internal 7161747](https://fccid.io/document/7161747) · [External 7161745](https://fccid.io/document/7161745).
+Direct photo exhibits / Fotos diretas: [Internal 7161747](https://fccid.io/2AMQ6-LS19/Internal-Photos/Internalphoto-7161747) · [External 7161745](https://fccid.io/2AMQ6-LS19/External-Photos/Externalphoto-7161745).
 
 The FCC test-software field, if present, describes the test sample, not necessarily the retail OTA filename. Confidential schematics and unverified markings are not included. / O software de ensaio, quando informado, descreve a amostra; não equivale necessariamente ao nome da OTA comercial. Esquemas confidenciais e marcações não verificadas não são incluídos.
+
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** RS5. Evidence / Evidência: [manual or original report](https://manuals.plus/haylou/ls19-smart-watch-manual) · [exact FCC filing](https://fccid.io/2AMQ6-LS19). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
 ## Sources / Fontes
 

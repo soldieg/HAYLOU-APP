@@ -34,6 +34,10 @@ No verified proprietary Studio protocol or backup for this exact variant; standa
 
 No separate FCC photo dossier verified. Use the linked public product/manual sources; no photo borrowed from another model. / Sem dossiê fotográfico FCC separado confirmado. Consulte as fontes de produto/manual; nenhuma foto de outro modelo foi utilizada.
 
+## Product identity audit / Auditoria de identidade do produto
+
+**Confirmed smartwatch / Smartwatch confirmado:** Solar Neo 2 / HSR01. Evidence / Evidência: [manual, report or manufacturer product page](https://haylou.com/products/haylou-solar-neo-2); no separate FCC filing verified / sem processo FCC separado confirmado. [Brazilian certification index (00747-26-13388)](https://www.radardatelecom.com.br/certificacoes/fabricante/dongguan-liesheng-electronic-co-ltd?ano=2026). This verifies product category and association, not every photo pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
+
 ## Sources / Fontes
 
 - [Official catalog](https://haylou.com/collections/all)
