@@ -39,13 +39,29 @@ All linked assets above returned HTTP 200 and a PNG signature on 2026-12-02. Ima
 
 ## Public specifications and observations / Especificações e observações públicas
 
-**English:** EMC sample software LS18_B04 (November 2023); review documents AMOLED, calls, health/activity tracking and UI controls. Full commercial OTA filename not located.
+**English:** EMC sample software LS18_B04 (November 2023); review documents AMOLED, calls, health/activity tracking and UI controls. Public OTA archive LS18_V1.0.0B04.zip acquired and identified below.
 
-**Português (Brasil):** Software de amostra EMC LS18_B04 (novembro de 2023); avaliação documenta AMOLED, chamadas, monitoramento e controles da interface. Nome completo OTA comercial não localizado.
+**Português (Brasil):** Software de amostra EMC LS18_B04 (novembro de 2023); avaliação documenta AMOLED, chamadas, monitoramento e controles da interface. Arquivo OTA público LS18_V1.0.0B04.zip adquirido e identificado abaixo.
 
 ## Firmware and protocol / Firmware e protocolo
 
 No verified proprietary Studio protocol or backup for this exact variant; standard GATT may be read if exposed. The advertised version, test-software string or OS entry is not proof of a valid, current OTA. / Sem protocolo proprietário ou backup validado no Studio para esta variante exata; GATT padrão pode ser lido se exposto. String relatada, software de ensaio ou SO não comprova OTA atual válida.
+
+## Public OTA acquisition / Aquisição OTA pública (2026-12-02)
+
+The FCC sample software identifier LS18_B04 led to a successful candidate URL using the previously documented LS16 package naming convention. The archive is served by the manufacturer, returned HTTP 200 and passed ZIP CRC validation; the extracted BIN contains the commercial name `HAYLOU Solar Pro` and internal identity `LS18001`. A string `Realtek RTL8763EW Disk  1.0 usb_pbuf_malloc` is embedded in the binary; this is evidence of a software/platform reference, not a visual confirmation of the physical chip marking. The package is not a full flash dump, has not been signature-verified or installed, and its status as the latest release is not established.
+
+| Field / Campo | Value / Valor |
+|---|---|
+| Public archive / Arquivo público | [LS18_V1.0.0B04.zip](https://ls-app-file.haylou.com/firmwares/LS18_V1.0.0B04.zip) |
+| HTTP / CRC | 200 / passed |
+| ZIP bytes | 969633 |
+| ZIP SHA-256 | `c7d6fbed07fb700f23f8412314001989e7af85ca48a0980a20e6a3a3661fc625` |
+| Extracted member / Arquivo extraído | `Core1.0.0B04(LS18).bin` |
+| BIN bytes | 1681076 |
+| BIN SHA-256 | `eea97b9d163808ff8b13947740a9d4a630161a19196c6c3281feecf6e186fee7` |
+
+PT-BR: a identificação LS18_B04 do ensaio FCC levou a um endereço público válido com padrão de nome semelhante ao RT3. O download foi concluído, o CRC do ZIP aprovado e o BIN extraído; o próprio binário contém `HAYLOU Solar Pro` e `LS18001`. A referência RTL8763EW é uma string interna, não comprovação visual do chip físico. O arquivo original e o BIN foram preservados localmente. Não houve gravação, validação de assinatura ou comprovação de que seja a versão mais recente. Não equivale a dump integral da flash.
 
 ## Photographs and certification / Fotos e homologação
 

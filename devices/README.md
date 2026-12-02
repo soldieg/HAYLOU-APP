@@ -137,4 +137,6 @@ O índice e links dos dossiês são gerados juntos e conferidos quanto a caminho
 - [Watch Hyper](Haylou-Watch-Hyper/README.md): [V26.36.001.1.1.1.1.21](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.21.zip), HTTP 200, CRC OK, one HSS02-named BIN and exact matching commercial version.
 - [Solar Ultra 2](Haylou-Solar-Ultra-2/README.md): [V26.36.001.1.1.1.1.3](https://ls-app-file.haylou.com/firmwares/V26.36.001.1.1.1.1.3.zip), HTTP 200, CRC OK, one HSS02-named BIN; model-attribution conflict, not counted as verified HSR03.
 
+- [Solar Pro LS18](Haylou-Solar-Pro/README.md): [V1.0.0B04](https://ls-app-file.haylou.com/firmwares/LS18_V1.0.0B04.zip), HTTP 200, CRC OK, one extracted BIN with model name and LS18001 identity corroborated.
+
 No physical flashing or full flash dump. / Sem gravação física ou dump integral.
