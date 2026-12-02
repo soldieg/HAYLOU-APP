@@ -3,6 +3,7 @@ mod discovery;
 mod device_card;
 mod ota_package;
 mod ota_library;
+mod hello_app;
 mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
@@ -39,6 +40,7 @@ fn result_label(s:&str)->&str{match s{
  "group_no_valid_reply"=>tr("Nenhuma resposta válida nesta categoria","No valid reply in this category"),"ota_service_visible"=>tr("Serviço OTA visível","OTA service visible"),"ota_service_not_visible"=>tr("Serviço OTA não visível no modo atual","OTA service not visible in current mode"),
  "dump_method_unavailable"=>tr("Verificação concluída: nenhum método de extração compatível","Check complete: no compatible extraction method"),"dump_check_inconclusive"=>tr("Verificação inconclusiva","Extraction check inconclusive"),"dump_check_cancelled"=>tr("Verificação cancelada","Extraction check cancelled"),
  "set_requested"=>tr("Alteração solicitada","SET requested"),"set_acknowledged"=>tr("Alteração aceita pelo relógio; aguardando releitura","SET acknowledged; awaiting readback"),"readback_confirmed"=>tr("Releitura confirmou a alteração","Readback confirmed change"),"write_uncertain"=>tr("Alteração não confirmada. Leia novamente antes de tentar outra vez; o relógio pode ter mudado.","Change unconfirmed. Read again before retrying; the watch may have changed."),"invalid_setting"=>tr("Alteração fora do perfil permitido","Change outside allowed profile"),"baseline_unavailable"=>tr("Valor atual não confirmado; nenhuma alteração foi enviada","Current value unconfirmed; no change sent"),"alarm_list_incomplete"=>tr("Lista de alarmes incompleta ou ambígua","Alarm list incomplete or ambiguous"),
+ "hello_open_failed"=>tr("Não foi possível abrir o Hello App.","Could not open Hello App."),
  "completed"=>tr("Leitura concluída","Read complete"),"cancelled"=>tr("Leitura cancelada","Read cancelled"),"timeout"=>tr("Tempo limite","Timeout"),
  "transport_error"=>tr("Falha de comunicação","Communication error"),"validated"=>tr("Resposta validada","Validated response"),"invalid_response"=>tr("Resposta inválida","Invalid response"),"uninterpreted_response"=>tr("Resposta não interpretada","Uninterpreted response"),"empty_response"=>tr("Resposta vazia","Empty response"),
  "no_response"=>tr("Sem resposta","No response"),"ambiguous_response"=>tr("Resposta ambígua","Ambiguous response"),"candidate"=>tr("Resposta candidata","Candidate response"),"discarded"=>tr("Descartado","Discarded"),"transport_accepted"=>tr("Aceito pelo transporte","Transport accepted"),
@@ -289,6 +291,10 @@ impl eframe::App for App{
   if self.busy(){ctx.request_repaint_after(Duration::from_millis(100));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);self.cancel.store(true,Ordering::Relaxed);}}
   egui::TopBottomPanel::top("navigation").show(ctx,|ui|{ui.horizontal(|ui|{
    ui.heading("Haylou Studio Universal");
+   if ui.button("Hello App").clicked() {
+    self.notice=hello_app::open().err().map(|_|"hello_open_failed");
+   }
+   if self.notice==Some("hello_open_failed"){ui.label(result_label("hello_open_failed"));}
    ui.toggle_value(&mut self.library_open,tr("Acervo OTA","OTA archive"));
    if ui.selectable_label(!i18n::english(),"Português (BR)").clicked(){i18n::set_english(false)}
    if ui.selectable_label(i18n::english(),"English").clicked(){i18n::set_english(true)}
@@ -342,6 +348,10 @@ fn studio_theme(ctx:&egui::Context){
 fn main()->eframe::Result{
  i18n::init();
  let args:Vec<String>=std::env::args().collect();
+ if args.len()==2&&args[1]=="--hello-app" {
+  if let Err(error)=hello_app::open(){eprintln!("{error}");std::process::exit(1);}
+  return Ok(())
+ }
  if args.len()==4&&args[1]=="--ota-extract"{let result=std::fs::read(&args[2]).map_err(|_|"ota_read_failed").and_then(|b|ota_package::extract(&b,std::path::Path::new(&args[3])));match result{Ok(p)=>println!("OFFICIAL_OTA_EXTRACT_OK {}",p.display()),Err(_)=>std::process::exit(1)}return Ok(())}
  if args.len()==3&&args[1]=="--ota-inspect" {
   match ota_library::inspect(std::path::Path::new(&args[2])) {

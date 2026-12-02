@@ -140,8 +140,8 @@ são separadas e exatas; não comprovam compatibilidade ou última versão.
 
 See / Consulte [LEGACY_COMPARISON.md](LEGACY_COMPARISON.md).
 
-## Hub público
+## Hello App
 
-[Abrir o hub](https://soldieg.github.io/HAYLOU-APP/) · [Código da página](docs/index.html)
+[Abrir Hello App](https://soldieg.github.io/HAYLOU-APP/) · [HTML](docs/index.html)
 
-O hub reúne as fichas públicas. O Studio no Windows executa as leituras e prepara o relatório revisável para contribuição.
+Use **Hello App** no Studio para abrir a mesma página offline. A página usa os dados de demonstração da referência.

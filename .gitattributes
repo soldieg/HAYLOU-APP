@@ -4,3 +4,5 @@
 **/src/*hash.txt -text
 *.exe binary
 *.zip binary
+
+docs/index.html -text whitespace=cr-at-eol
