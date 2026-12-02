@@ -55,6 +55,10 @@ The FCC test-software field, if present, describes the test sample and is not ne
 
 **Confirmed smartwatch / Smartwatch confirmado:** Smart Watch LS01. Evidence / Evidência: [manual or original report](https://fccid.io/2AMQ6-LS01/Test-Report/BLE-REPORT-4437667) · [exact FCC filing](https://fccid.io/2AMQ6-LS01). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware.
 
+## Companion app / Aplicativo
+
+LS01 uses Haylou Sport according to the [device manual](https://manuals.plus/haylou/haylou-smartwatch-user-manual), historical Android package [com.ido.dongha_ls](https://www.appbrain.com/app/haylou-sport/com.ido.dongha_ls). LS01 is absent from Haylou Fun 4.0.8 catalog. No app-specific deviceCode or official product-image URL was extracted for LS01. / LS01 usa Haylou Sport conforme manual; ausente do catálogo Haylou Fun 4.0.8. Sem código interno ou URL de imagem extraídos.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-LS01)

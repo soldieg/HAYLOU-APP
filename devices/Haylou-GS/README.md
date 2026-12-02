@@ -8,6 +8,21 @@ Research dossier / Dossiê de pesquisa — 2026-12-02
 >
 > As informações vêm de fontes públicas da internet e evidências públicas do projeto derivadas de observações autorizadas, análise de firmware ou simulação local. Cada categoria é separada. Não são redistribuídos dados pessoais, capturas privadas, dumps brutos ou binários do fabricante. Link público não equivale a licença de redistribuição.
 
+## Official app identification / Identificação no aplicativo oficial
+
+Source / Fonte: Haylou Fun 4.0.8 (`com.yingsheng.hayloufun`), `assets/device_list.json`; [extracted catalog and provenance](../haylou-fun-catalog.json). The following are exact app records, not firmware project numbers or proof of physical compatibility. / Registros exatos do app, não números de projeto de firmware nem prova de compatibilidade física.
+
+| App device name / Nome no app | Internal model / Modelo interno | Device code | Eigenvalue | Shape / Formato |
+|---|---|---|---|---|
+| HAYLOU GS | `LS09A` | `02_09` | `0534C` | CIRCLE |
+
+<img src="https://ls-app-file.haylou.com/device/ls09a.png" alt="HAYLOU GS (LS09A) — official app image" width="220" />
+
+[Original manufacturer image — LS09A](https://ls-app-file.haylou.com/device/ls09a.png)
+
+All linked assets above returned HTTP 200 and a PNG signature on 2026-12-02. Images remain hosted by Haylou, not redistributed as repository binary assets. / Todas as imagens referenciadas retornaram HTTP 200 e assinatura PNG em 02/12/2026. Permanecem hospedadas pela Haylou.
+
+
 ## Identification / Identificação
 
 | Field / Campo | Value / Valor |

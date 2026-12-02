@@ -62,6 +62,10 @@ The FCC test-software field, if present, describes the test sample, not necessar
 
 **Confirmed smartwatch / Smartwatch confirmado:** GTS (Haylou / Filwans). Evidence / Evidência: [manual or original report](https://manualspro.net/616090-filwans-hf002-gts-smart-watch-user-manual) · [exact FCC filing](https://fccid.io/2AMQ6-HF002). This verifies product category and association, not every image pixel or hardware revision. / Confirma categoria e associação, não cada pixel da foto ou revisão de hardware. The ANATEL record 05542-24-13388 confirms the Haylou/Filwans commercial names. / Registro ANATEL 05542-24-13388 confirma os nomes comerciais Haylou/Filwans. [ANATEL index](https://www.radardatelecom.com.br/certificacoes/fabricante/dongguan-liesheng-electronic-co-ltd?ano=2024).
 
+## Companion app / Aplicativo
+
+[Filwans Watch](https://play.google.com/store/apps/details?id=com.yingsheng.filwans) is the relevant companion app for the Filwans-branded family; Haylou variant compatibility must be verified separately. See [static app evidence](../APP_FIRMWARE_RESEARCH.md). Exact HF002 deviceCode and official product-image URL not extracted. / Aplicativo da família Filwans; compatibilidade da variante Haylou deve ser verificada separadamente. Sem código interno ou imagem exatos extraídos.
+
 ## Sources / Fontes
 
 - [FCC dossier — manual, internal/external photos, label and test exhibits / dossiê FCC](https://fccid.io/2AMQ6-HF002)
