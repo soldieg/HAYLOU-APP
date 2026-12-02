@@ -46,6 +46,9 @@ The expanded public runtime has **not yet been validated on physical hardware**.
 
 ### Firmware extraction and contributions
 
+The Firmware tab now has two separate buttons: **Check extraction support** runs a focused session (identity, firmware and GATT inventory only, without the full settings scan); **Extract firmware** remains disabled because no validated flash-read backend is implemented for any model. The result is explicitly displayed as Not checked, Checking, Unavailable, Inconclusive or Cancelled. Bluetooth service/characteristic counts are optional technical details, not proof of flash access. The check outcome is included in the communication report.
+
+
 Every connected session examines the GATT services and readable-characteristic count. This is an **extraction capability check**, not a flash read. No verified physical firmware export method currently exists in this application for any catalog model, including LS16. The official B45 OTA image and previous V12 communication captures do not establish the installed flash contents. The program never fabricates a firmware dump or labels communication bytes as firmware.
 
 The communication report explains how many read requests, validated replies/list results, verified changes and unresolved events were recorded. For each session with communication, the app saves `communication.json`, `communication.bin` (HAYLOG metadata, not firmware) and `communication.zip` containing the pair. It includes extraction-check status and model/filtered firmware metadata. No raw BLE payload, MAC, account identifiers, personal names, operating-system information, location, heart-rate samples or alarm content are exported.
@@ -60,7 +63,7 @@ Install stable Rust and MSVC C++ build tools. From the repository root:
 .\program\scripts\build-release.ps1
 ```
 
-Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.5.0`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
+Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.5.1`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
 
 ## Dispositivos suportados
 
@@ -95,6 +98,9 @@ Indicador Bluetooth, limites cardíacos, criação/exclusão/alteração de hor�
 
 ### Firmware e relatório
 
+A aba Firmware possui dois botões distintos: **Verificar possibilidade de extração** executa uma sessão dedicada à identidade, versão e inventário GATT, sem consultar todas as configurações; **Extrair firmware** permanece desabilitado porque nenhum modelo possui método validado de leitura da flash implementado. O resultado aparece explicitamente como Não verificado, Verificando, Indisponível, Inconclusivo ou Cancelado. As contagens Bluetooth ficam em detalhes opcionais; não comprovam acesso à flash. O resultado da verificação acompanha o relatório técnico.
+
+
 Toda sessão conectada examina as capacidades GATT para verificar a possibilidade de exportação. **Não há dump físico validado para nenhum modelo nesta versão.** O B45 oficial é um pacote OTA, não uma cópia da flash instalada. O programa não inventa dumps nem tenta comandos proprietários de memória desconhecidos.
 
 O relatório mostra consultas, resultados validados, alterações confirmadas e eventos não resolvidos. Os arquivos `communication.bin` e `communication.json` são metadados da comunicação; `communication.zip` contém os dois. Não são incluídos payload bruto, MAC, nomes pessoais, Windows, localização, conta, amostras cardíacas ou conteúdo de alarmes. O relatório inclui o estado do exame de extração, não um firmware inexistente.
@@ -103,7 +109,7 @@ Revise e autorize a contribuição. O envio direto usa o GitHub CLI autenticado 
 
 ### Compilação
 
-Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.5.0`. A versão anterior foi preservada.
+Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.5.1`. A versão anterior foi preservada.
 
 ## License / Licença
 

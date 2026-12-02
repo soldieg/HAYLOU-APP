@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $repo=Split-Path $root
 $target=Join-Path $repo 'target'
-$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.5.0'
+$dist=Join-Path $repo 'dist\Haylou-Studio-Universal-v0.5.1'
 $env:CARGO_TARGET_DIR=$target
 $flags=@("--remap-path-prefix=$env:USERPROFILE=/user","--remap-path-prefix=$repo=/source")
 $env:CARGO_ENCODED_RUSTFLAGS=$flags -join [char]31

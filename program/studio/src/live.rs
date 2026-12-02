@@ -162,9 +162,10 @@ fn characteristic(p:&Peripheral,service:Uuid,id:Uuid)->Option<Characteristic>{
  let first=f.next()?;if f.next().is_some(){None}else{Some(first)}
 }
 fn short_uuid(x:u16)->Uuid{Uuid::from_u128(((x as u128)<<96)|0x00001000800000805f9b34fb)}
-async fn standard(p:&Peripheral,s:&Session)->R<()>{
+async fn standard(p:&Peripheral,s:&Session,firmware_only:bool)->R<()>{
  for (service,id,key) in [(DIS,0x2a24,"standard_model"),(DIS,0x2a26,"standard_firmware"),(DIS,0x2a27,"hardware_revision"),(DIS,0x2a28,"software_revision"),(DIS,0x2a29,"manufacturer"),(BAS,0x2a19,"battery")]{
   s.check()?;
+  if firmware_only&&!matches!(id,0x2a24|0x2a26|0x2a27|0x2a28){continue}
   let Some(c)=characteristic(p,service,short_uuid(id))else{continue};
   if !c.properties.contains(CharPropFlags::READ){continue}
   if !bounded(5,p.is_connected()).await?{return Err("link_lost")}
@@ -224,7 +225,7 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Action{Read,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
+pub enum Action{Read,FirmwareCheck,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
 impl Setting{
  pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
  pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
@@ -353,6 +354,7 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
    Action::Change(setting,value)=>return apply_setting(p,&tx,&ack,&mut stream,setting,value,s).await,
    Action::AlarmToggle(id,on)=>return apply_alarm(p,&tx,&ack,&mut stream,id,on,s).await,
    Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
+   Action::FirmwareCheck=>return Ok(()),
    Action::Read=>{}
   }
   for q in EXTRA{
@@ -370,7 +372,7 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
  if close.is_err(){return Err("cleanup_unconfirmed")}result
 }
 async fn run(target:&Found,s:&Session,action:Action)->R<()>{
- if action!=Action::Read&&target.support!=Support::Ls16{return Err("invalid_setting")}
+ if !matches!(action,Action::Read|Action::FirmwareCheck)&&target.support!=Support::Ls16{return Err("invalid_setting")}
  let _guard=lock()?;
  let p=locate(target,s).await?;s.check()?;
  if bounded(5,p.is_connected()).await?{return Err("existing_connection")}
@@ -386,7 +388,7 @@ async fn run(target:&Found,s:&Session,action:Action)->R<()>{
   s.field("readable_characteristics",Reading::Count(p.characteristics().iter().filter(|c|c.properties.contains(CharPropFlags::READ)).count()));
   s.field("firmware_export_capability_checked",Reading::Flag(true));
   s.field("firmware_export_method_available",Reading::Flag(false));
-  standard(&p,s).await?;
+  standard(&p,s,action==Action::FirmwareCheck).await?;
   if target.support==Support::Ls16{vendor(&p,s,action).await?}
   Ok(())
  }.await;
@@ -394,11 +396,30 @@ async fn run(target:&Found,s:&Session,action:Action)->R<()>{
  let closed=bounded(10,p.disconnect()).await.is_ok()&&matches!(bounded(5,p.is_connected()).await,Ok(false));
  if closed{s.state(State::Disconnected);s.log("pc_to_watch","disconnect",None,None,0,"confirmed");result}else{s.state(State::Uncertain);s.log("pc_to_watch","disconnect",None,None,0,"cleanup_unconfirmed");Err("cleanup_unconfirmed")}
 }
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum DumpCheck{NotChecked,Checking,Unavailable,Inconclusive,Cancelled}
+impl DumpCheck{
+ pub fn code(self)->&'static str{match self{Self::NotChecked=>"not_checked",Self::Checking=>"checking",Self::Unavailable=>"dump_method_unavailable",Self::Inconclusive=>"dump_check_inconclusive",Self::Cancelled=>"dump_check_cancelled"}}
+ pub fn from_result(result:&str)->Self{match result{"completed"=>Self::Unavailable,"cancelled"=>Self::Cancelled,_=>Self::Inconclusive}}
+ pub fn from_fields(values:&BTreeMap<&'static str,Reading>)->Self{
+  match values.get("firmware_export_check_status"){Some(Reading::Text(x))=>match x.as_str(){"dump_method_unavailable"=>Self::Unavailable,"dump_check_inconclusive"=>Self::Inconclusive,"dump_check_cancelled"=>Self::Cancelled,_=>Self::NotChecked},_=>Self::NotChecked}
+ }
+ // A successful GATT inventory never authorizes a flash read.
+ // There is currently no validated dump backend in this release.
+ pub fn extraction_enabled(self)->bool{false}
+}
 pub fn spawn(target:Found,out:Sender<Event>,cancel:Arc<AtomicBool>,action:Action){
  std::thread::spawn(move||{
   let s=Session{out,clock:Instant::now(),cancel};
   let r=match tokio::runtime::Builder::new_current_thread().enable_all().build(){Ok(rt)=>rt.block_on(run(&target,&s,action)),Err(_)=>Err("runtime_unavailable")};
-  let _=s.out.send(Event::Done(r.err().unwrap_or("completed")));
+  let outcome=r.err().unwrap_or("completed");
+  if action==Action::FirmwareCheck{
+   let status=DumpCheck::from_result(outcome);
+   s.field("firmware_export_check_status",Reading::Text(status.code().into()));
+   if status==DumpCheck::Inconclusive{s.field("firmware_export_check_error",Reading::Text(outcome.into()));}
+   s.log("watch_to_pc","firmware_export_check",None,None,0,status.code());
+  }
+  let _=s.out.send(Event::Done(outcome));
  });
 }
 
@@ -476,7 +497,7 @@ pub fn export(root:&Path,target:&Found,values:&BTreeMap<&'static str,Reading>,lo
  let digest=format!("{:x}",Sha256::digest(&bin));
  let v=json!({"schema":"haylou-communication-metadata-v1","model":safe_model(target),"firmware":known_version(values),
   "latest_collected_ota":history(&target.model).map(|x|x.0),"source":"direct_selected_device_ble_session","firmware_dump":false,
-  "firmware_extraction":{"method":"gatt_capability_inventory_only","capability_scan_completed":matches!(values.get("firmware_export_capability_checked"),Some(Reading::Flag(true))),"verified_export_method_available":false,"physical_dump":false},"binary_format":"HAYLOG v1 communication metadata, not firmware","binary_sha256":digest,"summary":{"read_requests":summary(log).0,"validated_results":summary(log).1,"confirmed_changes":summary(log).2,"unresolved_events":summary(log).3},"communication":log.iter().map(Log::json).collect::<Vec<_>>()});
+  "firmware_extraction":{"method":"gatt_capability_inventory_only","verification":DumpCheck::from_fields(values).code(),"capability_scan_completed":matches!(values.get("firmware_export_capability_checked"),Some(Reading::Flag(true))),"verified_export_method_available":false,"physical_dump":false},"binary_format":"HAYLOG v1 communication metadata, not firmware","binary_sha256":digest,"summary":{"read_requests":summary(log).0,"validated_results":summary(log).1,"confirmed_changes":summary(log).2,"unresolved_events":summary(log).3},"communication":log.iter().map(Log::json).collect::<Vec<_>>()});
  fs::create_dir_all(root).map_err(|_|"export_failed")?;
  let stamp=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_|"export_failed")?.as_nanos();
  let dir=root.join(format!("session-{stamp}"));let stage=root.join(format!(".staging-{stamp}"));
@@ -498,7 +519,8 @@ pub fn summary(log:&[Log])->(usize,usize,usize,usize){
  (gets,valid,confirmed,unresolved)
 }
 pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
- let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.5.0\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
+ let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.5.1\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
+ text.push_str(&format!("Firmware extraction check: {}. No physical dump is present.\n\n",DumpCheck::from_fields(values).code()));
  let (gets,valid,confirmed,unresolved)=summary(log);text.push_str(&format!("Summary: {gets} read requests; {valid} validated replies/list results; {confirmed} changes confirmed by readback; {unresolved} unresolved events.\\n\\n"));
  text.push_str("| relative ms | direction | operation | opcode | selector | bytes | result |\n|---:|---|---|---|---|---:|---|\n");
  for r in log.iter().take(160){text.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} |\n",r.ms,r.direction,r.operation,r.opcode.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.selector.map(|x|format!("0x{x:02X}")).unwrap_or_else(||"-".into()),r.bytes,r.result))}
@@ -555,6 +577,19 @@ pub fn selfcheck()->bool{
  assert!(fields(b,&rx(b,&[1,2,0,0,0,0,73])).is_err());let q=Query::Weather;assert_eq!(fields(q,&rx(q,&[1,0])).unwrap(),vec![("weather_unit",Reading::Temperature(true))]);assert!(fields(q,&rx(q,&[1,3])).is_err());
  }
  #[test]fn settings_allowlist(){assert_eq!(Setting::Brightness.payload(40).unwrap(),(7,vec![40]));assert!(Setting::Brightness.payload(0).is_err());assert!(Setting::Duration.payload(99).is_err());assert_eq!(Setting::Metric.payload(1).unwrap(),(12,vec![0]));assert_eq!(Setting::Hour24.payload(0).unwrap(),(15,vec![1,1,2]));assert_eq!(Setting::Raise.payload(1).unwrap(),(0x90,vec![1,14,1]));assert_eq!(Setting::Language.payload(11).unwrap(),(0x0b,vec![11]));assert!(Setting::Language.payload(99).is_err());assert_eq!(Setting::Energy.payload(1).unwrap(),(0x90,vec![1,11,1]));assert!(Setting::Watchface.payload(0).is_err());}
+ #[test]fn extraction_check_never_claims_dump(){
+ assert_eq!(DumpCheck::from_result("completed"),DumpCheck::Unavailable);
+ assert_eq!(DumpCheck::from_result("timeout"),DumpCheck::Inconclusive);
+ assert_eq!(DumpCheck::from_result("cancelled"),DumpCheck::Cancelled);
+ for state in [DumpCheck::NotChecked,DumpCheck::Checking,DumpCheck::Unavailable,DumpCheck::Inconclusive,DumpCheck::Cancelled]{assert!(!state.extraction_enabled());}
+ let mut fields=BTreeMap::new();
+ fields.insert("firmware_export_capability_checked",Reading::Flag(true));
+ assert_eq!(DumpCheck::from_fields(&fields),DumpCheck::NotChecked);
+ fields.insert("firmware_export_check_status",Reading::Text("dump_method_unavailable".into()));
+ assert_eq!(DumpCheck::from_fields(&fields),DumpCheck::Unavailable);
+ fields.insert("firmware_export_check_status",Reading::Text("available".into()));
+ assert_eq!(DumpCheck::from_fields(&fields),DumpCheck::NotChecked);
+ }
  #[test]fn readback_gate(){
  let a=vec![("brightness",Reading::Percent(20))];let b=vec![("brightness",Reading::Percent(40))];
  assert!(verify_change(Setting::Brightness,40,&a,&b).is_ok());assert!(verify_change(Setting::Brightness,60,&a,&b).is_err());

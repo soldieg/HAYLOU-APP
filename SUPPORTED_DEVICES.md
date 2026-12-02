@@ -1,6 +1,6 @@
 # Supported devices / Dispositivos suportados
 
-Current application release: **0.5.0**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
+Current application release: **0.5.1**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
 
 Versões listadas são as últimas coletadas pelo projeto, não necessariamente as últimas do fabricante. O catálogo contém candidatos regionais ou de certificação.
 
@@ -61,3 +61,5 @@ O perfil exato LS16002/B45 é o único autorizado a enviar comandos fixos de con
 Every physical session inspects GATT capabilities. There is no verified physical export method for any catalog model in this release. This is a capability check, not a flash read or a completed dump. The SDK OTA-address operation is not a firmware read. Communication BIN/JSON is not firmware.
 
 Toda sessão física examina capacidades GATT. Não há método de exportação física comprovado para nenhum modelo nesta versão. Essa etapa verifica possibilidades, não lê a flash. O comando SDK de endereço OTA não equivale à leitura de firmware. O BIN/JSON de comunicação não é firmware.
+
+In v0.5.1 the extraction support check is a dedicated action, separate from the disabled Extract firmware button. No validated extraction backend is implemented. / Na v0.5.1 a verificação de suporte à extração é separada do botão Extrair firmware, desabilitado. Nenhum método de extração validado está implementado.

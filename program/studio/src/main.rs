@@ -4,12 +4,13 @@ mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
 use discovery::{Found,Support};
-use live::{Action,Alarm,Event,Log,Reading,Setting,State};
+use live::{Action,Alarm,DumpCheck,Event,Log,Reading,Setting,State};
 use i18n::tr;
 use std::{collections::BTreeMap,path::PathBuf,sync::{Arc,mpsc::{self,Receiver,TryRecvError},atomic::{AtomicBool,Ordering}},time::Duration};
 
 const FIELDS:&[&str]=&["model","standard_model","battery","charging","saving","brightness","duration","raise","aod","units","time_format","language","language_list","watchface_id","watchface_count","watchface_storage","protocol_version","watchface_version","album_storage","maps_storage","music_storage","reminder_count","alarm_count","social_mask","unparsed_watchface_bytes","face_styles","heart_interval","heart_bit_16","heart_bit_18","latest_bpm","weather_unit","pan_vibration","touch_vibration","heart_alarm","heart_alarm_upper","heart_alarm_lower","bt_indicator","energy_bit_11","feature_mask","capability_word_1","capability_word_2","module_metadata","manufacturer","hardware_revision","software_revision","service_count","characteristic_count"];
 fn label(key:&str)->&str{match key{
+ "firmware_export_check"=>tr("Verificação de extração de firmware","Firmware extraction check"),
  "model"=>tr("Modelo lido (protocolo LS16)","Model read (LS16 protocol)"),"standard_model"=>tr("Modelo lido (GATT)","Model read (GATT)"),
  "firmware"=>tr("Firmware lido (LS16)","Firmware read (LS16)"),"standard_firmware"=>tr("Firmware lido (GATT)","Firmware read (GATT)"),
  "battery"=>tr("Bateria","Battery"),"charging"=>tr("Carregando","Charging"),"saving"=>tr("Economia de energia","Power saving"),
@@ -31,6 +32,7 @@ fn state_label(s:State)->&'static str{match s{
  State::Connecting=>tr("Conectando","Connecting"),State::Connected=>tr("Conectado — leitura em andamento","Connected — reading"),
  State::Disconnecting=>tr("Encerrando conexão","Disconnecting"),State::Disconnected=>tr("Desconectado — última leitura","Disconnected — last read"),State::Uncertain=>tr("Estado de conexão não confirmado","Connection state unconfirmed")}}
 fn result_label(s:&str)->&str{match s{
+ "dump_method_unavailable"=>tr("Verificação concluída: nenhum método de extração compatível","Check complete: no compatible extraction method"),"dump_check_inconclusive"=>tr("Verificação inconclusiva","Extraction check inconclusive"),"dump_check_cancelled"=>tr("Verificação cancelada","Extraction check cancelled"),
  "set_requested"=>tr("Alteração solicitada","SET requested"),"set_acknowledged"=>tr("Alteração aceita pelo relógio; aguardando releitura","SET acknowledged; awaiting readback"),"readback_confirmed"=>tr("Releitura confirmou a alteração","Readback confirmed change"),"write_uncertain"=>tr("Alteração não confirmada. Leia novamente antes de tentar outra vez; o relógio pode ter mudado.","Change unconfirmed. Read again before retrying; the watch may have changed."),"invalid_setting"=>tr("Alteração fora do perfil permitido","Change outside allowed profile"),"baseline_unavailable"=>tr("Valor atual não confirmado; nenhuma alteração foi enviada","Current value unconfirmed; no change sent"),"alarm_list_incomplete"=>tr("Lista de alarmes incompleta ou ambígua","Alarm list incomplete or ambiguous"),
  "completed"=>tr("Leitura concluída","Read complete"),"cancelled"=>tr("Leitura cancelada","Read cancelled"),"timeout"=>tr("Tempo limite","Timeout"),
  "transport_error"=>tr("Falha de comunicação","Communication error"),"validated"=>tr("Resposta validada","Validated response"),"invalid_response"=>tr("Resposta inválida","Invalid response"),"uninterpreted_response"=>tr("Resposta não interpretada","Uninterpreted response"),"empty_response"=>tr("Resposta vazia","Empty response"),
@@ -57,8 +59,11 @@ impl App{
  fn start_action(&mut self,action:Action){
   if self.busy()||self.submission.is_some()||!self.owned{return}
   let Some(target)=self.device.clone()else{return};
-  if action!=Action::Read&&!self.can_edit(){return}
-  match action{Action::Read=>{self.fields.clear();self.alarms=None;self.drafts.clear();},Action::Change(setting,_)=>{
+  if !matches!(action,Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
+  for k in ["firmware_export_check_status","firmware_export_check_error","firmware_export_capability_checked","firmware_export_method_available"]{self.fields.remove(k);}
+  match action{Action::Read=>{self.fields.clear();self.alarms=None;self.drafts.clear();},Action::FirmwareCheck=>{
+   for k in ["model","firmware","standard_model","standard_firmware","hardware_revision","software_revision","service_count","characteristic_count","readable_characteristics"]{self.fields.remove(k);}
+  },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
   },Action::AlarmToggle(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
@@ -77,7 +82,14 @@ impl App{
    Ok(Event::Log(r))=>{if self.log.len()<10000{self.log.push(r)}else{self.cancel.store(true,Ordering::Relaxed);}},
    Ok(Event::Done(s))=>{done=Some(s);break},Err(TryRecvError::Empty)=>break,Err(TryRecvError::Disconnected)=>{done=Some("cleanup_unconfirmed");self.state=State::Uncertain;break}
   }}}
-  if let Some(s)=done{self.pending=None;self.notice=Some(s);if matches!(self.action,Action::Change(..)|Action::AlarmToggle(..))&&(s!="completed"||self.state==State::Uncertain){self.fields.remove("model");self.fields.remove("firmware");self.confirm=None;self.experimental=false;}if matches!(self.state,State::Locating|State::Connecting){self.state=State::Idle;}self.save();}
+  if let Some(s)=done{self.pending=None;self.notice=Some(s);
+   if self.action==Action::FirmwareCheck{
+    let result=DumpCheck::from_result(s);
+    self.fields.insert("firmware_export_check_status",Reading::Text(result.code().into()));
+    if result==DumpCheck::Inconclusive{self.fields.insert("firmware_export_check_error",Reading::Text(s.into()));}
+    self.notice=Some(result.code());
+   }
+   if matches!(self.action,Action::Change(..)|Action::AlarmToggle(..))&&(s!="completed"||self.state==State::Uncertain){self.fields.remove("model");self.fields.remove("firmware");self.confirm=None;self.experimental=false;}if matches!(self.state,State::Locating|State::Connecting){self.state=State::Idle;}self.save();}
  }
  fn field_row(&self,ui:&mut egui::Ui,key:&str){ui.label(label(key));if let Some(v)=self.fields.get(key){ui.label(if key=="language"{match v{Reading::Number(0)=>tr("Inglês (0)","English (0)").into(),Reading::Number(11)=>tr("Português (11)","Portuguese (11)").into(),_=>display(v)}}else{display(v)});}else{ui.label(RichText::new(tr("Não lido","Not read")).weak());}ui.end_row();}
  fn info(&mut self,ui:&mut egui::Ui){
@@ -134,7 +146,7 @@ impl App{
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -154,6 +166,31 @@ impl App{
  fn firmware(&mut self,ui:&mut egui::Ui){
   let Some(d)=self.device.clone()else{return};
   ui.heading(tr("Firmware do dispositivo","Device firmware"));
+  ui.group(|ui|{
+   ui.heading(tr("Extração física de firmware","Physical firmware extraction"));
+   let status=if self.busy()&&self.action==Action::FirmwareCheck{DumpCheck::Checking}else{DumpCheck::from_fields(&self.fields)};
+   match status{
+    DumpCheck::NotChecked=>{ui.strong(tr("NÃO VERIFICADO","NOT CHECKED"));ui.label(tr("Verifique a identidade, a versão e as capacidades do relógio para conhecer o suporte à extração.","Check the watch identity, version and capabilities to determine extraction support."));},
+    DumpCheck::Checking=>{ui.horizontal(|ui|{ui.spinner();ui.strong(tr("VERIFICANDO POSSIBILIDADE DE EXTRAÇÃO…","CHECKING EXTRACTION SUPPORT…"));});ui.label(tr("Consultando somente a identidade, o firmware e as capacidades Bluetooth. Nenhuma configuração será alterada.","Checking identity, firmware and Bluetooth capabilities only. No settings will be changed."));},
+    DumpCheck::Unavailable=>{ui.colored_label(Color32::YELLOW,tr("EXTRAÇÃO INDISPONÍVEL","EXTRACTION UNAVAILABLE"));ui.label(tr("Verificação concluída. O aplicativo não possui um método validado de leitura da memória flash para este dispositivo. Nenhum firmware foi extraído.","Check completed. The application has no validated flash-read method for this device. No firmware was extracted."));},
+    DumpCheck::Inconclusive=>{ui.colored_label(Color32::YELLOW,tr("VERIFICAÇÃO INCONCLUSIVA","CHECK INCONCLUSIVE"));ui.label(tr("Não foi possível concluir a verificação. Confira a conexão e tente novamente. Nenhum firmware foi extraído.","The check could not be completed. Check the connection and retry. No firmware was extracted."));if let Some(Reading::Text(e))=self.fields.get("firmware_export_check_error"){ui.label(result_label(e));}},
+    DumpCheck::Cancelled=>{ui.label(tr("VERIFICAÇÃO CANCELADA — nenhum firmware extraído.","CHECK CANCELLED — no firmware extracted."));},
+   }
+   ui.horizontal_wrapped(|ui|{
+    if ui.add_enabled(self.owned&&!self.busy()&&self.submission.is_none(),egui::Button::new(tr("1. Verificar possibilidade de extração","1. Check extraction support"))).clicked(){self.start_action(Action::FirmwareCheck);}
+    let _=ui.add_enabled(status.extraction_enabled()&&!self.busy(),egui::Button::new(tr("2. Extrair firmware","2. Extract firmware")))
+       .on_disabled_hover_text(tr("Bloqueado: ainda não existe método validado de extração física nesta versão.","Blocked: no validated physical extraction method exists in this release."));
+   });
+   if !self.owned{ui.small(tr("Confirme a propriedade do dispositivo acima para iniciar a verificação.","Confirm device ownership above to start the check."));}
+   ui.small(tr("O botão Extrair firmware só será habilitado em uma versão com método de dump validado. Nenhum modelo possui esse método na v0.5.1.","Extract firmware will only be enabled in a version with a validated dump method. No model has such a method in v0.5.1."));
+   if matches!(self.fields.get("firmware_export_capability_checked"),Some(Reading::Flag(true))){
+    ui.collapsing(tr("Detalhes técnicos da verificação Bluetooth","Bluetooth check technical details"),|ui|{
+     egui::Grid::new("dump_capabilities").striped(true).show(ui,|ui|{self.field_row(ui,"service_count");self.field_row(ui,"characteristic_count");self.field_row(ui,"readable_characteristics");});
+     ui.small(tr("Essas contagens não demonstram acesso à memória flash.","These counts do not demonstrate access to flash memory."));
+    });
+   }
+  });
+  ui.separator();
   egui::Grid::new("fw").striped(true).show(ui,|ui|{self.field_row(ui,"firmware");self.field_row(ui,"standard_firmware");self.field_row(ui,"hardware_revision");});
   ui.separator();
   ui.label(tr("Versão mais recente coletada pelo projeto (não necessariamente a última do fabricante):","Latest version collected by the project (not necessarily the manufacturer's latest):"));
@@ -170,14 +207,6 @@ impl App{
   if ui.add_enabled(self.catalog_rx.is_none(),egui::Button::new(tr("Atualizar catálogo do GitHub","Refresh GitHub catalog"))).clicked(){self.refresh_catalog();}
 
   ui.label(tr("Acervo: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21.","Archive: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21."));
-  ui.separator();ui.heading(tr("Extração física de firmware","Physical firmware extraction"));
-  if matches!(self.fields.get("firmware_export_capability_checked"),Some(Reading::Flag(true))){
-   ui.label(tr("Capacidades GATT examinadas nesta sessão. Esta versão não contém método validado para ler a flash deste perfil.","GATT capabilities examined in this session. This version has no validated flash-read method for this profile."));
-   egui::Grid::new("dump_capabilities").show(ui,|ui|{self.field_row(ui,"service_count");self.field_row(ui,"readable_characteristics");});
-  }else{ui.label(tr("Aguardando leitura e exame de capacidades de extração.","Waiting for reading and extraction-capability inspection."));}
-  ui.colored_label(Color32::YELLOW,tr("Dump físico não obtido. Uma captura BIN/JSON de comunicação não é firmware. Não são enviados comandos de flash desconhecidos.","Physical dump not obtained. A BIN/JSON communication capture is not firmware. No unknown flash commands are sent."));
-  if ui.add_enabled(self.owned&&!self.busy()&&self.submission.is_none(),egui::Button::new(tr("Ler firmware e verificar possibilidade de extração","Read firmware and check extraction capability"))).clicked(){self.start();}
-
   ui.separator();ui.heading(tr("Contribuir com suporte ao dispositivo","Contribute device support"));
   let (requests,valid,changes,unknown)=live::summary(&self.log);
   ui.label(format!("{}: {requests} | {}: {valid} | {}: {changes} | {}: {unknown}",tr("Consultas","Reads"),tr("Validadas","Validated"),tr("Alterações confirmadas","Confirmed changes"),tr("Não resolvidas","Unresolved")));
@@ -245,7 +274,7 @@ fn main()->eframe::Result{
  i18n::init();
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
  let opts=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1100.0,780.0]).with_min_inner_size([800.0,540.0]),..Default::default()};
- eframe::run_native("Haylou Studio Universal 0.5.0",opts,Box::new(|_|Ok(Box::new(App::new()))))
+ eframe::run_native("Haylou Studio Universal 0.5.1",opts,Box::new(|_|Ok(Box::new(App::new()))))
 }
 #[cfg(test)]mod tests{
  use super::*;
