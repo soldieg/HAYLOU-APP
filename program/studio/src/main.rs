@@ -2,6 +2,7 @@
 mod discovery;
 mod device_card;
 mod ota_package;
+mod ota_library;
 mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
@@ -53,9 +54,9 @@ fn display(r:&Reading)->String{match r{
  Reading::Text(s)=>s.clone(),Reading::Number(n)=>n.to_string(),Reading::Percent(n)=>format!("{n}%"),Reading::Seconds(n)=>format!("{n} s"),Reading::Kilobytes(n)=>format!("{n} KB"),Reading::Flag(v)=>if *v{tr("Sim","Yes")}else{tr("Não","No")}.into(),
  Reading::Metric(v)=>if *v{tr("Métricas","Metric")}else{tr("Imperiais","Imperial")}.into(),Reading::Hour24(v)=>if *v{"24 h"}else{"12 h"}.into(),Reading::Hex(n)=>format!("0x{n:08X}"),Reading::Count(n)=>n.to_string(),Reading::Ids(a)=>a.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Reading::HeartSample{bpm,unix}=>format!("{} BPM | {} {}",bpm,tr("amostra Unix","sample Unix"),unix),Reading::Temperature(c)=>if *c{"°C"}else{"°F"}.into()}}
 #[derive(Clone,Copy,PartialEq,Eq)]enum Tab{Info,Firmware,Log}
-struct App{reference_card:device_card::Card,ota_rx:Option<Receiver<Result<PathBuf,&'static str>>>,ota_saved:Option<PathBuf>,ota_error:Option<&'static str>,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
+struct App{library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,ota_rx:Option<Receiver<Result<PathBuf,&'static str>>>,ota_saved:Option<PathBuf>,ota_error:Option<&'static str>,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
 impl App{
- fn new()->Self{Self{reference_card:Default::default(),ota_rx:None,ota_saved:None,ota_error:None,scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
+ fn new()->Self{Self{library_open:false,library:Default::default(),reference_card:Default::default(),ota_rx:None,ota_saved:None,ota_error:None,scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
  fn busy(&self)->bool{self.pending.is_some()}
  fn select(&mut self,d:Found){self.reference_card.select(&d);self.ota_saved=None;self.ota_error=None;self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
  fn refresh_catalog(&mut self){if let Some(d)=&self.device{self.catalog=None;self.catalog_checked=false;self.catalog_error=false;let(tx,rx)=mpsc::channel();self.catalog_rx=Some(rx);live::fetch_catalog(d.model.clone(),tx);}}
@@ -230,7 +231,7 @@ impl App{
   }else if self.catalog_checked{ui.label(if self.catalog_error{tr("Consulta ao GitHub indisponível; usando catálogo local.","GitHub catalog unavailable; using local catalog.")}else{tr("Modelo não localizado no catálogo público.","Model not found in the public catalog.")});}
   if ui.add_enabled(self.catalog_rx.is_none(),egui::Button::new(tr("Atualizar catálogo do GitHub","Refresh GitHub catalog"))).clicked(){self.refresh_catalog();}
 
-  ui.label(tr("Acervo: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21.","Archive: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21."));
+  if ui.button(tr("Abrir acervo OTA","Open OTA archive")).clicked(){ self.library_open=true; }
   ui.separator();
   ui.collapsing(tr("Módulos internos — metadados do firmware","Internal modules — firmware metadata"),|ui|{
    ui.label(tr("Oito palavras reportadas no layout B45; não comprovam partições instaladas, atividade ou versões semânticas.","Eight words reported by the B45 layout; not proof of installed partitions, activity or semantic versions."));
@@ -295,11 +296,13 @@ impl eframe::App for App{
   if self.busy(){ctx.request_repaint_after(Duration::from_millis(100));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);self.cancel.store(true,Ordering::Relaxed);}}
   egui::TopBottomPanel::top("navigation").show(ctx,|ui|{ui.horizontal(|ui|{
    ui.heading("Haylou Studio Universal");
+   ui.toggle_value(&mut self.library_open,tr("Acervo OTA","OTA archive"));
    if ui.selectable_label(!i18n::english(),"Português (BR)").clicked(){i18n::set_english(false)}
    if ui.selectable_label(i18n::english(),"English").clicked(){i18n::set_english(true)}
    if ui.add_enabled(!self.busy()&&self.submission.is_none()&&self.ota_rx.is_none(),egui::Button::new(tr("Dispositivos","Devices"))).clicked(){self.device=None;self.catalog_rx=None;self.catalog=None;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.log.clear();self.state=State::Idle;self.saved=None;self.notice=None;}
   });});
   egui::CentralPanel::default().show(ctx,|ui|{
+   if self.library_open { egui::ScrollArea::vertical().show(ui, |ui| self.library.show(ui)); return; }
    if self.device.is_none(){egui::ScrollArea::vertical().show(ui,|ui|{if let Some(d)=self.scanner.draw(ui){self.select(d)}});return}
    if let Some(d)=&self.device{self.reference_card.draw(ui,d,self.state,&self.fields);}
    ui.colored_label(if self.state==State::Connected{Color32::from_rgb(90,205,150)}else if self.state==State::Uncertain{Color32::LIGHT_RED}else{ui.visuals().text_color()},state_label(self.state));
@@ -321,6 +324,13 @@ fn main()->eframe::Result{
  i18n::init();
  let args:Vec<String>=std::env::args().collect();
  if args.len()==4&&args[1]=="--ota-extract"{let result=std::fs::read(&args[2]).map_err(|_|"ota_read_failed").and_then(|b|ota_package::extract(&b,std::path::Path::new(&args[3])));match result{Ok(p)=>println!("OFFICIAL_OTA_EXTRACT_OK {}",p.display()),Err(_)=>std::process::exit(1)}return Ok(())}
+ if args.len()==3&&args[1]=="--ota-inspect" {
+  match ota_library::inspect(std::path::Path::new(&args[2])) {
+   Ok(result)=>println!("{}",serde_json::to_string_pretty(&result).expect("serializable inspection")),
+   Err(code)=>{eprintln!("{code}");std::process::exit(1);}
+  }
+  return Ok(())
+ }
  if args.len()==3&&args[1]=="--ota-audit"{if !ota_package::offline_audit(std::path::Path::new(&args[2])){std::process::exit(1)}println!("OFFICIAL_OTA_AUDIT_OK: exact ZIP and BIN hashes");return Ok(())}
 
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
