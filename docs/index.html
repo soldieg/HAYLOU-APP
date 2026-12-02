@@ -293,6 +293,25 @@ label.settings-row{cursor:pointer}
 .settings-modes{margin:0 0 11px}
 .settings-modes .choice{line-height:1.2;min-height:39px}
 .settings-device{display:flex;justify-content:center}
+
+.dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.advanced-layout{display:grid;gap:14px}.advanced-layout .actions{flex-wrap:wrap}
+.advanced-layout a.button{text-decoration:none;display:inline-flex;align-items:center}
+.advanced-layout details{margin-top:12px}.advanced-layout summary{cursor:pointer;color:var(--accent)}
+.studio-row{display:flex;align-items:end;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.studio-row label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.studio-row select,.studio-row input[type=time]{color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px}
+.studio-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.studio-data dd{margin:0;color:var(--muted);overflow-wrap:anywhere}
+@media(min-width:900px){
+ .shell{max-width:1140px;padding-inline:32px}
+ .watch-layout{grid-template-columns:minmax(280px,.85fr) minmax(0,1.2fr);align-items:start}
+ .control-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .control-layout .control-display{grid-column:1/-1}
+ .settings-layout,.advanced-layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .dock{width:min(calc(100% - 56px),670px)}
+}
+@media(max-width:390px){.dock button{font-size:.68rem}}
 </style>
 </head>
 <body>
@@ -365,7 +384,7 @@ const defaults = {
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem("haylou-ls16-demo-v1") || "{}"); } catch {}
 const state = { ...defaults, ...saved };
-let view = "watch", connected = false, filter = "all", tracking = false, discovery;
+let view = location.hash==="#advanced"?"advanced":"watch", connected = false, filter = "all", tracking = false, discovery;
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const zones = [
   ["local", t.local],["America/Sao_Paulo","São Paulo"],["America/New_York","New York"],
@@ -414,12 +433,13 @@ function facePicker() {
     ["digital","classic"].map(key=>choice("face",key,state.face,dial(key)+t[key],"face")).join("")+'</div>';
 }
 function watch() {
-  if (!connected) {
+  const real=Boolean(studioState?.device);
+  if (!connected&&!real) {
     return '<section class="watch-empty"><button data-action="connect" aria-label="'+t.scan+'"><span class="front-watch silhouette" aria-hidden="true"><i class="band"></i><i class="crown"></i><i class="case"></i></span></button></section>';
   }
   return '<div class="watch-layout"><section class="panel device">'+frontWatch()+'<div class="device-title"><h1>Solar Plus</h1><span class="model">LS16</span></div><p class="spec">'+t.spec+'</p></section>'+
-    '<div class="stack"><section class="panel" aria-label="'+t.telemetry+'"><div class="metrics"><div class="metric"><small>'+icon("temperature")+' '+t.temperature+'</small><strong>28 °C</strong></div><div class="metric"><small>'+icon("battery")+' '+t.battery+'</small><strong>78% <span class="bars" aria-hidden="true">'+Array.from({length:5},(_,i)=>'<i class="'+(i<4?"live":"")+'"></i>').join("")+'</span></strong></div></div></section>'+
-    '<section class="panel sync-card"><button class="sync-button" data-action="sync" aria-label="'+t.lastSync+' · '+t.syncNow+'"><span class="sync-mark">'+icon(state.lastSync?"check":"time")+'</span><span class="sync-text"><strong>'+t.lastSync+'</strong><small class="connected-date">'+(state.lastSync?fullDate.format(new Date(state.lastSync)):t.never)+'</small></span><span class="sync-mark">'+icon("sync")+'</span></button><div class="sync-info"><div><small>'+t.connection+'</small><span class="status on">'+t.paired+'</span></div><div><small>'+t.autoSync+'</small><span class="status '+(state.autoSync?"on":"")+'">'+(state.autoSync?t.on:t.off)+'</span></div></div></section>'+
+    '<div class="stack"><section class="panel" aria-label="'+t.telemetry+'"><div class="metrics"><div class="metric"><small>'+icon("temperature")+' '+t.temperature+'</small><strong data-studio-metric="temperature">'+(real?"—":"28 °C")+'</strong></div><div class="metric"><small>'+icon("battery")+' '+t.battery+'</small><strong data-studio-metric="battery">'+(real?html(fieldFromStudio("battery")||"—"):"78%")+' <span class="bars" aria-hidden="true">'+Array.from({length:5},(_,i)=>'<i class="'+(i<4?"live":"")+'"></i>').join("")+'</span></strong></div></div></section>'+
+    '<section class="panel sync-card"><button class="sync-button" data-action="sync" aria-label="'+t.lastSync+' · '+t.syncNow+'"><span class="sync-mark">'+icon(state.lastSync?"check":"time")+'</span><span class="sync-text"><strong>'+t.lastSync+'</strong><small class="connected-date">'+(state.lastSync?fullDate.format(new Date(state.lastSync)):t.never)+'</small></span><span class="sync-mark">'+icon("sync")+'</span></button><div class="sync-info"><div><small>'+t.connection+'</small><span class="status on" data-studio-metric="connection">'+(real?html(studioState.connection):t.paired)+'</span></div><div><small>'+t.autoSync+'</small><span class="status '+(state.autoSync?"on":"")+'">'+(state.autoSync?t.on:t.off)+'</span></div></div></section>'+
     '<section class="panel face-panel">'+facePicker()+'</section></div></div>';
 }
 function header(key, action="") {
@@ -509,12 +529,160 @@ function settings() {
     ["timeOnly","timePlace"].map(key=>choice("recordMode",key,state.recordMode,t[key])).join("")+'</div></div></section>'+
     (connected?'<div class="settings-device">'+button(t.disconnect,"disconnect","ghost")+'</div>':'')+'</div>';
 }
-const screens = {watch,journal,controls,settings};
+
+const studioOrigin = "http://127.0.0.1:49663";
+const localStudio = location.origin === studioOrigin;
+const studioHeaders = {"X-Hello-Studio":"1"};
+let studioState = null;
+let studioError = "";
+let studioPending = false;
+const st = (pt,en) => isPt ? pt : en;
+t.advanced = st("Avançado","Advanced");
+function studioButton(label, action, disabled=false) {
+  return '<button class="button" type="button" data-action="studio-'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+function advanced() {
+  if (!localStudio) {
+    return header("advanced")+'<div class="advanced-layout"><section class="panel"><h2>'+st("Relógio real","Physical watch")+'</h2><p>'+
+      st("No Windows, abra Hello App no Studio. Esta página local usa os controles e as leituras do seu relógio.",
+         "On Windows, open Hello App from Studio. That local page uses your watch controls and readings.")+
+      '</p><div class="actions"><a class="button primary" href="'+studioOrigin+'/#advanced">'+st("Abrir Studio local","Open local Studio")+
+      '</a><a class="button ghost" href="https://github.com/soldieg/HAYLOU-APP/releases/latest">'+st("Baixar Studio","Download Studio")+
+      '</a></div></section><section class="panel"><h2>'+st("Catálogo","Devices")+'</h2>'+
+      '<a href="https://github.com/soldieg/HAYLOU-APP/tree/main/devices">'+st("Ver fichas dos relógios","Browse device dossiers")+'</a></section></div>';
+  }
+  return header("advanced")+'<div id="studioState" class="advanced-layout">'+studioPanel()+'</div>';
+}
+function studioPanel() {
+  if (!studioState) return '<section class="panel" role="status">'+html(studioError||st("Abrindo Studio local…","Opening local Studio…"))+'</section>';
+  const s=studioState, blocked=s.busy||studioPending;
+  const optionalText = studioError||s.message;
+  const scan = '<details'+(!s.device?' open':'')+'><summary>'+st("Buscar outro relógio","Find another watch")+'</summary>'+
+    '<div class="actions">'+studioButton(st("Buscar dispositivos","Scan for devices"),"scan",blocked)+'</div>'+
+    (s.devices||[]).map(device=>'<form data-studio="select" class="studio-row"><input type="hidden" name="id" value="'+html(device.id)+'">'+
+      '<label><input type="checkbox" name="owned" required> '+html(device.model)+' · '+st("Meu relógio","My watch")+'</label>'+
+      '<button type="submit" class="button"'+(blocked?' disabled':'')+'>'+st("Ler dispositivo","Read device")+'</button></form>').join("")+'</details>';
+  const info='<section class="panel"><h2>'+html(s.device||st("Relógio","Watch"))+
+    '</h2><p role="status">'+html(s.connection||"")+'</p>'+(optionalText?'<p class="muted">'+html(optionalText)+'</p>':'')+scan+
+    (s.device?'<div class="actions">'+studioButton(st("Ler tudo","Read all"),"read",blocked)+
+      (s.busy?studioButton(st("Parar leitura","Stop read"),"cancel"):"")+'</div>':'')+
+    '</section>';
+  if(!s.device) return info;
+  const controls='<section class="panel"><h2>'+st("Controles do relógio","Watch controls")+'</h2>'+
+    studioButton(st("Ler batimento","Read heart rate"),"heart",blocked||!s.can_edit)+
+    '<details><summary>'+st("Configurações do relógio","Watch settings")+'</summary>'+
+    (s.settings||[]).filter(setting=>setting.choices.length).map(setting=>
+      '<form data-studio="setting" class="studio-row"><input type="hidden" name="key" value="'+html(setting.key)+'">'+
+      '<label>'+html(setting.label)+'<select name="value">'+
+      setting.choices.map(choice=>'<option value="'+choice.value+'"'+(setting.current===choice.value?' selected':'')+'>'+html(choice.label)+'</option>').join("")+
+      '</select></label><button type="submit" class="button"'+(blocked||!s.can_edit||setting.current===null?' disabled':'')+'>'+t.save+'</button></form>').join("")+
+    '</details><details><summary>'+st("Alarmes do relógio","Watch alarms")+'</summary>'+
+    (s.alarms?.length?s.alarms.map(a=>{
+      const time=a.times.map(([h,m])=>String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"));
+      const disabled=blocked||!s.can_edit||time.length!==1;
+      return '<form data-studio="alarm" class="studio-row"><input type="hidden" name="id" value="'+Number(a.id)+'">'+
+        '<label>'+st("Horário","Time")+' '+Number(a.id)+' <input type="time" name="time" value="'+html(time[0]||"")+'"'+(disabled?' disabled':'')+'></label>'+
+        '<button type="submit" name="edit" value="time" class="button"'+(disabled?' disabled':'')+'>'+t.save+'</button>'+
+        '<button type="submit" name="edit" value="'+(a.enabled?'off':'on')+'" class="button"'+(blocked||!s.can_edit?' disabled':'')+'>'+
+        (a.enabled?st("Desativar","Disable"):st("Ativar","Enable"))+'</button></form>';
+    }).join(""):'<p class="muted">'+st("Nenhum alarme lido nesta sessão.","No alarms read in this session.")+'</p>')+'</details></section>';
+  const memory = {
+    not_checked:st("Verificação pendente","Check pending"),
+    dump_method_unavailable:st("Leitura integral indisponível","Full readback unavailable"),
+    dump_check_inconclusive:st("Verificação inconclusiva","Check inconclusive"),
+    dump_check_cancelled:st("Verificação cancelada","Check cancelled")
+  }[s.memory]||st("Verificação pendente","Check pending");
+  const diagnostic='<section class="panel"><h2>'+st("Diagnóstico","Diagnostics")+'</h2>'+
+    '<div class="actions">'+studioButton(st("Verificar memória","Check memory"),"memory",blocked)+
+    studioButton(st("Abrir pasta","Open folder"),"folder",blocked||!s.report)+
+    studioButton(st("Contribuir","Contribute"),"contribute",blocked||!s.contribute)+
+    studioButton(st("Acervo local","Local archive"),"archive",blocked)+'</div><p class="muted">'+html(memory)+'</p>'+
+    '<details><summary>'+st("Dados lidos","Read data")+'</summary><dl class="studio-data">'+
+    (s.fields||[]).map(row=>'<dt>'+html(row.label)+'</dt><dd>'+html(row.value)+'</dd>').join("")+'</dl></details>'+
+    '<details><summary>'+st("Comunicação recente","Recent communication")+'</summary><dl class="studio-data">'+
+    (s.logs||[]).map(row=>'<dt>'+html(row.ms)+' ms · '+html(row.operation)+'</dt><dd>'+html(row.result)+'</dd>').join("")+
+    '</dl></details></section>';
+  return info+controls+diagnostic;
+}
+function refreshStudioPanel() {
+  const panel = document.getElementById("studioState");
+  if (!panel || panel.contains(document.activeElement) && document.activeElement.matches("input,select")) return;
+  const current = studioPanel();
+  if (panel.dataset.rendered === current) return;
+  const disclosure = [...panel.querySelectorAll("details")].map(details=>details.open);
+  panel.innerHTML=current;
+  panel.dataset.rendered=current;
+  [...panel.querySelectorAll("details")].forEach((details,i)=>{if(disclosure[i]!==undefined)details.open=disclosure[i];});
+}
+function fieldFromStudio(key) {
+  return studioState?.fields?.find(row=>row.key===key)?.value;
+}
+function updateStudioWatch() {
+  if (!studioState?.device || view!=="watch") return;
+  const battery=document.querySelector('[data-studio-metric="battery"]');
+  if (!battery) return;
+  battery.textContent=fieldFromStudio("battery")||"—";
+  const connection=document.querySelector('[data-studio-metric="connection"]');
+  if(connection) connection.textContent=studioState.connection||"—";
+  const temperature=document.querySelector('[data-studio-metric="temperature"]');
+  if(temperature) temperature.textContent="—";
+}
+async function pollStudio() {
+  if (!localStudio) return;
+  try {
+    const response=await fetch("/api/state",{headers:studioHeaders,cache:"no-store",signal:AbortSignal.timeout(2800)});
+    if(!response.ok) throw Error();
+    const first=!studioState?.device;
+    studioState=await response.json();
+    if(first&&studioState.device&&view==="watch") render();
+  } catch {
+    studioState=null;
+    studioError=st("Studio local indisponível. Abra a página pelo aplicativo.","Local Studio unavailable. Open the page from the application.");
+  }
+  refreshStudioPanel();
+  updateStudioWatch();
+  setTimeout(pollStudio,850);
+}
+async function sendStudio(action, data={}) {
+  if (!localStudio||studioPending) return;
+  studioPending=true;
+  studioError="";
+  refreshStudioPanel();
+  try {
+    const response=await fetch("/api/action",{
+      method:"POST",headers:{...studioHeaders,"Content-Type":"application/json"},
+      body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(3500)
+    });
+    const result=await response.json();
+    if(!response.ok) throw Error(result.error||"studio_unavailable");
+  } catch(error) {
+    studioError=st("O Studio não concluiu a solicitação.","Studio could not complete the request.")+" ("+error.message+")";
+  } finally{studioPending=false; refreshStudioPanel();}
+}
+document.addEventListener("submit",event=>{
+  const form=event.target.closest("form[data-studio]");
+  if(!form) return;
+  event.preventDefault();
+  const values=new FormData(form),kind=form.dataset.studio;
+  if(kind==="select") return void sendStudio("select",{device:values.get("id"),owned:values.has("owned")});
+  if(!confirm(st("Aplicar ao relógio?","Apply to the watch?"))) return;
+  if(kind==="setting") return void sendStudio("setting",{key:values.get("key"),value:Number(values.get("value")),confirmed:true});
+  const edit=event.submitter?.value;
+  if(edit==="time"){
+    const time=values.get("time");
+    if(!/^\d{2}:\d{2}$/.test(time||"")) return;
+    const [hour,minute]=time.split(":").map(Number);
+    return void sendStudio("alarm",{id:Number(values.get("id")),hour,minute,confirmed:true});
+  }
+  if(edit==="on"||edit==="off") sendStudio("alarm",{id:Number(values.get("id")),enabled:edit==="on",confirmed:true});
+});
+
+const screens = {watch,journal,controls,settings,advanced};
 function render() {
   theme();
   if (!$("nav").children.length) {
     $("nav").setAttribute("aria-label",t.navigation);
-    $("nav").innerHTML = Object.keys(screens).map(key=>'<button data-view="'+key+'">'+icon(key)+'<span>'+t[key]+'</span></button>').join("");
+    $("nav").innerHTML = Object.keys(screens).map(key=>'<button data-view="'+key+'">'+icon(key==="advanced"?"settings":key)+'<span>'+t[key]+'</span></button>').join("");
   }
   for (const item of $("nav").children) {
     item.setAttribute("aria-current",item.dataset.view===view?"page":"false");
@@ -524,6 +692,7 @@ function render() {
   $("main").innerHTML = screens[view]();
   if (choiceGroup) document.querySelector('[data-choice="'+choiceGroup+'"][data-value="'+choiceValue+'"]')?.focus({preventScroll:true});
   updateClocks();
+  updateStudioWatch();
   if (view !== "watch" || connected) clearTimeout(discovery);
 }
 const clocks = new Map();
@@ -650,7 +819,7 @@ function finder() {
 }
 const actions = {
   connect:pairing,disconnect:()=>{connected=false;view="watch";render();window.scrollTo(0,0);},
-  sync:()=>{if (connected) {sync();render();document.querySelector(".sync-button")?.focus({preventScroll:true});}},
+  sync:()=>{if(studioState?.device){sendStudio("read");return;}if (connected) {sync();render();document.querySelector(".sync-button")?.focus({preventScroll:true});}},
   tracking:()=>{tracking=!tracking;render();document.querySelector('[data-action="tracking"]')?.focus({preventScroll:true});},
   close:()=>$("dialog").close(),today:()=>{day=dayKey(new Date());render();},
   record:()=>record(),entry:button=>record(state.entries.find(entry=>entry.id===button.dataset.id)),
@@ -666,7 +835,8 @@ document.addEventListener("click",event=>{
   if (group === "filter") {filter=value;render();}
   if (group === "day") {day=value;render();}
   if (["face","theme","recordMode"].includes(group)) {state[group]=value;commit();render();}
-  actions[action]?.(item);
+  if(action?.startsWith("studio-")) sendStudio(action.slice(7));
+  else actions[action]?.(item);
 });
 document.addEventListener("change",event=>{
   if (event.target.id==="day" && event.target.value) {day=event.target.value;render();$("day").focus();}
@@ -674,7 +844,8 @@ document.addEventListener("change",event=>{
   if (key) {state[key]=event.target.checked;commit();}
 });
 render();
-discovery = setTimeout(pairing,1400);
+if(view==="watch"&&!localStudio) discovery = setTimeout(pairing,1400);
+if(localStudio) pollStudio();
 setInterval(updateClocks,1000);
 </script>
 </body>

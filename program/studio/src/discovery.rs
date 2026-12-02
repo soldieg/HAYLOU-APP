@@ -67,12 +67,17 @@ impl Panel{
    }
    self.rows=v;
   },Err(e)=>self.error=Some(e)}},Err(TryRecvError::Disconnected)=>{self.pending=None;self.error=Some("Scan worker ended".into())},Err(TryRecvError::Empty)=>{}}}}
+ pub fn rows(&self)->&[Found]{&self.rows}
+ pub fn begin_scan(&mut self){
+  if self.busy(){return;}
+   let (tx,rx)=mpsc::channel();self.pending=Some(rx);self.error=None;self.scanned=false;
+   std::thread::spawn(move||{let result=tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e|e.to_string()).and_then(|rt|rt.block_on(scan()));let _=tx.send(result);});
+ }
  pub fn draw(&mut self,ui:&mut egui::Ui)->Option<Found>{
   self.poll();ui.heading(tr("Dispositivos Haylou","Haylou devices"));
   ui.label(tr("Busca Bluetooth LE por anúncios. A busca não conecta nem extrai firmware.","Bluetooth LE advertisement discovery. Scanning does not connect or extract firmware."));
   if ui.add_enabled(!self.busy(),egui::Button::new(tr("Buscar dispositivos","Scan for devices"))).clicked(){
-   let (tx,rx)=mpsc::channel();self.pending=Some(rx);self.error=None;self.scanned=false;
-   std::thread::spawn(move||{let result=tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e|e.to_string()).and_then(|rt|rt.block_on(scan()));let _=tx.send(result);});
+   self.begin_scan();
   }
   if self.busy(){ui.spinner();ui.ctx().request_repaint_after(Duration::from_millis(150));}
   if let Some(e)=&self.error{ui.colored_label(Color32::LIGHT_RED,tr("Falha na busca Bluetooth.","Bluetooth discovery failed."));let _=e;}

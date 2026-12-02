@@ -4,6 +4,7 @@ mod device_card;
 mod ota_package;
 mod ota_library;
 mod hello_app;
+mod hello_controls;
 mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
@@ -57,9 +58,9 @@ fn display(r:&Reading)->String{match r{
  Reading::Text(s)=>s.clone(),Reading::Number(n)=>n.to_string(),Reading::Percent(n)=>format!("{n}%"),Reading::Seconds(n)=>format!("{n} s"),Reading::Kilobytes(n)=>format!("{n} KB"),Reading::Flag(v)=>if *v{tr("Sim","Yes")}else{tr("Não","No")}.into(),
  Reading::Metric(v)=>if *v{tr("Métricas","Metric")}else{tr("Imperiais","Imperial")}.into(),Reading::Hour24(v)=>if *v{"24 h"}else{"12 h"}.into(),Reading::Hex(n)=>format!("0x{n:08X}"),Reading::Count(n)=>n.to_string(),Reading::Ids(a)=>a.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Reading::HeartSample{bpm,unix}=>format!("{} BPM | {} {}",bpm,tr("amostra Unix","sample Unix"),unix),Reading::Temperature(c)=>if *c{"°C"}else{"°F"}.into()}}
 #[derive(Clone,Copy,PartialEq,Eq)]enum Tab{Info,Controls,Log,Advanced}
-struct App{alarm_editor:Option<(u8,u8,u8)>,full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
+struct App{hello:Option<hello_app::Server>,alarm_editor:Option<(u8,u8,u8)>,full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
 impl App{
- fn new()->Self{Self{alarm_editor:None,full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
+ fn new()->Self{Self{hello:None,alarm_editor:None,full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
  fn busy(&self)->bool{self.pending.is_some()}
  fn select(&mut self,d:Found){self.alarm_editor=None;self.full_read_ready=false;self.sidebar_active=false;self.reference_card.select(&d);self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
  fn refresh_catalog(&mut self){if let Some(d)=&self.device{self.catalog=None;self.catalog_checked=false;self.catalog_error=false;let(tx,rx)=mpsc::channel();self.catalog_rx=Some(rx);live::fetch_catalog(d.model.clone(),tx);}}
@@ -287,12 +288,17 @@ impl App{
 impl eframe::App for App{
  fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
   self.poll();
+  self.poll_hello(ctx);
   if self.submission.is_some(){ctx.request_repaint_after(Duration::from_millis(150));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);}}
   if self.busy(){ctx.request_repaint_after(Duration::from_millis(100));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);self.cancel.store(true,Ordering::Relaxed);}}
   egui::TopBottomPanel::top("navigation").show(ctx,|ui|{ui.horizontal(|ui|{
    ui.heading("Haylou Studio Universal");
    if ui.button("Hello App").clicked() {
-    self.notice=hello_app::open().err().map(|_|"hello_open_failed");
+    let opened=(||->std::io::Result<()>{
+     if self.hello.is_none(){self.hello=Some(hello_app::Server::start(ctx.clone())?);}
+     self.hello.as_ref().expect("local server started").show()
+    })();
+    self.notice=opened.err().map(|_|"hello_open_failed");
    }
    if self.notice==Some("hello_open_failed"){ui.label(result_label("hello_open_failed"));}
    ui.toggle_value(&mut self.library_open,tr("Acervo OTA","OTA archive"));
@@ -364,7 +370,18 @@ fn main()->eframe::Result{
 
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
  let opts=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1100.0,780.0]).with_min_inner_size([800.0,540.0]),..Default::default()};
- eframe::run_native(concat!("Haylou Studio Universal ",env!("CARGO_PKG_VERSION")),opts,Box::new(|cc|{studio_theme(&cc.egui_ctx);Ok(Box::new(App::new()))}))
+ let open_local=args.len()==2&&args[1]=="--hello-studio";
+ eframe::run_native(concat!("Haylou Studio Universal ",env!("CARGO_PKG_VERSION")),opts,Box::new(move |cc|{
+  studio_theme(&cc.egui_ctx);
+  let mut app=App::new();
+  if open_local{
+   match hello_app::Server::start(cc.egui_ctx.clone()).and_then(|server|{server.show()?;Ok(server)}){
+    Ok(server)=>app.hello=Some(server),
+    Err(_)=>app.notice=Some("hello_open_failed"),
+   }
+  }
+  Ok(Box::new(app))
+ }))
 }
 #[cfg(test)]mod tests{
  use super::*;
