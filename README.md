@@ -10,6 +10,8 @@ Independent, open-source Windows application for reading and controlling real Ha
 
 ## English
 
+The selected-device card uses the GitHub Haylou Fun catalog snapshot, manufacturer-hosted images and documented display resolution. It separates image dimensions from display resolution and advertisement matching from read identity. The LS16 Firmware tab can download and extract the exact hash-verified official B45 OTA package, without accessing installed flash. No physical dump or flashing backend is enabled.
+
 ### How to use
 
 1. Extract the Windows x64 ZIP or run the standalone `haylou-studio-universal.exe`.
@@ -63,13 +65,15 @@ Install stable Rust and MSVC C++ build tools. From the repository root:
 .\program\scripts\build-release.ps1
 ```
 
-Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.5.1`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
+Use `-Offline` if dependencies are cached. Release files are generated in `dist\Haylou-Studio-Universal-v0.6.0`. Prior release v0.4.0 and Git history remain available. Historical research libraries remain internal; no virtual UI is exposed.
 
 ## Dispositivos suportados
 
 [Consulte o catálogo bilíngue e os 41 dossiês de pesquisa](devices/README.md), incluindo identificadores FCC, evidências de hardware e versões conhecidas. [Solar Plus RT3 (LS16)](devices/Haylou-Solar-Plus-RT3/README.md) tem leitor proprietário e controles experimentais com releitura; [Solar (LS05)](devices/Haylou-Solar/README.md) e [RS4 Plus (LS11)](devices/Haylou-RS4-Plus/README.md) têm acervo de firmware e leitura GATT padrão. Demais entradas têm leitura GATT padrão quando disponível, não suporte proprietário validado.
 
 ## Português (Brasil)
+
+A ficha do relógio selecionado usa o catálogo Haylou Fun do GitHub, imagens hospedadas pelo fabricante e resolução de tela documentada. Dimensão da imagem não é resolução da tela; anúncio não comprova identidade. A aba Firmware do LS16 permite obter e extrair o pacote OTA oficial B45 com hashes verificados, sem ler a flash instalada. Dump físico e gravação continuam pendentes.
 
 Ferramenta independente e de código aberto para ler e controlar smartwatches Haylou reais via Bluetooth LE. Não há simulador ou relógio virtual na interface.
 
@@ -109,7 +113,7 @@ Revise e autorize a contribuição. O envio direto usa o GitHub CLI autenticado 
 
 ### Compilação
 
-Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.5.1`. A versão anterior foi preservada.
+Instale Rust e ferramentas MSVC. Execute `.\program\scripts\build-release.ps1` na raiz; use `-Offline` se as dependências estiverem em cache. Saída: `dist\Haylou-Studio-Universal-v0.6.0`. A versão anterior foi preservada.
 
 ## License / Licença
 

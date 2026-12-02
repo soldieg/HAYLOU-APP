@@ -35,18 +35,18 @@ impl Query{
  fn frame(self)->[u8;7]{match self{Self::Base(k)=>k.request().expect("fixed GET"),Self::Extended(k)=>k.request(),Self::Weather=>[0x6f,0x22,0x70,1,0,1,0x8f],Self::LatestBpm=>[0x6f,0x62,0x70,1,0,1,0x8f],Self::AlarmList=>[0x6f,0x9c,0x70,1,0,3,0x8f],Self::WatchfaceStorage=>[0x6f,0x41,0x70,1,0,15,0x8f],Self::ProtocolVersion=>[0x6f,0x41,0x70,1,0,9,0x8f],Self::AlbumStorage=>[0x6f,0x41,0x70,1,0,4,0x8f],Self::MapsStorage=>[0x6f,0x41,0x70,1,0,14,0x8f],Self::MusicStorage=>[0x6f,0x41,0x70,1,0,3,0x8f],Self::WatchfaceVersion=>[0x6f,0x41,0x70,1,0,10,0x8f]}}
  fn id(self)->&'static str{match self{
  Self::Base(k)=>match k{Kind::Model=>"model",Kind::Firmware=>"firmware",Kind::Battery=>"battery",Kind::Brightness=>"brightness",Kind::Duration=>"duration",Kind::Units=>"units",Kind::TimeFormat=>"time_format",Kind::BatteryState=>"battery_state",Kind::Capabilities=>"capabilities",Kind::WatchfaceId=>"watchface_id",Kind::WatchfaceList=>"watchface_count",Kind::HeartRateInterval=>"heart_interval",Kind::HeartRateAlarm=>"heart_alarm",Kind::FeatureMask=>"feature_mask",_=>"unsupported"},
- Self::Extended(k)=>match k{XKind::DeviceInfoB45=>"module_metadata",XKind::FaceStyles=>"face_styles",XKind::Language=>"language",XKind::SupportedLanguages=>"language_list",XKind::BluetoothIndicator=>"bt_indicator",XKind::Raise=>"raise",XKind::Aod=>"aod",XKind::ReminderCounts=>"reminder_counts",XKind::SocialMask=>"social_mask",_=>"unsupported"},Self::Weather=>"weather_unit",Self::LatestBpm=>"latest_bpm",Self::AlarmList=>"alarms",Self::WatchfaceStorage=>"watchface_storage",Self::ProtocolVersion=>"protocol_version",Self::AlbumStorage=>"album_storage",Self::MapsStorage=>"maps_storage",Self::MusicStorage=>"music_storage",Self::WatchfaceVersion=>"watchface_version"}}
+ Self::Extended(k)=>match k{XKind::WorkoutIndicator=>"workout_indicator",XKind::SleepIndicator=>"sleep_indicator",XKind::Sedentary=>"sedentary_schedule",XKind::DeviceInfoB45=>"module_metadata",XKind::FaceStyles=>"face_styles",XKind::Language=>"language",XKind::SupportedLanguages=>"language_list",XKind::BluetoothIndicator=>"bt_indicator",XKind::Raise=>"raise",XKind::Aod=>"aod",XKind::ReminderCounts=>"reminder_counts",XKind::SocialMask=>"social_mask",_=>"unsupported"},Self::Weather=>"weather_unit",Self::LatestBpm=>"latest_bpm",Self::AlarmList=>"alarms",Self::WatchfaceStorage=>"watchface_storage",Self::ProtocolVersion=>"protocol_version",Self::AlbumStorage=>"album_storage",Self::MapsStorage=>"maps_storage",Self::MusicStorage=>"music_storage",Self::WatchfaceVersion=>"watchface_version"}}
 }
 const IDENTITY:[Query;2]=[Query::Base(Kind::Model),Query::Base(Kind::Firmware)];
 // All these exact read-only frames were observed in the local V12 capture corpus.
 // No private profile, account, GPS/location, activity/history, serial, contacts or medical samples.
-const EXTRA:[Query;30]=[
+const EXTRA:[Query;33]=[
  Query::Base(Kind::Battery),Query::Base(Kind::Brightness),Query::Base(Kind::Duration),Query::Base(Kind::Units),Query::Base(Kind::TimeFormat),
  Query::Base(Kind::BatteryState),Query::Base(Kind::Capabilities),Query::Base(Kind::WatchfaceId),Query::Base(Kind::WatchfaceList),
  Query::Base(Kind::HeartRateInterval),Query::Base(Kind::HeartRateAlarm),Query::Base(Kind::FeatureMask),
  Query::Extended(XKind::DeviceInfoB45),Query::Extended(XKind::FaceStyles),Query::Extended(XKind::Language),Query::Extended(XKind::SupportedLanguages),
  Query::Extended(XKind::BluetoothIndicator),Query::Extended(XKind::Raise),Query::Extended(XKind::Aod),Query::Extended(XKind::ReminderCounts),Query::Extended(XKind::SocialMask),
- Query::Weather,Query::LatestBpm,Query::WatchfaceStorage,Query::ProtocolVersion,Query::AlbumStorage,Query::MapsStorage,Query::MusicStorage,Query::WatchfaceVersion,
+ Query::Extended(XKind::WorkoutIndicator),Query::Extended(XKind::SleepIndicator),Query::Extended(XKind::Sedentary),Query::Weather,Query::LatestBpm,Query::WatchfaceStorage,Query::ProtocolVersion,Query::AlbumStorage,Query::MapsStorage,Query::MusicStorage,Query::WatchfaceVersion,
  // Re-read battery at the end to observe actual latest value.
  Query::Base(Kind::Battery)
 ];
@@ -80,11 +80,18 @@ fn fields(q:Query,rx:&[u8])->R<Vec<(&'static str,Reading)>>{
  }},
  Query::Extended(_)=>{let d=xinterpret(&tx,rx).map_err(|_|"invalid_response")?;
  match d.value{
- XValue::Modules(m)=>{v.push((id,Reading::Count(m.words.len())));},
+ XValue::Modules(m)=>{v.push((id,Reading::Count(m.words.len())));for w in m.words{v.push((w.sdk_name,Reading::Hex(w.word)));}},
  XValue::FaceStyles{codes}=>v.push((id,Reading::Text(codes.iter().map(|x|x.to_string()).collect::<Vec<_>>().join(", ")))),
  XValue::LanguageCode(n)=>v.push((id,Reading::Number(n.into()))),
  XValue::LanguageListUnresolved(_)=>return Err("uninterpreted_response"),
  XValue::Indicator(b)=>v.push((id,Reading::Flag(b))),
+ XValue::Sedentary{interval_raw,start,end,pause,pause_start,pause_end,..}=>{
+  if [start,end,pause_start,pause_end].iter().all(|t|t[0]<24&&t[1]<60){
+   v.push(("sedentary_interval_code",Reading::Number(interval_raw.into())));
+   v.push(("sedentary_schedule",Reading::Text(format!("{:02}:{:02} - {:02}:{:02}",start[0],start[1],end[0],end[1]))));
+   v.push(("sedentary_pause",Reading::Flag(pause)));
+  }else{return Err("uninterpreted_response")}
+ },
  XValue::Feature{enabled,..}=>v.push((id,Reading::Flag(enabled))),
  XValue::ReminderCounts{reminders,alarms}=>{v.push(("reminder_count",Reading::Number(reminders.into())));v.push(("alarm_count",Reading::Number(alarms.into())));},
  XValue::SocialMask{set_bits,..}=>v.push(("social_mask",Reading::Number(set_bits))),
@@ -225,7 +232,7 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Action{Read,FirmwareCheck,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
+pub enum Action{Read,FirmwareCheck,ReadModules,ReadHeart,Change(Setting,u32),AlarmToggle(u8,bool)}
 impl Setting{
  pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
  pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
@@ -355,6 +362,7 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
    Action::AlarmToggle(id,on)=>return apply_alarm(p,&tx,&ack,&mut stream,id,on,s).await,
    Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
    Action::FirmwareCheck=>return Ok(()),
+   Action::ReadModules=>{for(k,v)in get(p,&tx,&ack,&mut stream,Query::Extended(XKind::DeviceInfoB45),s).await?{s.field(k,v)}return Ok(())},
    Action::Read=>{}
   }
   for q in EXTRA{
@@ -519,7 +527,7 @@ pub fn summary(log:&[Log])->(usize,usize,usize,usize){
  (gets,valid,confirmed,unresolved)
 }
 pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
- let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.5.1\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
+ let mut text=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Latest collected OTA: {}\n- Source: direct selected-device BLE read\n- Physical firmware dump: **not available** (no verified export method)\n- Communication events: {}\n- Application: Haylou Studio Universal 0.6.0\n\nTechnical communication metadata only (no raw payload, addresses, user data or operating-system details).\n\n",safe_model(target),known_version(values).unwrap_or("unknown"),history(&target.model).map(|x|x.0).unwrap_or("unknown"),log.len());
  text.push_str(&format!("Firmware extraction check: {}. No physical dump is present.\n\n",DumpCheck::from_fields(values).code()));
  let (gets,valid,confirmed,unresolved)=summary(log);text.push_str(&format!("Summary: {gets} read requests; {valid} validated replies/list results; {confirmed} changes confirmed by readback; {unresolved} unresolved events.\\n\\n"));
  text.push_str("| relative ms | direction | operation | opcode | selector | bytes | result |\n|---:|---|---|---|---|---:|---|\n");

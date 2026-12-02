@@ -1,17 +1,11 @@
-# Haylou Studio Universal v0.5.1
+# Haylou Studio Universal v0.6.0
 
-## English
+- Selected-device reference card with manufacturer-hosted model image, decoded image dimensions, documented display resolution, official app name/code/shape, connection state, identity comparison and GitHub dossier link.
+- Restores legacy official B45 OTA ZIP acquisition and BIN extraction, verifying both exact SHA-256 hashes. No physical dump or firmware flashing is implemented.
+- Preserves v0.5.1 controls and separate firmware extraction-capability check.
 
-- Separate firmware extraction-support check and Extract firmware buttons.
-- Focused check reads device identity, firmware and GATT capabilities; it does not repeat the full settings scan or write settings.
-- Explicit verification status: not checked, checking, unavailable, inconclusive or cancelled. Technical GATT counts are collapsed by default.
-- Extract firmware is visibly disabled in this release for every model because no validated physical flash-read method exists. No dump is produced.
-- Verification result is included in the communication report. Existing v0.5.0 controls and catalog are retained.
+- Ficha do relógio selecionado com imagem oficial, dimensões recebidas, resolução documentada, nome/código/formato, estado de conexão, comparação da identidade e link ao dossiê.
+- Recupera a obtenção e extração do pacote OTA B45 oficial, com verificação dos dois hashes SHA-256. Não é dump físico; não grava firmware.
+- Preserva controles e verificação separada da v0.5.1.
 
-## Português (Brasil)
-
-- Botões separados: Verificar possibilidade de extração e Extrair firmware.
-- Verificação focada em identidade, firmware e capacidades GATT, sem repetir a leitura de todas as configurações nem alterá-las.
-- Resultado explícito: não verificado, verificando, indisponível, inconclusivo ou cancelado. Contagens GATT em detalhes opcionais.
-- Extrair firmware permanece desabilitado para todos os modelos: ainda não existe método validado de leitura física da flash. Nenhum dump é produzido.
-- Resultado da verificação incluído no relatório de comunicação. Controles e catálogo da v0.5.0 preservados.
+- Detailed eight-word B45 module metadata and dedicated read-only refresh; additional legacy read-only fields when supported by capture evidence. / Metadados detalhados dos oito campos B45 e atualização dedicada; campos adicionais de leitura com evidência histórica.

@@ -1,0 +1,365 @@
+{
+  "source_commit": "5ab1d3d9e36b07fe4dcb9e5154ace16127b5f7c9",
+  "cards": [
+    {
+      "deviceModel": "LS09A",
+      "deviceCode": "02_09",
+      "deviceName": "HAYLOU GS",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls09a.png",
+      "generic_icon": false,
+      "dossier": "Haylou-GS/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS09B",
+      "deviceCode": "02_0A",
+      "deviceName": "HAYLOU GST",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls09b.png",
+      "generic_icon": false,
+      "dossier": "Haylou-GST/README.md",
+      "display_resolution": "240 x 280"
+    },
+    {
+      "deviceModel": "LS05S",
+      "deviceCode": "02_06",
+      "deviceName": "HAYLOU RT",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls05s.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RT/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS12",
+      "deviceCode": "02_13",
+      "deviceName": "HAYLOU RS4",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls12.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RS4/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS04",
+      "deviceCode": "02_04",
+      "deviceName": "HAYLOU RS3",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls04.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RS3/README.md",
+      "display_resolution": "390 x 390"
+    },
+    {
+      "deviceModel": "LS02",
+      "deviceCode": "02_02",
+      "deviceName": "HAYLOU Smart Watch2",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Smart-Watch-2/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS05",
+      "deviceCode": "02_05",
+      "deviceName": "HAYLOU Solar",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls05.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS10",
+      "deviceCode": "02_11",
+      "deviceName": "HAYLOU RT2",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls10.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RT2/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS16",
+      "deviceCode": "02_89",
+      "deviceName": "HAYLOU Solar Plus",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS16_1168px.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Plus-RT3/README.md",
+      "display_resolution": "466 x 466"
+    },
+    {
+      "deviceModel": "LS11",
+      "deviceCode": "02_12",
+      "deviceName": "HAYLOU RS4 Plus",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ic_watch.png",
+      "generic_icon": true,
+      "dossier": "Haylou-RS4-Plus/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "R001",
+      "deviceCode": "02_90",
+      "deviceName": "Solar Lite",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/R001_1168.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Lite/README.md",
+      "display_resolution": "240 x 240"
+    },
+    {
+      "deviceModel": "S001",
+      "deviceCode": "02_91",
+      "deviceName": "HAYLOU Watch 2 Pro",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/S001_584.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-2-Pro/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "S001P",
+      "deviceCode": "02_96",
+      "deviceName": "HAYLOU Watch 2 Pro",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/S001-P.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-2-Pro/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS17",
+      "deviceCode": "02_17",
+      "deviceName": "HAYLOU RS4 Max",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls17_02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RS4-Max/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS18",
+      "deviceCode": "02_97",
+      "deviceName": "HAYLOU Solar Pro",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS18_02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Pro/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "S002",
+      "deviceCode": "02_94",
+      "deviceName": "HAYLOU Watch S8",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/S002.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-S8/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "R002",
+      "deviceCode": "02_92",
+      "deviceName": "HAYLOU Watch R8",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/R002.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-R8/README.md",
+      "display_resolution": "466 x 466"
+    },
+    {
+      "deviceModel": "LS19",
+      "deviceCode": "02_98",
+      "deviceName": "HAYLOU RS5",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS19_1.png",
+      "generic_icon": false,
+      "dossier": "Haylou-RS5/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS21",
+      "deviceCode": "02_9B",
+      "deviceName": "HAYLOU Solar Neo",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS21.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Neo/README.md",
+      "display_resolution": "360 x 360"
+    },
+    {
+      "deviceModel": "LS24",
+      "deviceCode": "02_9E",
+      "deviceName": "HAYLOU IRON N1",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS24_new.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Iron-N1/README.md",
+      "display_resolution": "410 x 502"
+    },
+    {
+      "deviceModel": "LS13",
+      "deviceCode": "02_14",
+      "deviceName": "HAYLOU GST Lite",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS13_1.png",
+      "generic_icon": false,
+      "dossier": "Haylou-GST-Lite/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS20",
+      "deviceCode": "02_99",
+      "deviceName": "Haylou Solar 5",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/ls20_new_1.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-5/README.md",
+      "display_resolution": "480 x 480"
+    },
+    {
+      "deviceModel": "R001P",
+      "deviceCode": "02_A1",
+      "deviceName": "HAYLOU Solar Lite",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/r001p_02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Lite/README.md",
+      "display_resolution": "240 x 240"
+    },
+    {
+      "deviceModel": "LS21Y",
+      "deviceCode": "02_A3",
+      "deviceName": "HAYLOU Runner",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS21-Y.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Runner-LS21Y/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS23",
+      "deviceCode": "02_A2",
+      "deviceName": "HAYLOU Solar Ultra",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS23_new.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Ultra/README.md",
+      "display_resolution": "480 x 480"
+    },
+    {
+      "deviceModel": "S003",
+      "deviceCode": "02_A4",
+      "deviceName": "HAYLOU Watch S6",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/s003_new.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-S6/README.md",
+      "display_resolution": "240 x 296"
+    },
+    {
+      "deviceModel": "LS25",
+      "deviceCode": "02_A5",
+      "deviceName": "HAYLOU Watch 4",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS25.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-4/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS28",
+      "deviceCode": "02_A7",
+      "deviceName": "HAYLOU IRON Neo",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS28_NEW.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Iron-Neo/README.md",
+      "display_resolution": "240 x 288"
+    },
+    {
+      "deviceModel": "LS26",
+      "deviceCode": "02_A6",
+      "deviceName": "HAYLOU Watch 4S",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS26_new1.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-4S/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "LS30",
+      "deviceCode": "02_A8",
+      "deviceName": "HAYLOU Vibe",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS30.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Vibe/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HCR01",
+      "deviceCode": "02_A9",
+      "deviceName": "HAYLOU Solar Lite 2",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/LS31.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Lite-2/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HCS02",
+      "deviceCode": "02_AA",
+      "deviceName": "HAYLOU Watch 3",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/HCS02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-3/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HSR01",
+      "deviceCode": "02_AB",
+      "deviceName": "HAYLOU Solar Neo 2",
+      "deviceShape": "CIRCLE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/Property 1=HSR01.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Solar-Neo-2/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HSS02",
+      "deviceCode": "02_AC",
+      "deviceName": "HAYLOU Watch Hyper",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/Property 1=HSS02.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-Hyper/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HCS04",
+      "deviceCode": "02_AD",
+      "deviceName": "HAYLOU Watch Faro",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/HCS04_NEW.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Watch-Faro/README.md",
+      "display_resolution": null
+    },
+    {
+      "deviceModel": "HPS02",
+      "deviceCode": "02_AE",
+      "deviceName": "HAYLOU Velo",
+      "deviceShape": "SQUARE",
+      "deviceImg1": "https://ls-app-file.haylou.com/device/HPS02_new.png",
+      "generic_icon": false,
+      "dossier": "Haylou-Velo/README.md",
+      "display_resolution": null
+    }
+  ]
+}

@@ -22,3 +22,5 @@ capture.json
 
 communication_logs/
 **/communication_logs/
+
+**/official_ota/

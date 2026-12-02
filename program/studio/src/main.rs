@@ -1,5 +1,7 @@
 //! Public real-device desktop interface. The historical simulation code remains in research libraries only.
 mod discovery;
+mod device_card;
+mod ota_package;
 mod i18n;
 mod live;
 use eframe::egui::{self,Color32,RichText};
@@ -8,8 +10,8 @@ use live::{Action,Alarm,DumpCheck,Event,Log,Reading,Setting,State};
 use i18n::tr;
 use std::{collections::BTreeMap,path::PathBuf,sync::{Arc,mpsc::{self,Receiver,TryRecvError},atomic::{AtomicBool,Ordering}},time::Duration};
 
-const FIELDS:&[&str]=&["model","standard_model","battery","charging","saving","brightness","duration","raise","aod","units","time_format","language","language_list","watchface_id","watchface_count","watchface_storage","protocol_version","watchface_version","album_storage","maps_storage","music_storage","reminder_count","alarm_count","social_mask","unparsed_watchface_bytes","face_styles","heart_interval","heart_bit_16","heart_bit_18","latest_bpm","weather_unit","pan_vibration","touch_vibration","heart_alarm","heart_alarm_upper","heart_alarm_lower","bt_indicator","energy_bit_11","feature_mask","capability_word_1","capability_word_2","module_metadata","manufacturer","hardware_revision","software_revision","service_count","characteristic_count"];
-fn label(key:&str)->&str{match key{
+const FIELDS:&[&str]=&["workout_indicator","sleep_indicator","sedentary_interval_code","sedentary_schedule","sedentary_pause","model","standard_model","battery","charging","saving","brightness","duration","raise","aod","units","time_format","language","language_list","watchface_id","watchface_count","watchface_storage","protocol_version","watchface_version","album_storage","maps_storage","music_storage","reminder_count","alarm_count","social_mask","unparsed_watchface_bytes","face_styles","heart_interval","heart_bit_16","heart_bit_18","latest_bpm","weather_unit","pan_vibration","touch_vibration","heart_alarm","heart_alarm_upper","heart_alarm_lower","bt_indicator","energy_bit_11","feature_mask","capability_word_1","capability_word_2","module_metadata","manufacturer","hardware_revision","software_revision","service_count","characteristic_count"];
+fn label(key:&str)->&str{match key{"workout_indicator"=>tr("Indicador de exercício","Workout indicator"),"sleep_indicator"=>tr("Indicador de sono","Sleep indicator"),"sedentary_interval_code"=>tr("Intervalo de sedentarismo (código)","Sedentary interval (code)"),"sedentary_schedule"=>tr("Horário de lembrete de sedentarismo","Sedentary reminder schedule"),"sedentary_pause"=>tr("Pausa do lembrete","Reminder pause"),
  "firmware_export_check"=>tr("Verificação de extração de firmware","Firmware extraction check"),
  "model"=>tr("Modelo lido (protocolo LS16)","Model read (LS16 protocol)"),"standard_model"=>tr("Modelo lido (GATT)","Model read (GATT)"),
  "firmware"=>tr("Firmware lido (LS16)","Firmware read (LS16)"),"standard_firmware"=>tr("Firmware lido (GATT)","Firmware read (GATT)"),
@@ -49,15 +51,15 @@ fn display(r:&Reading)->String{match r{
  Reading::Text(s)=>s.clone(),Reading::Number(n)=>n.to_string(),Reading::Percent(n)=>format!("{n}%"),Reading::Seconds(n)=>format!("{n} s"),Reading::Kilobytes(n)=>format!("{n} KB"),Reading::Flag(v)=>if *v{tr("Sim","Yes")}else{tr("Não","No")}.into(),
  Reading::Metric(v)=>if *v{tr("Métricas","Metric")}else{tr("Imperiais","Imperial")}.into(),Reading::Hour24(v)=>if *v{"24 h"}else{"12 h"}.into(),Reading::Hex(n)=>format!("0x{n:08X}"),Reading::Count(n)=>n.to_string(),Reading::Ids(a)=>a.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Reading::HeartSample{bpm,unix}=>format!("{} BPM | {} {}",bpm,tr("amostra Unix","sample Unix"),unix),Reading::Temperature(c)=>if *c{"°C"}else{"°F"}.into()}}
 #[derive(Clone,Copy,PartialEq,Eq)]enum Tab{Info,Firmware,Log}
-struct App{scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
+struct App{reference_card:device_card::Card,ota_rx:Option<Receiver<Result<PathBuf,&'static str>>>,ota_saved:Option<PathBuf>,ota_error:Option<&'static str>,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
 impl App{
- fn new()->Self{Self{scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
+ fn new()->Self{Self{reference_card:Default::default(),ota_rx:None,ota_saved:None,ota_error:None,scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
  fn busy(&self)->bool{self.pending.is_some()}
- fn select(&mut self,d:Found){self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
+ fn select(&mut self,d:Found){self.reference_card.select(&d);self.ota_saved=None;self.ota_error=None;self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
  fn refresh_catalog(&mut self){if let Some(d)=&self.device{self.catalog=None;self.catalog_checked=false;self.catalog_error=false;let(tx,rx)=mpsc::channel();self.catalog_rx=Some(rx);live::fetch_catalog(d.model.clone(),tx);}}
  fn start(&mut self){self.start_action(Action::Read);}
  fn start_action(&mut self,action:Action){
-  if self.busy()||self.submission.is_some()||!self.owned{return}
+  if self.busy()||self.submission.is_some()||self.ota_rx.is_some()||!self.owned{return}
   let Some(target)=self.device.clone()else{return};
   if !matches!(action,Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
   for k in ["firmware_export_check_status","firmware_export_check_error","firmware_export_capability_checked","firmware_export_method_available"]{self.fields.remove(k);}
@@ -66,12 +68,15 @@ impl App{
   },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
-  },Action::AlarmToggle(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
+  },Action::ReadModules=>{for k in ["module_metadata","IMG_SBL","IMG_DSPSYSTEM","IMG_DSPAPP","IMG_DSPCONFIG","IMG_MCUCONFIG","IMG_ANC","IMG_STACKPATCH","IMG_SYSPATCH"]{self.fields.remove(k);}},Action::AlarmToggle(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
   self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.share=false;self.notice=None;self.submitted=None;self.submission_error=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
  }
  fn can_edit(&self)->bool{!self.busy()&&self.state==State::Disconnected&&self.owned&&self.submission.is_none()&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16)&&matches!(self.fields.get("model"),Some(Reading::Text(x)) if x=="LS16002")&&matches!(self.fields.get("firmware"),Some(Reading::Text(x)) if x=="V1.0.0R0.8T0.9H0.0B45")}
  fn save(&mut self){if self.busy()||self.log.is_empty()||self.saved.is_some(){return}if let Some(d)=&self.device{match live::export(&self.root.join("communication_logs"),d,&self.fields,&self.log){Ok(p)=>self.saved=Some(p),Err(e)=>self.notice=Some(e)}}}
  fn poll(&mut self){
+  let ota_result=self.ota_rx.as_ref().and_then(|rx|match rx.try_recv(){Ok(r)=>Some(r),Err(TryRecvError::Disconnected)=>Some(Err("download_failed")),Err(TryRecvError::Empty)=>None});
+  if let Some(r)=ota_result{self.ota_rx=None;match r{Ok(p)=>self.ota_saved=Some(p),Err(e)=>self.ota_error=Some(e)}}
+
   let catalog_result=self.catalog_rx.as_ref().and_then(|rx|match rx.try_recv(){Ok(r)=>Some(r),Err(TryRecvError::Disconnected)=>Some(Err("catalog_unavailable")),Err(TryRecvError::Empty)=>None});
   if let Some(r)=catalog_result{self.catalog_rx=None;self.catalog_checked=true;match r{Ok(v)=>self.catalog=v,Err(_)=>self.catalog_error=true}}
   let submission_result=self.submission.as_ref().and_then(|rx|match rx.try_recv(){Ok(r)=>Some(r),Err(TryRecvError::Disconnected)=>Some(Err("github_submission_uncertain")),Err(TryRecvError::Empty)=>None});
@@ -146,7 +151,7 @@ impl App{
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::AlarmToggle(id,on)=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Read|Action::FirmwareCheck|Action::ReadModules|Action::ReadHeart=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -207,6 +212,28 @@ impl App{
   if ui.add_enabled(self.catalog_rx.is_none(),egui::Button::new(tr("Atualizar catálogo do GitHub","Refresh GitHub catalog"))).clicked(){self.refresh_catalog();}
 
   ui.label(tr("Acervo: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21.","Archive: Solar Plus LS16 B45; Solar LS05 V001947; RS4 Plus LS11 4.21."));
+  ui.separator();
+  ui.collapsing(tr("Módulos internos — metadados do firmware","Internal modules — firmware metadata"),|ui|{
+   ui.label(tr("Oito palavras reportadas no layout B45; não comprovam partições instaladas, atividade ou versões semânticas.","Eight words reported by the B45 layout; not proof of installed partitions, activity or semantic versions."));
+   if ui.add_enabled(self.can_edit()&&self.ota_rx.is_none(),egui::Button::new(tr("Consultar módulos (somente leitura)","Read modules (read only)"))).clicked(){self.start_action(Action::ReadModules);}
+   egui::Grid::new("firmware_modules").striped(true).show(ui,|ui|{
+    for (name,id) in [("IMG_SBL",0x2791),("IMG_DSPSYSTEM",0x2794),("IMG_DSPAPP",0x2795),("IMG_DSPCONFIG",0x2797),("IMG_MCUCONFIG",0x2796),("IMG_ANC",0x2798),("IMG_STACKPATCH",0x279d),("IMG_SYSPATCH",0x279c)]{
+     ui.label(format!("{name} (0x{id:04X})"));ui.label(self.fields.get(name).map(display).unwrap_or_else(||tr("Não lido","Not read").into()));ui.end_row();
+    }
+   });
+  });
+  ui.separator();ui.heading(tr("Pacote oficial de firmware (OTA)","Official firmware package (OTA)"));
+  ui.label(tr("A função Retirar arquivo do aplicativo antigo extraía o BIN do ZIP oficial. A opção abaixo recupera esse recurso, sem escrever ou ler a flash do relógio.","The legacy Extract file action extracted the BIN from the official ZIP. This option restores that feature, without writing or reading watch flash."));
+  if d.support==Support::Ls16{
+   ui.label(tr("LS16 B45 — ZIP 941.008 bytes; BIN 1.620.864 bytes. Ambos conferidos por SHA-256.","LS16 B45 — ZIP 941,008 bytes; BIN 1,620,864 bytes. Both verified by SHA-256."));
+   if ui.add_enabled(!self.busy()&&self.ota_rx.is_none()&&self.submission.is_none(),egui::Button::new(tr("Baixar e extrair OTA oficial B45","Download and extract official B45 OTA"))).clicked(){
+    let(tx,rx)=mpsc::channel();self.ota_rx=Some(rx);self.ota_saved=None;self.ota_error=None;ota_package::download(self.root.join("official_ota"),tx);
+   }
+   if self.ota_rx.is_some(){ui.spinner();ui.ctx().request_repaint_after(Duration::from_millis(150));}
+   if let Some(path)=&self.ota_saved{ui.label(tr("OTA oficial extraída e verificada. Não é dump físico.","Official OTA extracted and verified. Not a physical dump."));ui.monospace(path.display().to_string());if ui.button(tr("Abrir pasta do firmware","Open firmware folder")).clicked(){let _=std::process::Command::new("explorer.exe").arg(path).spawn();}}
+   if let Some(e)=self.ota_error{ui.colored_label(Color32::YELLOW,match e{"ota_hash_mismatch"=>tr("Hash divergente: nenhum firmware aceito.","Hash mismatch: no firmware accepted."),"ota_invalid"=>tr("Pacote OTA inválido.","Invalid OTA package."),"ota_save_failed"=>tr("Falha ao salvar arquivos.","Could not save files."),_=>tr("Não foi possível baixar a OTA.","Could not download OTA.")});}
+  }else{ui.small(tr("Esta rotina de extração de pacote foi validada somente para LS16 B45. Não use imagens de outros modelos.","This package extraction routine is validated only for LS16 B45. Do not use other model images."));}
+  ui.small(tr("Gravação OTA e dump físico ainda não estão implementados no Universal. A rotina antiga aceita somente a imagem oficial, não firmware modificado.","OTA flashing and physical dump are not implemented in Universal. The legacy routine accepts only the official image, not modified firmware."));
   ui.separator();ui.heading(tr("Contribuir com suporte ao dispositivo","Contribute device support"));
   let (requests,valid,changes,unknown)=live::summary(&self.log);
   ui.label(format!("{}: {requests} | {}: {valid} | {}: {changes} | {}: {unknown}",tr("Consultas","Reads"),tr("Validadas","Validated"),tr("Alterações confirmadas","Confirmed changes"),tr("Não resolvidas","Unresolved")));
@@ -244,17 +271,18 @@ impl App{
 impl eframe::App for App{
  fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
   self.poll();
+  if self.ota_rx.is_some(){ctx.request_repaint_after(Duration::from_millis(150));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);}}
   if self.submission.is_some(){ctx.request_repaint_after(Duration::from_millis(150));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);}}
   if self.busy(){ctx.request_repaint_after(Duration::from_millis(100));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);self.cancel.store(true,Ordering::Relaxed);}}
   egui::TopBottomPanel::top("navigation").show(ctx,|ui|{ui.horizontal(|ui|{
    ui.heading("Haylou Studio Universal");
    if ui.selectable_label(!i18n::english(),"Português (BR)").clicked(){i18n::set_english(false)}
    if ui.selectable_label(i18n::english(),"English").clicked(){i18n::set_english(true)}
-   if ui.add_enabled(!self.busy()&&self.submission.is_none(),egui::Button::new(tr("Dispositivos","Devices"))).clicked(){self.device=None;self.catalog_rx=None;self.catalog=None;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.log.clear();self.state=State::Idle;self.saved=None;self.notice=None;}
+   if ui.add_enabled(!self.busy()&&self.submission.is_none()&&self.ota_rx.is_none(),egui::Button::new(tr("Dispositivos","Devices"))).clicked(){self.device=None;self.catalog_rx=None;self.catalog=None;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.log.clear();self.state=State::Idle;self.saved=None;self.notice=None;}
   });});
   egui::CentralPanel::default().show(ctx,|ui|{
    if self.device.is_none(){egui::ScrollArea::vertical().show(ui,|ui|{if let Some(d)=self.scanner.draw(ui){self.select(d)}});return}
-   if let Some(d)=&self.device{ui.heading(&d.model);ui.label(format!("{} {}",tr("Nome anunciado:","Advertised name:"),d.label));}
+   if let Some(d)=&self.device{self.reference_card.draw(ui,d,self.state,&self.fields);}
    ui.colored_label(if self.state==State::Connected{Color32::from_rgb(90,205,150)}else if self.state==State::Uncertain{Color32::LIGHT_RED}else{ui.visuals().text_color()},state_label(self.state));
    ui.add_enabled_ui(!self.busy(),|ui|{ui.checkbox(&mut self.owned,tr("Confirmo que o relógio é meu e está desconectado de outros coletores.","I confirm I own the watch and it is disconnected from other collectors."));});
    ui.horizontal(|ui|{
@@ -272,9 +300,13 @@ fn open_zip(p:&std::path::Path){
 }
 fn main()->eframe::Result{
  i18n::init();
+ let args:Vec<String>=std::env::args().collect();
+ if args.len()==4&&args[1]=="--ota-extract"{let result=std::fs::read(&args[2]).map_err(|_|"ota_read_failed").and_then(|b|ota_package::extract(&b,std::path::Path::new(&args[3])));match result{Ok(p)=>println!("OFFICIAL_OTA_EXTRACT_OK {}",p.display()),Err(_)=>std::process::exit(1)}return Ok(())}
+ if args.len()==3&&args[1]=="--ota-audit"{if !ota_package::offline_audit(std::path::Path::new(&args[2])){std::process::exit(1)}println!("OFFICIAL_OTA_AUDIT_OK: exact ZIP and BIN hashes");return Ok(())}
+
  if std::env::args().any(|x|x=="--self-test"){if !live::selfcheck(){std::process::exit(1)}println!("LIVE_SELFTEST_OK: fixed GET and setting allowlists, catalog history; no hardware accessed");return Ok(())}
  let opts=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1100.0,780.0]).with_min_inner_size([800.0,540.0]),..Default::default()};
- eframe::run_native("Haylou Studio Universal 0.5.1",opts,Box::new(|_|Ok(Box::new(App::new()))))
+ eframe::run_native("Haylou Studio Universal 0.6.0",opts,Box::new(|_|Ok(Box::new(App::new()))))
 }
 #[cfg(test)]mod tests{
  use super::*;

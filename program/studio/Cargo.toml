@@ -1,6 +1,6 @@
 [package]
 name = "haylou-studio-universal"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 publish = false
 [dependencies]
@@ -27,6 +27,7 @@ sha2 = "=0.10.9"
 ls16-boot-lab-h008d = {path="../boot_lab_h008d"}
 ls16-strict-reader = {path="../strict_reader_ble002_r03"}
 image = {version="=0.25.10",default-features=false,features=["png"]}
+zip = {version="2.4",default-features=false,features=["deflate"]}
 [profile.release]
 opt-level = 2
 strip = true

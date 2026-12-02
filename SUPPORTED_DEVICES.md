@@ -1,6 +1,6 @@
 # Supported devices / Dispositivos suportados
 
-Current application release: **0.5.1**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
+Current application release: **0.6.0**. Firmware versions listed here are the latest collected by this project, not necessarily the latest from the manufacturer. Catalog entries include regional or certification candidates.
 
 Versões listadas são as últimas coletadas pelo projeto, não necessariamente as últimas do fabricante. O catálogo contém candidatos regionais ou de certificação.
 
@@ -63,3 +63,5 @@ Every physical session inspects GATT capabilities. There is no verified physical
 Toda sessão física examina capacidades GATT. Não há método de exportação física comprovado para nenhum modelo nesta versão. Essa etapa verifica possibilidades, não lê a flash. O comando SDK de endereço OTA não equivale à leitura de firmware. O BIN/JSON de comunicação não é firmware.
 
 In v0.5.1 the extraction support check is a dedicated action, separate from the disabled Extract firmware button. No validated extraction backend is implemented. / Na v0.5.1 a verificação de suporte à extração é separada do botão Extrair firmware, desabilitado. Nenhum método de extração validado está implementado.
+
+Official B45 OTA package download/extraction is available separately from the physical dump check. It is not a backup of installed flash. / A obtenção e extração do pacote OTA B45 oficial é separada do dump físico.
