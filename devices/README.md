@@ -140,3 +140,10 @@ O índice e links dos dossiês são gerados juntos e conferidos quanto a caminho
 - [Solar Pro LS18](Haylou-Solar-Pro/README.md): [V1.0.0B04](https://ls-app-file.haylou.com/firmwares/LS18_V1.0.0B04.zip), HTTP 200, CRC OK, one extracted BIN with model name and LS18001 identity corroborated.
 
 No physical flashing or full flash dump. / Sem gravação física ou dump integral.
+
+## OTA acquisition routing / Roteamento de aquisição OTA
+
+- [Root-cause audit and revised acquisition plan / Auditoria e plano revisado](OTA_ACQUISITION_PLAN.md)
+- [41-dossier machine-readable routing matrix / Matriz de 41 dossiês](OTA_ACQUISITION_MATRIX.json)
+
+App catalog identity is not the same as a confirmed companion-app or OTA route. / Presença no catálogo não comprova o aplicativo efetivo nem a rota OTA.
