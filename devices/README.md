@@ -1,0 +1,82 @@
+# Supported devices / Dispositivos suportados
+
+[← Haylou Studio Universal](../README.md)
+
+Technical research index / Índice de pesquisa técnica — 2026-12-02.
+
+**40 dossiers**: 37 Studio discovery entries plus 3 separately documented variants. This is a research inventory, not a claim of 40 supported physical devices. Dates are FCC actions, not retail release dates. Versions are observed or registered, not necessarily latest; generic FCC versions/OS are not usable OTA filenames. Candidates are labelled explicitly.
+
+**40 dossiês**: 37 entradas do catálogo de detecção do Studio e 3 variantes documentadas separadamente. Não significa 40 dispositivos fisicamente suportados. Datas são atos FCC, não lançamentos. Versões são observadas ou registradas, não necessariamente as últimas; versões genéricas/SO da FCC não são nomes de OTA. Candidatos são identificados explicitamente.
+
+> Evidence policy / Política de evidências: information is collected from public internet sources and public project-authored evidence derived from authorized device observations, firmware analysis or local simulation. Each category is kept separate. No private captures, personal identifiers, health records, raw device dumps or manufacturer binaries are redistributed. A public link is not a redistribution license. No unverified command or inferred chip is presented as a confirmed capability.
+>
+> As informações vêm de fontes públicas da internet e evidências públicas do projeto derivadas de observações autorizadas, análise de firmware ou simulação local. Cada categoria é separada. Não são redistribuídos dados pessoais, capturas privadas, dumps brutos ou binários do fabricante. Link público não equivale a licença de redistribuição.
+
+## Actual compatibility / Compatibilidade efetiva
+
+| Model / Modelo | Status / Estado |
+|---|---|
+| [Solar Plus RT3](Haylou-Solar-Plus-RT3/README.md) | Experimental vendor GET reader for LS16002 + exact B45 / leitor GET experimental |
+| [Solar](Haylou-Solar/README.md) | Archived V001947 + standard GATT / acervo + GATT padrão |
+| [RS4 Plus](Haylou-RS4-Plus/README.md) | Archived 4.21 + standard GATT / acervo + GATT padrão |
+| Other entries / Demais entradas | Standard GATT when exposed, or research variant / GATT padrão quando exposto ou variante em pesquisa |
+
+The v0.4.0 application does not expose virtual devices. Historical simulation libraries are research/test dependencies. The expanded 29-GET LS16 session is not yet physically validated. / O aplicativo v0.4.0 não expõe dispositivos virtuais. Bibliotecas históricas de simulação são dependências de pesquisa/teste. Sessão LS16 de 29 GETs ainda não validada fisicamente.
+
+## Device index / Índice de dispositivos
+
+| Product / Produto | Model / Código | FCC date / Data FCC | Firmware or software evidence / Evidência | Studio status / Estado |
+|---|---|---|---|---|
+| [HAYLOU Solar Lite 2](Haylou-Solar-Lite-2/README.md) | HCR01 | 2026-09-25 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch Hyper](Haylou-Watch-Hyper/README.md) | HSS02 | 2026-06-12 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch 4S](Haylou-Watch-4S/README.md) | LS26 / HF012 | 2025-05-23 | Unknown / desconhecido (FreeRTOS) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch 4](Haylou-Watch-4/README.md) | LS25 / HF011 | 2025-03-12 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Iron Neo](Haylou-Iron-Neo/README.md) | LS28 / HF014 | 2025-02-27 | Unknown / desconhecido (FreeRTOS) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch S6](Haylou-Watch-S6/README.md) | S003 / HF010 | 2024-12-26 | V24.26.001.2.1.9.1.26 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar Ultra](Haylou-Solar-Ultra/README.md) | LS23 / HF009 | 2024-12-03 | V24.24.001.1.1.1.11.69 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar 5](Haylou-Solar-5/README.md) | LS20 / HF004 | 2024-10-15 | V24.18.001.1.1.1.1.5 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Iron N1](Haylou-Iron-N1/README.md) | LS24 / HF006 | 2024-07-03 | V24.23.001.1.1.9.1.31 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar Neo](Haylou-Solar-Neo/README.md) | LS21 / HF008 | 2024-06-22 | V24.19.001.1.1.9.1.48 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU GTR (candidate)](Haylou-GTR-HF003/README.md) | HF003 | 2024-06-06 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU GTS (candidate)](Haylou-GTS-HF002/README.md) | HF002 | 2024-06-06 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RS5](Haylou-RS5/README.md) | LS19 | 2024-03-12 | V23.17.001.1.1.1.1.2 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch R8](Haylou-Watch-R8/README.md) | R002 / R8 | 2024-01-15 | 0.0.7 (updated from 0.0.4) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch S8](Haylou-Watch-S8/README.md) | S002 / S8 | 2024-01-15 | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar Pro](Haylou-Solar-Pro/README.md) | LS18 | 2024-01-06 | LS18_B04 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RS4 Max](Haylou-RS4-Max/README.md) | LS17 | 2023-07-19 | V23.14.016.1.1.1.1.24 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch 2 Pro](Haylou-Watch-2-Pro/README.md) | S001 / S001P / LS02 Pro; HF001 association provisional | 2023-05-22 | S001: unknown; HF001: V23.19.001.1.1.1.1.3 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar Lite](Haylou-Solar-Lite/README.md) | R001 / R001P | 2023-05-16 | V23.12.001.1.1.16.11.38 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar Plus RT3](Haylou-Solar-Plus-RT3/README.md) | LS16 / LS16002 | 2022-09-07 | V1.0.0R0.8T0.9H0.0B45 | Experimental vendor read / leitura proprietária experimental |
+| [HAYLOU RT3 LS15 (variant)](Haylou-RT3-LS15/README.md) | HAYLOULS15 / LS15 | 2022-04-29 | V1.0 | Research variant only / apenas variante em pesquisa |
+| [HAYLOU GST](Haylou-GST/README.md) | LS09B | 2022-04-21 | V1.0 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU GST Lite](Haylou-GST-Lite/README.md) | LS13 | 2022-04-21 | V1.0 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RS4 Plus LS11-551 (variant)](Haylou-RS4-Plus-LS11-551/README.md) | LS11-551 | 2021-12-02 | V1.0 | Research variant only / apenas variante em pesquisa |
+| [HAYLOU RS4 Plus](Haylou-RS4-Plus/README.md) | LS11 / LS11001 | 2021-10-14 | V22.07.001.1.1.1.4.21 (project); V22.07.006.1.1.1.5.5 (reported variant) | Firmware archive + standard GATT / acervo + GATT padrão |
+| [HAYLOU RS4](Haylou-RS4/README.md) | LS12 | 2021-08-30 | V21.05.010.2.1.1.4.25 / V21.05.010.2.1.1.4.30 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU GS](Haylou-GS/README.md) | LS09A | 2021-08-24 | V1.0 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RT2](Haylou-RT2/README.md) | LS10 | 2021-07-18 | V1.0 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RS3](Haylou-RS3/README.md) | LS04 | 2021-02-08 | V1.0 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU RT](Haylou-RT/README.md) | LS05S | 2021-01-05 | V21.01.004.2.1.1.3.51 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Smart Watch 2](Haylou-Smart-Watch-2/README.md) | LS02 | 2020-05-08 | RH208DV000924; V003416 (owner report) | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar](Haylou-Solar/README.md) | LS05 | 2020-04-26 | RH192IBV003868 (reported); V001947 (project hash) | Firmware archive + standard GATT / acervo + GATT padrão |
+| [HAYLOU Smart Watch](Haylou-Smart-Watch/README.md) | LS01 | 2019-09-11 | V9 | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Runner (candidate)](Haylou-Runner-LS21Y/README.md) | LS21Y | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Solar LS05-1 (revision)](Haylou-Solar-LS05-1/README.md) | LS05-1 | — | RH192IBV003006 | Research variant only / apenas variante em pesquisa |
+| [HAYLOU Solar Neo 2](Haylou-Solar-Neo-2/README.md) | HSR01 | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Velo](Haylou-Velo/README.md) | HPS02 | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Vibe](Haylou-Vibe/README.md) | LS30 | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch 3](Haylou-Watch-3/README.md) | HCS02 | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+| [HAYLOU Watch Faro](Haylou-Watch-Faro/README.md) | HCS04 | — | Unknown / desconhecido | Discovery + standard GATT when exposed / detecção + GATT padrão quando exposto |
+
+## Research sources / Fontes de pesquisa
+
+- [FCC grantee 2AMQ6](https://fccid.io/2AMQ6) and [FRN 0026655068](https://fccid.io/frn/0026655068); FCC records include headphones and duplicated/regional variants. T020L and OW03L/R were excluded as suspicious earphone records despite mislabeled index entries. GST Lite LS13 is in LS09B dossier; HF001 is kept separate within Watch 2 Pro dossier, not assumed compatible.
+- [Haylou official catalog](https://haylou.com/collections/all), [Chinese catalog](https://www.haylou.cn/product/013002.html?f_type=4), [Hello Haylou](https://hello-haylou.web.app/page/smartwatches), [Hello Haylou public repository](https://github.com/tibor-borsos-developments/hello-haylou), [Haylou.info](https://haylou.info/).
+- [4PDA Haylou forum](https://4pda.to/forum/index.php?showforum=1171), [Haylou Fun](https://play.google.com/store/apps/details?id=com.yingsheng.hayloufun), [Haylou Watch](https://play.google.com/store/apps/details?id=com.smart.haylou), [Filwans Watch](https://play.google.com/store/apps/details?id=com.yingsheng.filwans) (potential related products, compatibility not established).
+- [Firmware manifest](../program/studio/evidence/universal_firmware_manifest.json), [structural analysis](../program/studio/evidence/STRUCTURAL_ANALYSIS_R02.json), [LS11 compression diagnostics](../program/studio/evidence/LS11_COMPRESSION_DIAGNOSTICS_R02.json), [Studio discovery source](../program/studio/src/discovery.rs).
+
+## Validation and contribution / Validação e contribuição
+
+The index and dossiê links are generated together and checked for unique paths. Existing source files and releases are unchanged. FCC metadata and exact source links were cross-checked where available; visual inspection of every photograph, byte-level revalidation of remote OTA files, and physical tests on all models are **pending**. Do not share private captures, serial numbers, MACs, health data or unauthorized firmware; never cross-flash based on catalog aliases. Use [device support request](https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml) with the exact model, hardware/firmware string and a lawful public source.
+
+O índice e links dos dossiês são gerados juntos e conferidos quanto a caminhos únicos. Código e releases existentes permanecem intactos. Metadados FCC e links específicos foram cruzados quando disponíveis; inspeção visual de todas as fotografias, revalidação dos binários OTA remotos e testes físicos de todos os modelos continuam **pendentes**. Não compartilhar dados privados, MACs, números de série, informações de saúde ou firmware sem autorização; não gravar firmware cruzado por alias. Use a solicitação de suporte com modelo, versão de hardware/firmware e fonte pública legítima.
