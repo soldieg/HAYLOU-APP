@@ -71,3 +71,19 @@ PT-BR: Dois BINs extraídos do Haylou Fit, família RH266FP, cabeçalhos RTL8762
 | LS11 | [4.21](https://ls-app-file.haylou.com/firmwares/V22.07.001.1.1.1.4.21_5_1_code_res_font.zip) | 200 | 25563931 | 8081273bcf7dad56774c673a73ea8b8742aeb5f60b71d8ff0ed5696287b2b804 |
 
 All three ZIPs passed CRC and matched the corresponding existing local archives. The public forum request for LS11 4.28 returned HTTP 403; no attachment obtained. Six known OTA files were actually re-downloaded in the combined session. No new commercial Haylou model OTA was validated. / Os três ZIPs passaram CRC e coincidiram com o acervo local. A consulta do fórum 4.28 retornou 403. Seis arquivos OTA conhecidos foram efetivamente baixados novamente. Nenhuma OTA de novo modelo comercial Haylou foi validada.
+
+## New model public OTA acquisition / Aquisição OTA pública de novos modelos (2026-12-02)
+
+A bounded check of known version strings and observed archive filename patterns at the official public file host yielded three new model packages, not repeat downloads of LS05/LS11/LS16. Twenty-two distinct candidate URLs tested; three returned firmware-bearing archives (two ZIPs, one RAR5 with a .zip suffix). Nineteen returned HTTP 404. R001 was fetched again for format identification because the first pass recognized only ZIP. No identities were fabricated, no authentication bypassed, no physical writes performed.
+
+| Model | Public download | Format | Bytes | SHA-256 | BINs |
+|---|---|---|---:|---|---:|
+| LS24 / HF006 | [V24.23.001.1.1.9.1.31](https://ls-app-file.haylou.com/firmwares/V24.23.001.1.1.9.1.31.zip) | ZIP | 861131 | `6f0f5d76f255cef5df399f1314e60ace31b38f7af3cea6e9d67f5c6f8abdb1b2` | 1 |
+| R001 | [V23.12.001.1.1.16.11.38](https://ls-app-file.haylou.com/firmwares/V23.12.001.1.1.16.11.38.zip) | RAR5, despite .zip URL | 3369261 | `0bcfb9809f9e618a74909103692216ea2ea4d1b5bf53cf78376b5971121392c4` | 7 |
+| S003 / HF010 | [V24.26.001.2.1.9.1.26](https://ls-app-file.haylou.com/firmwares/V24.26.001.2.1.9.1.26.zip) | ZIP | 2862446 | `e2d07f30096e0de1efe0d33bde1bf3594f4b4fc22b0bd79f4476071a870b1122` | 3 |
+
+- [Iron N1 evidence and member hashes](Haylou-Iron-N1/README.md): ZIP CRC passed; the BIN header identifies RTL8763E and ASCII `HAYLOU IRON N1` at offset 290296. / CRC aprovado; cabeçalho RTL8763E e nome ASCII `HAYLOU IRON N1` no deslocamento 290296.
+- [Solar Lite evidence and member hashes](Haylou-Solar-Lite/README.md): All seven BINs successfully extracted with Windows tar; the AP BIN contains ASCII `Solar Lite` at offset 123720 and `R001` at offset 865725. R001P equivalence is not established. / Sete BINs extraídos; AP contém `Solar Lite` no deslocamento 123720 e `R001` no deslocamento 865725. Equivalência R001P não comprovada.
+- [Watch S6 evidence and member hashes](Haylou-Watch-S6/README.md): ZIP CRC passed; all three BINs extracted. AP tail contains `JLUFW` at offset 1781168. Exact public version previously recorded in this dossier matches server filename; internal commercial name was not found, and physical hardware compatibility is unverified. / CRC aprovado, três BINs extraídos; rodapé AP contém `JLUFW`. Versão coincide com o dossiê, mas nome comercial interno não localizado e compatibilidade física não validada.
+
+PT-BR: 3 pacotes novos, 11 BINs extraídos, 17.045.774 bytes descompactados. Identidade interna comprovada para Iron N1 e Solar Lite; Watch S6 associado pela versão exata do dossiê, sem nome interno confirmado. Os binários permanecem no acervo local, em `APK_RESEARCH_MULTI_APP/PUBLIC_OTA_NEW_MODEL_CANDIDATES`. Nenhum arquivo proprietário republicado; OTA não equivale a dump integral.

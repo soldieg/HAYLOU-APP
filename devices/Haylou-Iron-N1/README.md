@@ -46,6 +46,25 @@ All linked assets above returned HTTP 200 and a PNG signature on 2026-12-02. Ima
 
 No verified proprietary Studio protocol or backup for this exact variant; standard GATT may be read if exposed. The advertised version, test-software string or OS entry is not proof of a valid, current OTA. / Sem protocolo proprietário ou backup validado no Studio para esta variante exata; GATT padrão pode ser lido se exposto. String relatada, software de ensaio ou SO não comprova OTA atual válida.
 
+## Public OTA acquisition / Aquisição OTA pública (2026-12-02)
+
+| Field / Campo | Value / Valor |
+|---|---|
+| Version / Versão | `V24.23.001.1.1.9.1.31` |
+| Official storage / Servidor oficial | [Download](https://ls-app-file.haylou.com/firmwares/V24.23.001.1.1.9.1.31.zip) |
+| HTTP | 200 |
+| Actual format / Formato real | ZIP |
+| Bytes | 861131 |
+| SHA-256 | `6f0f5d76f255cef5df399f1314e60ace31b38f7af3cea6e9d67f5c6f8abdb1b2` |
+
+ZIP CRC passed; the BIN header identifies RTL8763E and ASCII `HAYLOU IRON N1` at offset 290296. / CRC aprovado; cabeçalho RTL8763E e nome ASCII `HAYLOU IRON N1` no deslocamento 290296.
+
+| Extracted file / Arquivo extraído | Bytes | SHA-256 |
+|---|---:|---|
+| `watch_MP-292fc61472638c8032bcc43da377e364.bin` | 1397740 | `690a8211e67a44544e97f91dc7e226c52466cde81ad3ec8acdbaa5800199f218` |
+
+Downloaded from the manufacturer's file host using the exact previously documented version. Local archive preserved; only metadata and public download link are published here. No claim of full flash backup, current latest version, signature validation, or safe cross-flashing. No firmware was installed. / Baixado do servidor de arquivos do fabricante usando versão previamente documentada; arquivo preservado localmente, apenas metadados e link publicados. Não equivale a dump integral de flash, versão mais recente, assinatura validada ou compatibilidade para gravação. Nenhum firmware instalado.
+
 ## Photographs and certification / Fotos e homologação
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HF006). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.

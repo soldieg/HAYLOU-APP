@@ -45,6 +45,27 @@ All linked assets returned HTTP 200 and a PNG signature on 2026-12-02. Images re
 
 No verified proprietary Studio protocol or backup for this exact variant; standard GATT may be read if exposed. The advertised version, test-software string or OS entry is not proof of a valid, current OTA. / Sem protocolo proprietário ou backup validado no Studio para esta variante exata; GATT padrão pode ser lido se exposto. String relatada, software de ensaio ou SO não comprova OTA atual válida.
 
+## Public OTA acquisition / Aquisição OTA pública (2026-12-02)
+
+| Field / Campo | Value / Valor |
+|---|---|
+| Version / Versão | `V24.26.001.2.1.9.1.26` |
+| Official storage / Servidor oficial | [Download](https://ls-app-file.haylou.com/firmwares/V24.26.001.2.1.9.1.26.zip) |
+| HTTP | 200 |
+| Actual format / Formato real | ZIP |
+| Bytes | 2862446 |
+| SHA-256 | `e2d07f30096e0de1efe0d33bde1bf3594f4b4fc22b0bd79f4476071a870b1122` |
+
+ZIP CRC passed; all three BINs extracted. AP tail contains `JLUFW` at offset 1781168. Exact public version previously recorded in this dossier matches server filename; internal commercial name was not found, and physical hardware compatibility is unverified. / CRC aprovado, três BINs extraídos; rodapé AP contém `JLUFW`. Versão coincide com o dossiê, mas nome comercial interno não localizado e compatibilidade física não validada.
+
+| Extracted file / Arquivo extraído | Bytes | SHA-256 |
+|---|---:|---|
+| `012073_AP0.1B2.6.bin` | 1781184 | `53fb6f8d711abf623276f78b6ad35c46d14e4a019e93c81977d60880ce31e7e6` |
+| `012073_R0.8.bin` | 1901030 | `5d375c5809843be82dcee64de74cf107918946a59d25343d387707653044e862` |
+| `012073_R0.9.bin` | 475140 | `b7867741989b867ebf02413c34b004156469264783cdeb61351f9becd957c5fa` |
+
+Downloaded from the manufacturer's file host using the exact previously documented version. Local archive preserved; only metadata and public download link are published here. No claim of full flash backup, current latest version, signature validation, or safe cross-flashing. No firmware was installed. / Baixado do servidor de arquivos do fabricante usando versão previamente documentada; arquivo preservado localmente, apenas metadados e link publicados. Não equivale a dump integral de flash, versão mais recente, assinatura validada ou compatibilidade para gravação. Nenhum firmware instalado.
+
 ## Photographs and certification / Fotos e homologação
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-HF010). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.

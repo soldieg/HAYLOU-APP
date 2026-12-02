@@ -50,6 +50,31 @@ All linked assets above returned HTTP 200 and a PNG signature on 2026-12-02. Ima
 
 No verified proprietary Studio protocol or backup for this exact variant; standard GATT may be read if exposed. The advertised version, test-software string or OS entry is not proof of a valid, current OTA. / Sem protocolo proprietário ou backup validado no Studio para esta variante exata; GATT padrão pode ser lido se exposto. String relatada, software de ensaio ou SO não comprova OTA atual válida.
 
+## Public OTA acquisition / Aquisição OTA pública (2026-12-02)
+
+| Field / Campo | Value / Valor |
+|---|---|
+| Version / Versão | `V23.12.001.1.1.16.11.38` |
+| Official storage / Servidor oficial | [Download](https://ls-app-file.haylou.com/firmwares/V23.12.001.1.1.16.11.38.zip) |
+| HTTP | 200 |
+| Actual format / Formato real | RAR5, despite .zip URL |
+| Bytes | 3369261 |
+| SHA-256 | `0bcfb9809f9e618a74909103692216ea2ea4d1b5bf53cf78376b5971121392c4` |
+
+All seven BINs successfully extracted with Windows tar; the AP BIN contains ASCII `Solar Lite` at offset 123720 and `R001` at offset 865725. R001P equivalence is not established. / Sete BINs extraídos; AP contém `Solar Lite` no deslocamento 123720 e `R001` no deslocamento 865725. Equivalência R001P não comprovada.
+
+| Extracted file / Arquivo extraído | Bytes | SHA-256 |
+|---|---:|---|
+| `012026_AP1.1B3.8.bin` | 1021280 | `d9da6dfdc2b6c2d83159b6d84c3ae49876604afc4456a52a55988c819163a319` |
+| `012026_R1.1.bin` | 5156868 | `6d7d2b5f21fdbcd4cfde23d9bb49584cf1c11e8ad6d59630869c7f8bfe692f50` |
+| `012026_R1.2.bin` | 4661252 | `f3de30772061aed9cc25337fef3b1d0ce6139245d426a414619c038c799f06b4` |
+| `012026_R1.3.bin` | 8196 | `510fdce0c8235672a9dc2687e13ac3eeb38cd3c0f4ae4ed89ca88e6aaa2fd044` |
+| `012026_R1.4.bin` | 225284 | `8646ba05d7806afbaab1f5d7997012300d9c3506e9bcb615d861587a522340ea` |
+| `012026_R1.5.bin` | 401412 | `f6722452dc3136fb690494bd1991787618528433cca0a7ff06b493d1da6a1590` |
+| `012026_R1.6.bin` | 16388 | `4a543663e5186d26ba3468ecd503c47c6742ad6711934907cb28804f4da816a3` |
+
+Downloaded from the manufacturer's file host using the exact previously documented version. Local archive preserved; only metadata and public download link are published here. No claim of full flash backup, current latest version, signature validation, or safe cross-flashing. No firmware was installed. / Baixado do servidor de arquivos do fabricante usando versão previamente documentada; arquivo preservado localmente, apenas metadados e link publicados. Não equivale a dump integral de flash, versão mais recente, assinatura validada ou compatibilidade para gravação. Nenhum firmware instalado.
+
 ## Photographs and certification / Fotos e homologação
 
 [Open FCC exhibits / Abrir documentos FCC](https://fccid.io/2AMQ6-R001). Select Internal Photos, External Photos, label and user manual for the exact model. The FCC index and textual records were cross-referenced; individual photo pages and component markings have not all been inspected visually. For shared filings or variants, confirm model on the exhibit before using the photos. / Selecione fotos internas, externas, etiqueta e manual do modelo exato. O índice e os textos foram cruzados; páginas e marcações dos componentes ainda não foram todas conferidas visualmente. Para registros compartilhados/variantes, conferir o modelo do documento.
