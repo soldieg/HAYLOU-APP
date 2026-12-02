@@ -93,3 +93,21 @@ The 37 WATCH rows in the Haylou Fun 4.0.8 asset include shared product dossiers 
 A newly acquired model requires an actual archive/binary, provenance from a public or authorized source, successful integrity/format checks and corroborated model identity; version-only associations and conflicts remain separate. At this checkpoint: 7 corroborated model associations + 1 version-only association (Watch S6); HSR03 remains a conflict and is excluded from 8/41. No physical flash dump validated for any model.
 
 This commit is a routing and project-design correction only. No new firmware downloaded, no runtime adapter implemented, no physical write, no release built. / Este commit corrige o roteamento e o plano técnico, não implementa adaptadores nem baixa novo firmware. Sem alteração da versão executável e sem gravação.
+
+## Offline archive interface / Consulta offline ao acervo
+
+In Studio, open **OTA archive** without pairing a device. The view uses this
+repository's acquisition matrix and shows every dossier with its companion-app
+route and firmware evidence status. To inspect a local package, drop it into
+the panel or paste its path. The inspector checks the actual format and
+SHA-256, lists and validates ZIP members using CRC, and flags RAR headers
+without expanding them. A hash match identifies a locally archived file.
+Version-only and conflicting attributions retain their own labels.
+The app also accepts `--ota-inspect <local-file>` for a JSON result.
+
+PT-BR: em **Acervo OTA**, é possível consultar os 41 dossiês, a rota por
+aplicativo e inspecionar arquivos locais. O leitor informa formato, SHA-256
+e, no caso de ZIP, os componentes verificados por CRC. Arquivos RAR são
+reconhecidos pelo cabeçalho. Os dois binários RH266FP ficam sem modelo
+comercial atribuído. O extrator oficial B45 e o diagnóstico anterior
+continuam disponíveis na aba Firmware.

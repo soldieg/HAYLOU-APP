@@ -108,3 +108,26 @@ PT-BR: 12 endereços candidatos novos; 11 HTTP 404, um OTA novo confirmado para 
 ## Cross-application acquisition audit / Auditoria entre aplicativos
 
 See [routing and revised acquisition plan](OTA_ACQUISITION_PLAN.md) and [machine-readable matrix](OTA_ACQUISITION_MATRIX.json). Local scoped audit: 79 unique file URLs, 72 HTTP 404, seven HTTP 200, all on one host. New evidence prioritizes Move for HF014 Iron Neo (with documented Fun support as an alternative), Watch for R8/S8, Fit for original LS02 and LS05-1, Filwans for HF002/HF003, and Sport for LS01. No new OTA downloaded; coverage unchanged. / Sem novo download OTA; cobertura inalterada. Os aplicativos e as variantes são separados por evidência.
+
+## Smart-Time Pro base APK follow-up / Revisão do APK base Smart-Time Pro
+
+The local 78,643,200-byte historical XAPK is truncated. Its first member, the
+58,289,218-byte base APK, was recoverable as a complete ZIP; all 11,056 ZIP members
+passed CRC. Base APK SHA-256:
+`e68d7a60db548f11ac7b0dcf3a374cd12fabfd366b35bbd13d8064eca8bef11f`.
+The historical version label comes from the mirror. The signer and exact installed
+version were not independently authenticated.
+
+A static scan of the APK base found `Haylou Watch R8` and `Haylou Watch S8` in
+`classes3.dex`, alongside a reference to the firmware check route.
+The latest-version route also appears in `classes4.dex`, which references
+`api.smawatch.cn`. Shared DEX placement does not prove that both models use
+those routes or can pair with this release. There were no matching board identifiers
+`JL13-MB-V11` or `JL14-MB-V12` in the inspected DEX and bounded asset scope.
+The three archive members with firmware-like suffixes were one debug-named
+resource and two fonts. No R8/S8 firmware package or flash readback was obtained.
+
+PT-BR: o XAPK está truncado, mas o APK base foi recuperado e validado por CRC.
+Os nomes R8 e S8 aparecem no código estático. Pareamento, elegibilidade,
+pacotes específicos e leitura física continuam pendentes. Os binários
+permanecem no acervo local.
