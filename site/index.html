@@ -717,7 +717,7 @@ const webService = webUuid("6006");
 const otaService = webUuid("1530");
 let webCodec;
 function loadWebCodec() {
-  webCodec??=(window.haylouEmbeddedCodec?Promise.resolve(Uint8Array.from(window.haylouEmbeddedCodec)):fetch("./haylou.wasm").then(response=>{
+  webCodec??=(window.haylouEmbeddedCodec?Promise.resolve(Uint8Array.from(window.haylouEmbeddedCodec)):fetch(localStudio?"./haylou.wasm":"./haylou.wasm?v=ota-models-1",{cache:"no-cache"}).then(response=>{
     if(!response.ok) throw Error("Rust codec");
     return response.arrayBuffer();
   })).then(bytes=>WebAssembly.instantiate(bytes)).then(result=>result.instance.exports)
@@ -736,7 +736,7 @@ const archiveStatus=value=>[
   st("Associação apenas por versão","Version association only"),st("Atribuição em conflito","Attribution conflict")
 ][value??0]??"—";
 function webArchiveEvidence(model) {
-  if(!model||!activeCodec) return 0;
+  if(!model||!activeCodec?.archive_evidence) return 0;
   const bytes=new TextEncoder().encode(model);
   if(bytes.length>96) return 0;
   bytes.forEach((byte,index)=>activeCodec.put_byte(index,byte));
@@ -824,7 +824,7 @@ const webSettings = {
 };
 const webPaired = () => Boolean(web.device?.gatt.connected && web.ready);
 const webVendor = () => Boolean(webPaired()&&web.tx&&web.ack);
-const publicModelCode = value => /^(?:LS\d{2}(?:00[1-9])?|H[A-Z]{1,3}\d{2}|[RS]\d{3}[A-Z]?)$/i.test(value??"");
+const publicModelCode = value => /^(?:LS\d{2}(?:00[1-9])?|H[A-Z]{1,3}\d{2}|[RS]\d{3}[A-Z]?|S8)$/i.test(value??"");
 const publicFirmware = value => /^v?\d[\d.VRTHB-]{1,39}$/i.test(value??"");
 const webModel = () => web.values.model === "LS16002";
 const webWritable = () => webModel() && web.values.firmware === "V1.0.0R0.8T0.9H0.0B45";
