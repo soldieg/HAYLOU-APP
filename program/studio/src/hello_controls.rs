@@ -132,6 +132,15 @@ impl App {
                 self.share = true;
                 ctx.send_viewport_cmd(ViewportCommand::Focus);
             }
+            "publish_issue" if self.full_read_ready && self.saved.is_some() && self.submitted.is_none()
+                && self.submission_error != Some("github_submission_uncertain") && cmd["confirmed"] == true => {
+                let device = self.device.clone().ok_or("report_unavailable")?;
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.submission = Some(rx);
+                self.submission_error = None;
+                self.share = false;
+                live::submit_issue(device, self.fields.clone(), self.log.clone(), tx);
+            }
             _ => return Err("action_unavailable"),
         }
         Ok(())
@@ -186,6 +195,11 @@ impl App {
             "fields":fields,"settings":settings,"alarms":alarms,
             "memory":DumpCheck::from_fields(&self.fields).code(),"report":self.saved.is_some(),
             "contribute":self.full_read_ready&&self.saved.is_some(), "logs":logs,
+            "archive_evidence":self.device.as_ref().map(|device|live::archive_evidence(device,&self.fields)),
+            "issue_report":self.device.as_ref().filter(|_|self.full_read_ready&&self.saved.is_some())
+                .map(|device|live::issue_report(device,&self.fields,&self.log)),
+            "issue_url":self.submitted,"issue_error":self.submission_error.map(result_label),
+            "issue_uncertain":self.submission_error==Some("github_submission_uncertain"),
             "summary":{"reads":reads,"valid":valid,"changes":changes,"unresolved":unresolved},
         })
     }

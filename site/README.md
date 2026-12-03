@@ -10,6 +10,6 @@ cargo build --locked --release --target wasm32-unknown-unknown --manifest-path s
 Copy-Item site/codec/target/wasm32-unknown-unknown/release/haylou_site_codec.wasm site/haylou.wasm
 ```
 
-GitHub Pages deploys the HTML and WebAssembly. The public diagnostics report includes probe outcomes and reviewed technical values. The issue form opens for review before submission.
+GitHub Pages deploys the HTML and WebAssembly. The public diagnostics report includes probe outcomes and reviewed technical values. The official site can submit the reviewed report through the GitHub API with a fine-grained, repository-scoped token granting write access to Issues. The token is used only for that request. The GitHub issue form is also available. Studio publishes with its existing GitHub CLI authentication.
 
-The LS16 diagnostic scan reads firmware version, module metadata and visible Bluetooth services. The legacy OTA service can be inventoried in the current Bluetooth session. The scan has no validated read path for the installed flash or a transfer feature. Other model dossiers list their independent archive evidence in the [OTA attribution matrix](../devices/OTA_ACQUISITION_MATRIX.json).
+The LS16 diagnostic scan reads firmware version, module metadata and visible Bluetooth services. Other watches can use the standard Bluetooth Device Information and Battery services when available. The legacy OTA service can be inventoried in the current Bluetooth session. The scan has no validated read path for the installed flash or a transfer feature. Independent archive evidence is listed in the [OTA attribution matrix](../devices/OTA_ACQUISITION_MATRIX.json).

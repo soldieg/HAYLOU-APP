@@ -1,4 +1,4 @@
-use ls16_protocol_metadata_screen_v3::{clock_payload, modules, FIND_WATCH};
+use ls16_protocol_metadata_screen_v3::{clock_payload, modules, ota_evidence, FIND_WATCH};
 use ls16_protocol_common_v2::{self as common, Policy};
 use std::sync::Mutex;
 
@@ -102,4 +102,12 @@ pub extern "C" fn encode_clock(year: u16, month: u8, day: u8, hour: u8, minute: 
 #[unsafe(no_mangle)]
 pub extern "C" fn find_watch() -> u8 {
     FIND_WATCH[0]
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn archive_evidence(length: usize) -> u8 {
+    let buffer = BUFFER.lock().unwrap();
+    buffer.get(..length)
+        .and_then(|bytes| std::str::from_utf8(bytes).ok())
+        .map_or(0, |model| ota_evidence(model) as u8)
 }

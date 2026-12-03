@@ -2,6 +2,34 @@
 #![forbid(unsafe_code)]
 pub const FIND_WATCH: [u8; 1] = [34];
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum OtaEvidence {
+    Unverified = 0,
+    Corroborated = 1,
+    VersionOnly = 2,
+    AttributionConflict = 3,
+}
+
+pub fn ota_evidence(model: &str) -> OtaEvidence {
+    match model.trim().to_ascii_uppercase().as_str() {
+        "LS05" | "LS11" | "LS11001" | "LS16" | "LS16002" | "LS18" | "LS24" | "HF006"
+        | "R001" | "R001P" | "HSS02" => OtaEvidence::Corroborated,
+        "S003" | "HF010" => OtaEvidence::VersionOnly,
+        "HSR03" => OtaEvidence::AttributionConflict,
+        _ => OtaEvidence::Unverified,
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn archive_attribution_requires_an_exact_known_model() {
+    assert_eq!(ota_evidence(" ls16002 "), OtaEvidence::Corroborated);
+    assert_eq!(ota_evidence("LS16002X"), OtaEvidence::Unverified);
+    assert_eq!(ota_evidence("HF010"), OtaEvidence::VersionOnly);
+    assert_eq!(ota_evidence("HSR03"), OtaEvidence::AttributionConflict);
+}
+
 /// Sets local date/time with an explicit UTC offset while retaining 12/24-hour format.
 pub fn clock_payload(year: u16, date_time: [u8; 5], offset_minutes: i16) -> Option<[u8; 12]> {
     let [month, day, hour, minute, second] = date_time;

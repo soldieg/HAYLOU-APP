@@ -630,7 +630,11 @@ function studioPanel() {
     '<details><summary>'+st("Comunicação recente","Recent communication")+'</summary><dl class="studio-data">'+
     (s.logs||[]).map(row=>'<dt>'+html(row.ms)+' ms · '+html(row.operation)+'</dt><dd>'+html(row.result)+'</dd>').join("")+
     '</dl></details></section>';
-  return info+diagnostic;
+  const firmware='<section class="panel web-report"><h2>Firmware</h2>'+
+    webRow(st("Versão instalada","Installed version"),fieldFromStudio("firmware")||fieldFromStudio("standard_firmware"))+
+    webRow(st("Acervo OTA para o modelo","Archived OTA for this model"),archiveStatus(s.archive_evidence))+
+    webRow(st("Extração da memória instalada","Installed flash extraction"),memory)+'</section>';
+  return info+firmware+renderIssueCard(s.issue_report,true)+diagnostic;
 }
 function refreshStudioPanel() {
   const panel = document.getElementById("studioState")??document.getElementById("studioSettings");
@@ -722,7 +726,23 @@ function loadWebCodec() {
 }
 const moduleNames=["SBL","DSPSYSTEM","DSPAPP","DSPCONFIG","MCUCONFIG","ANC","STACKPATCH","SYSPATCH"];
 let activeCodec;
-const web = {device:null, tx:null, ack:null, busy:false, values:{}, results:{}, checks:{}, progress:null, finished:false, status:"", attempts:0, reconnect:null};
+let webReport=null;
+const issueState={pending:false,url:"",message:"",uncertain:false};
+const issueApi="https://api.github.com/repos/soldieg/HAYLOU-APP/issues";
+const issueRepo="https://github.com/soldieg/HAYLOU-APP/issues";
+const isOfficialSite=()=>location.origin==="https://soldieg.github.io"&&/^\/HAYLOU-APP(?:\/|$)/.test(location.pathname);
+const archiveStatus=value=>[
+  st("Sem atribuição confirmada","Attribution unverified"),st("Atribuição corroborada","Corroborated"),
+  st("Associação apenas por versão","Version association only"),st("Atribuição em conflito","Attribution conflict")
+][value??0]??"—";
+function webArchiveEvidence(model) {
+  if(!model||!activeCodec) return 0;
+  const bytes=new TextEncoder().encode(model);
+  if(bytes.length>96) return 0;
+  bytes.forEach((byte,index)=>activeCodec.put_byte(index,byte));
+  return activeCodec.archive_evidence(bytes.length);
+}
+const web = {device:null, tx:null, ack:null, busy:false, ready:false, values:{}, results:{}, checks:{}, progress:null, finished:false, status:"", attempts:0, reconnect:null};
 const pauseWeb = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const word = bytes => bytes.reduce((value,byte,index)=>value+byte*256**index,0);
 const bytesOf = (value,length) => Array.from({length},(_,index)=>(value>>>8*index)&255);
@@ -802,7 +822,10 @@ const webSettings = {
   heartMode:[()=>st("Modo cardíaco","Heart mode"),[0,10],v=>v===0?st("Manual","Manual"):st("Automático (10 min)","Automatic (10 min)"),v=>[v]],
   activeFace:[()=>st("Mostrador instalado","Installed watch face"),null,v=>"#"+v,v=>[2,4,...bytesOf(v,4)]]
 };
-const webPaired = () => Boolean(web.device?.gatt.connected && web.tx && web.ack);
+const webPaired = () => Boolean(web.device?.gatt.connected && web.ready);
+const webVendor = () => Boolean(webPaired()&&web.tx&&web.ack);
+const publicModelCode = value => /^(?:LS\d{2}(?:00[1-9])?|H[A-Z]{1,3}\d{2}|[RS]\d{3}[A-Z]?)$/i.test(value??"");
+const publicFirmware = value => /^v?\d[\d.VRTHB-]{1,39}$/i.test(value??"");
 const webModel = () => web.values.model === "LS16002";
 const webWritable = () => webModel() && web.values.firmware === "V1.0.0R0.8T0.9H0.0B45";
 const webError = (pt,en) => new Error(st(pt,en));
@@ -810,7 +833,7 @@ const webConnectLabel = () => st("Buscar relógio Bluetooth","Find Bluetooth wat
 
 async function webExchange(op,kind,payload,accept,collect=false) {
   const {device,tx,ack}=web;
-  if(!webPaired()) throw webError("O relógio está desconectado.","The watch is disconnected.");
+  if(!webVendor()) throw webError("O canal de diagnóstico está desconectado.","The diagnostic channel is disconnected.");
   await pauseWeb(100);
   const matches=[];
   let finish, timer, settle;
@@ -835,7 +858,7 @@ async function webExchange(op,kind,payload,accept,collect=false) {
     await ack.writeValueWithoutResponse(Uint8Array.of(3));
     timer=setTimeout(finish,3800);
     await reply;
-    if(!webPaired()||tx!==web.tx) throw webError("O Bluetooth caiu durante a leitura.","Bluetooth disconnected during the request.");
+    if(!webVendor()||tx!==web.tx) throw webError("O Bluetooth caiu durante a leitura.","Bluetooth disconnected during the request.");
     return matches;
   } finally {
     clearTimeout(timer);
@@ -874,6 +897,22 @@ async function webRun(task) {
     render();
   }
 }
+async function standardValue(service, characteristic, decode) {
+  try {
+    const field=await service.getCharacteristic(characteristic);
+    const value=await field.readValue();
+    const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+    const result=decode(bytes);
+    return {status:result===undefined?"undecoded":"decoded",value:result,bytes:bytes.length};
+  } catch(error) {
+    return {status:error.name==="NotFoundError"?"not_visible":"unavailable"};
+  }
+}
+function standardIdentity(bytes,check) {
+  if(bytes.length>48) return undefined;
+  const value=new TextDecoder().decode(bytes).replace(/\0+$/,"").trim();
+  return check(value)?value:undefined;
+}
 async function webInventory() {
   const server=web.device.gatt;
   const services=[["ota",otaService],["standardFirmware","device_information"],["standardBattery","battery_service"]];
@@ -884,6 +923,21 @@ async function webInventory() {
       web.checks[key]={status:"visible"};
     } catch(error) {
       web.checks[key]={status:error.name==="NotFoundError"?"not_visible":"unavailable"};
+    }
+    if(!webVendor() && service && key==="standardFirmware") {
+      for(const [field,characteristic,check] of [
+        ["model","model_number_string",publicModelCode],
+        ["firmware","firmware_revision_string",publicFirmware]
+      ]) {
+        const {value, ...probe}=await standardValue(service,characteristic,bytes=>standardIdentity(bytes,check));
+        web.values[field]=value;
+        web.results[field]=probe;
+      }
+    }
+    if(!webVendor() && service && key==="standardBattery") {
+      const {value,...probe}=await standardValue(service,"battery_level",percent);
+      web.values.battery=value;
+      web.results.battery=probe;
     }
     if(key==="ota"&&service) {
       for(const [name,uuid] of [["control",webUuid("1531")],["data",webUuid("1532")]]) {
@@ -898,12 +952,18 @@ async function webInventory() {
 async function webRefresh(full) {
   const keys=["model","firmware","battery",...(full?Object.keys(webFields).filter(key=>!["model","firmware","battery"].includes(key)):[])];
   if(full) {
-    web.results={};web.checks={};web.finished=false;
+    web.results={};web.checks={};web.finished=false;webReport=null;
     web.progress={current:0,total:keys.length+2};
   }
   try {
     if(full) {
       try {activeCodec=await loadWebCodec();} catch {activeCodec=undefined;}
+    }
+    if(!webVendor()) {
+      await webInventory();
+      web.finished=full&&publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
+      webReport=web.finished?webPublicReport():null;
+      return st("Diagnóstico Bluetooth padrão concluído.","Standard Bluetooth diagnostics finished.");
     }
     for(const key of keys) {
       if(!webModel()&&!["model","firmware","battery"].includes(key)) break;
@@ -919,7 +979,8 @@ async function webRefresh(full) {
       web.progress.current++;
       await webInventory();
       web.progress.current++;
-      web.finished=webModel();
+      web.finished=publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
+      webReport=web.finished?webPublicReport():null;
     }
     if(web.values.firmware) {
       state.lastSync=Date.now();
@@ -931,6 +992,7 @@ async function webRefresh(full) {
 }
 function webLost(event) {
   if(event.target!==web.device||web.device.gatt.connected) return;
+  web.ready=false;
   web.tx=web.ack=null;
   web.values={};
   web.status=st("Conexão interrompida.","Connection lost.");
@@ -951,7 +1013,8 @@ function webDisconnect() {
     if(web.device.gatt.connected) web.device.gatt.disconnect();
   }
   web.device=web.tx=web.ack=null;
-  web.values={};web.results={};web.checks={};web.finished=false;web.progress=null;
+  web.ready=false;
+  web.values={};web.results={};web.checks={};web.finished=false;web.progress=null;webReport=null;
   web.attempts=0;
   web.status="";
 }
@@ -964,10 +1027,17 @@ async function webConnect(device) {
     }
     try {
       const server=await device.gatt.connect();
-      const service=await server.getPrimaryService(webService);
-      web.tx=await service.getCharacteristic(webUuid("8001"));
-      web.ack=await service.getCharacteristic(webUuid("8002"));
-      await web.ack.startNotifications();
+      try {
+        const service=await server.getPrimaryService(webService);
+        const tx=await service.getCharacteristic(webUuid("8001"));
+        const ack=await service.getCharacteristic(webUuid("8002"));
+        await ack.startNotifications();
+        web.tx=tx;
+        web.ack=ack;
+      } catch(error) {
+        if(!["NotFoundError","NotSupportedError"].includes(error.name)) throw error;
+      }
+      web.ready=server.connected;
     } catch {
       webDisconnect();
       throw webError("Não foi possível abrir o canal Bluetooth do relógio. Feche outros apps conectados e tente novamente.","Could not open the watch’s Bluetooth channel. Close other connected apps and try again.");
@@ -1078,21 +1148,89 @@ function webPublicReport() {
   const {model,firmware}=web.values;
   const allowed=["modules","capabilities","watchfaceStorage","mask","battery","brightness","duration","units","hours",
     "temperature","faceStyles","language","bluetooth","raise","aod"];
-  const probes=Object.entries(web.results).filter(([key])=>!["heart","alarms","alarmCount","workout","sleep","sedentary","social","heartAlarm","heartMode"].includes(key));
-  return {schema:1,source:"web-bluetooth",model:model==="LS16002"?model:undefined,
-    firmware:/^v?\d[\d.VRTHB-]{1,39}$/i.test(firmware??"")?firmware:undefined,
-    firmwareDump:false,complete:web.finished,services:web.checks,
+  const probes=Object.entries(web.results);
+  return {schema:1,source:webVendor()?"web-bluetooth":"standard-ble",model:publicModelCode(model)?model:undefined,
+    firmware:publicFirmware(firmware)?firmware:undefined,
+    firmwareDump:false,complete:web.finished,otaArchiveEvidence:webArchiveEvidence(model),services:web.checks,
     probes:Object.fromEntries(probes),values:Object.fromEntries(allowed.filter(key=>web.values[key]!==undefined).map(key=>[key,web.values[key]]))};
 }
-function webIssue() {
-  const report=webPublicReport();
+function issueContent(report) {
   const title="[Device support] "+(report.model??"LS16");
-  const summary=Object.entries(report.probes).map(([key,probe])=>"- "+key+": "+probe.status).join("\n");
-  const evidence="Web Bluetooth read-only diagnosis\n\n"+summary+
-    "\n\n"+JSON.stringify({services:report.services,values:report.values});
+  const status=Object.entries(report.probes).map(([key,probe])=>"- "+key+": "+probe.status+
+    (probe.bytes===undefined?"":" ("+probe.bytes+" bytes)")).join("\n");
+  const details=JSON.stringify({firmwareDump:report.firmwareDump,otaArchiveEvidence:report.otaArchiveEvidence,
+    services:report.services,values:report.values},null,2);
+  const body="## Diagnóstico do Hello App\n\n- Modelo: "+(report.model??"desconhecido")+
+    "\n- Firmware: "+(report.firmware??"desconhecido")+
+    "\n- Origem: leitura Bluetooth\n\n### Consultas\n\n"+status+"\n\n### Dados técnicos\n\n"+details;
+  return {title,body};
+}
+function webIssue(report) {
+  const {title,body}=issueContent(report);
   const params=new URLSearchParams({template:"device-support.yml",title,model:report.model??"LS16",
-    firmware:report.firmware??"unknown",source:evidence});
-  return "https://github.com/soldieg/HAYLOU-APP/issues/new?"+params;
+    firmware:report.firmware??"unknown",source:body});
+  return issueRepo+"/new?"+params;
+}
+function renderIssueCard(report,studio=false) {
+  const url=studio?studioState?.issue_url:issueState.url;
+  const blocked=studio?(studioState?.busy||studioPending||studioState?.issue_uncertain):issueState.pending||issueState.uncertain;
+  const message=studio?studioState?.issue_error:issueState.message;
+  const preview=report?(studio?report:issueContent(report).body):null;
+  const link=url?'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+st("Ver issue publicada","View published issue")+'</a>':"";
+  const fallback=report&&!studio?'<a href="'+html(webIssue(report))+'" target="_blank" rel="noopener noreferrer">'+
+    st("Usar formulário do GitHub","Use GitHub issue form")+'</a>':"";
+  const submit=studio?studioButton(st("Publicar issue","Publish issue"),"publish_issue",blocked||!preview||Boolean(url)):
+    webButton(st("Publicar issue","Publish issue"),"web-publish",blocked||!preview||Boolean(url)||!isOfficialSite());
+  return '<section class="panel web-report"><h2>'+st("Enviar diagnóstico ao GitHub","Send diagnostics to GitHub")+'</h2>'+
+    '<p class="muted">'+st("O relatório público inclui a identificação técnica e o resultado de cada consulta.","The public report includes technical identity and every probe result.")+'</p>'+
+    (!preview?'<small>'+st("Conclua o diagnóstico completo para liberar a publicação.","Finish the full scan to enable publication.")+'</small>':
+    '<details><summary>'+st("Revisar relatório público","Review public report")+'</summary><textarea readonly aria-label="'+
+      st("Relatório público","Public report")+'">'+html(preview)+'</textarea></details>')+
+    '<p role="status" data-issue-status>'+html(message??"")+'</p>'+
+    '<div class="actions">'+submit+link+fallback+'</div></section>';
+}
+function requestWebIssue() {
+  if(!webReport||!isOfficialSite()||issueState.pending||issueState.uncertain||issueState.url) return;
+  const report=webReport;
+  const body='<p class="muted">'+st("Use um token do GitHub limitado a este repositório com permissão Issues: Read and write. Ele será usado somente nesta solicitação.","Use a GitHub token restricted to this repository with Issues: Read and write. The token is used for this request only.")+'</p>'+
+    '<label>'+st("Token do GitHub","GitHub token")+'<input type="password" name="token" required minlength="20" maxlength="255" autocomplete="off" spellcheck="false"></label>'+
+    '<label><input type="checkbox" required> '+st("Revisei o relatório e autorizo publicar uma issue pública.","I reviewed the report and authorize posting a public issue.")+'</label>';
+  openDialog(st("Publicar diagnóstico","Publish diagnostics"),form(body,st("Publicar issue","Publish issue")),data=>{
+    const token=data.get("token")?.trim();
+    const input=$("dialog").querySelector('[name="token"]');
+    input.value="";
+    if(webReport!==report||!token||!/^github_pat_[a-zA-Z0-9_]+$/.test(token)) {
+      notify(st("Use um token de acesso refinado do GitHub.","Use a fine-grained GitHub token."));
+      return false;
+    }
+    void publishWebIssue(report,token);
+  });
+}
+async function publishWebIssue(report,token) {
+  issueState.pending=true;
+  issueState.message=st("Publicando no GitHub…","Publishing to GitHub…");
+  render();
+  try {
+    const response=await fetch(issueApi,{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
+      signal:AbortSignal.timeout(20000),
+      headers:{"Accept":"application/vnd.github+json","Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify(issueContent(report))});
+    if([401,403,404,410,422,429].includes(response.status)) {
+      issueState.message=st("O GitHub recusou o envio. Confira a permissão do token e tente novamente.","GitHub rejected the request. Check token permissions and retry.");
+      return;
+    }
+    if(response.status!==201) throw Error();
+    const {html_url:url}=await response.json();
+    if(!/^https:\/\/github\.com\/soldieg\/HAYLOU-APP\/issues\/[1-9]\d*$/.test(url??"")) throw Error();
+    issueState.url=url;
+    issueState.message=st("Issue publicada.","Issue published.");
+  } catch {
+    issueState.uncertain=true;
+    issueState.message=st("Publicação sem confirmação. Consulte as issues antes de repetir.","Publication is unconfirmed. Check the issue list before retrying.");
+  } finally {
+    issueState.pending=false;
+    render();
+  }
 }
 function browserAdvanced() {
   const ready=webPaired(),v=web.values;
@@ -1105,6 +1243,8 @@ function browserAdvanced() {
     webRow(st("Família de módulos","Firmware modules"),v.modules?Object.keys(v.modules).length:null)+
     (entries?'<details><summary>'+st("Versões dos módulos B45","B45 module metadata")+'</summary><div class="web-readings">'+entries+'</div></details>':"")+
     webRow(st("Canal OTA visível","OTA service visibility"),showWebStatus(web.checks.ota?.status))+
+    webRow(st("Acervo OTA para o modelo","Archived OTA for this model"),archiveStatus(snapshot.otaArchiveEvidence))+
+    webRow(st("Extração da memória instalada","Installed flash extraction"),web.finished?st("Caminho de leitura indisponível","Readback path unavailable"):null)+
     (v.watchfaceStorage===undefined?"":webRow(st("Espaço para mostradores","Watch-face storage"),v.watchfaceStorage+" KB"))+
     '<small>'+st("A leitura cobre metadados e serviços expostos pelo relógio. A memória flash instalada ainda não pode ser extraída.","The scan reads metadata and services exposed by the watch. Installed flash extraction is unavailable.")+'</small>'+
     '<a href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/OTA_ACQUISITION_MATRIX.json">'+st("Consultar acervo OTA por modelo","Browse OTA archive by model")+'</a></section>';
@@ -1113,18 +1253,15 @@ function browserAdvanced() {
     (ready?webIdentity():"")+progress+'<div class="actions">'+(ready?
     webButton(st("Rodar diagnóstico completo","Run full diagnostics"),"web-read")+webButton(t.disconnect,"disconnect"):
     webButton(webConnectLabel(),"connect")+webButton(st("Busca Bluetooth ampliada","Wider Bluetooth search"),"web-scan-all"))+'</div></section>';
-  if(!ready||!webModel()) return identityPanel;
+  if(!ready) return identityPanel;
   const table=Object.entries(web.results).map(([key,item])=>webRow(diagName(key),showWebStatus(item.status)+
     (item.bytes===undefined?"":" · "+item.bytes+" B"))).join("");
-  return identityPanel+firmware+'<details class="panel web-report"'+(web.progress?' open':'')+
+  return identityPanel+firmware+renderIssueCard(webReport)+'<details class="panel web-report"'+(web.progress?' open':'')+
     '><summary>'+st("Detalhes técnicos","Technical details")+'</summary>'+
     '<div class="web-readings">'+webRow(st("Máscara de recursos","Feature mask"),v.mask===undefined?null:hexWeb(v.mask))+
     webRow(st("Capacidades","Capabilities"),v.capabilities?.map(hexWeb).join(" · "))+table+'</div>'+
     '<div class="actions">'+webButton(st("Salvar diagnóstico local","Save local diagnostics"),"web-export",web.busy||!Object.keys(snapshot.probes).length)+
-    (web.finished&&!web.busy?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+html(webIssue())+'">'+
-      st("Abrir issue no GitHub","Open GitHub issue")+'</a>':"")+'</div>'+
-    (web.finished?'<details><summary>'+st("Revisar relatório público","Review public report")+'</summary><textarea readonly aria-label="'+
-      st("Relatório público","Public report")+'">'+html(JSON.stringify(snapshot,null,2))+'</textarea></details>':"")+'</details>';
+    '</div></details>';
 }
 function computerClock() {
   const now=new Date();
@@ -1368,8 +1505,9 @@ const actions = {
   });},
   "web-clock":()=>{if(webPaired()&&webWritable()) return webRun(webClock);},
   "web-find":()=>{if(webPaired()&&webWritable()) return webRun(webFind);},
+  "web-publish":requestWebIssue,
   "web-export":()=>{
-    if(!webPaired()||!webModel()) return;
+    if(!webPaired()) return;
     const {heart,alarms,...settings}=web.values;
     const report={...webPublicReport(),probes:web.results,values:settings};
     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
@@ -1398,7 +1536,10 @@ document.addEventListener("click",event=>{
   if (group === "filter") {filter=value;render();}
   if (group === "day") {day=value;render();}
   if (["face","theme","recordMode"].includes(group)) {state[group]=value;commit();render();}
-  if(action==="studio-clock") sendStudio("clock",{...computerClock(),confirmed:true});
+  if(action==="studio-publish_issue") openDialog(st("Publicar diagnóstico","Publish diagnostics"),
+    form('<p>'+st("O Studio enviará o relatório revisado como uma nova issue pública.","Studio will send the reviewed report as a new public issue.")+'</p>',
+    st("Confirmar publicação","Confirm publication")),()=>{void sendStudio("publish_issue",{confirmed:true});});
+  else if(action==="studio-clock") sendStudio("clock",{...computerClock(),confirmed:true});
   else if(action==="studio-find") sendStudio("find",{confirmed:true});
   else if(action?.startsWith("studio-")) sendStudio(action.slice(7));
   else actions[action]?.(item);
