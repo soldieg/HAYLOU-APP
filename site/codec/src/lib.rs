@@ -111,3 +111,29 @@ pub extern "C" fn archive_evidence(length: usize) -> u8 {
         .and_then(|bytes| std::str::from_utf8(bytes).ok())
         .map_or(0, |model| ota_evidence(model) as u8)
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn brightness_level(index: usize) -> u32 {
+    common::B45_BRIGHTNESS_LEVELS.get(index).copied().unwrap_or(0)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn language_list_size(length: usize) -> usize {
+    let buffer = BUFFER.lock().unwrap();
+    buffer.get(..length).and_then(common::supported_languages).map_or(0, |list| list.len())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn screen_switch_bit(kind: u8) -> u8 {
+    match kind {
+        1 => 14,
+        2 => 24,
+        _ => 255,
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn screen_mask_matches(kind: u8, enabled: bool, before: u32, after: u32) -> bool {
+    let Some(bit) = 1u32.checked_shl(u32::from(screen_switch_bit(kind))) else { return false };
+    after == (before & !bit) | if enabled { bit } else { 0 }
+}
