@@ -38,6 +38,12 @@ impl Query{
  Self::Extended(k)=>match k{XKind::WorkoutIndicator=>"workout_indicator",XKind::SleepIndicator=>"sleep_indicator",XKind::Sedentary=>"sedentary_schedule",XKind::DeviceInfoB45=>"module_metadata",XKind::FaceStyles=>"face_styles",XKind::Language=>"language",XKind::SupportedLanguages=>"language_list",XKind::BluetoothIndicator=>"bt_indicator",XKind::Raise=>"raise",XKind::Aod=>"aod",XKind::ReminderCounts=>"reminder_counts",XKind::SocialMask=>"social_mask",_=>"unsupported"},Self::Weather=>"weather_unit",Self::LatestBpm=>"latest_bpm",Self::AlarmList=>"alarms",Self::WatchfaceStorage=>"watchface_storage",Self::ProtocolVersion=>"protocol_version",Self::AlbumStorage=>"album_storage",Self::MapsStorage=>"maps_storage",Self::MusicStorage=>"music_storage",Self::WatchfaceVersion=>"watchface_version"}}
 }
 const IDENTITY:[Query;2]=[Query::Base(Kind::Model),Query::Base(Kind::Firmware)];
+const SYNC:[Query;12]=[
+ Query::Base(Kind::BatteryState),Query::Base(Kind::Brightness),Query::Base(Kind::Duration),
+ Query::Base(Kind::Units),Query::Base(Kind::TimeFormat),Query::Weather,Query::Extended(XKind::Language),
+ Query::Base(Kind::FeatureMask),Query::Base(Kind::WatchfaceId),Query::Base(Kind::HeartRateInterval),
+ Query::LatestBpm,Query::Base(Kind::Battery),
+];
 // All these exact read-only frames were observed in the local V12 capture corpus.
 // No private profile, account, GPS/location, activity/history, serial, contacts or medical samples.
 const EXTRA:[Query;33]=[
@@ -83,6 +89,12 @@ fn fields(q:Query,rx:&[u8])->R<Vec<(&'static str,Reading)>>{
  XValue::Modules(m)=>{v.push((id,Reading::Count(m.words.len())));for w in m.words{v.push((w.sdk_name,Reading::Hex(w.word)));}},
  XValue::FaceStyles{codes}=>v.push((id,Reading::Text(codes.iter().map(|x|x.to_string()).collect::<Vec<_>>().join(", ")))),
  XValue::LanguageCode(n)=>v.push((id,Reading::Number(n.into()))),
+ XValue::LanguageList{current,default,codes}=>{
+  v.push(("language",Reading::Number(current.into())));
+  v.push(("language_default",Reading::Number(default.into())));
+  v.push(("language_count",Reading::Count(codes.len())));
+  v.push(("language_codes",Reading::Ids(codes.into_iter().map(u32::from).collect())));
+ },
  XValue::LanguageListUnresolved(_)=>return Err("uninterpreted_response"),
  XValue::Indicator(b)=>v.push((id,Reading::Flag(b))),
  XValue::Sedentary{interval_raw,start,end,pause,pause_start,pause_end,..}=>{
@@ -245,10 +257,10 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Action{Read,FirmwareCheck,ReadHeart,FindWatch,Clock([u8;12]),Change(Setting,u32),Alarm(u8,AlarmEdit)}
+pub enum Action{Sync,Read,FirmwareCheck,ReadHeart,FindWatch,Clock([u8;12]),Change(Setting,u32),Alarm(u8,AlarmEdit)}
 impl Setting{
  pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
- pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
+ pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>ls16_protocol_extended::B45_BRIGHTNESS_LEVELS,Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
  pub fn confirmed(self,v:u32)->bool{match self{Self::Brightness=>matches!(v,20|40),Self::Hour24=>v==0,Self::Temperature=>v==1,Self::HeartMode=>false,_=>false}}
  fn query(self)->Query{match self{Self::Brightness=>Query::Base(Kind::Brightness),Self::Duration=>Query::Base(Kind::Duration),Self::Metric=>Query::Base(Kind::Units),Self::Hour24=>Query::Base(Kind::TimeFormat),Self::Temperature=>Query::Weather,Self::Language=>Query::Extended(XKind::Language),Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>Query::Base(Kind::FeatureMask),Self::HeartMode=>Query::Base(Kind::HeartRateInterval),Self::Watchface=>Query::Base(Kind::WatchfaceId)}}
  fn bit(self)->Option<u8>{match self{Self::Energy=>Some(11),Self::HeartRealtime=>Some(16),Self::HeartMonitor=>Some(18),Self::Raise=>Some(14),Self::Aod=>Some(24),Self::PanVibration=>Some(20),Self::TouchVibration=>Some(22),_=>None}}
@@ -392,11 +404,17 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
    Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
    Action::FindWatch=>return set_frame(p,&tx,&ack,&mut stream,0x1a,&ls16_protocol_extended::FIND_WATCH,"find_watch",s).await,
    Action::Clock(payload)=>return set_frame(p,&tx,&ack,&mut stream,4,&payload,"sync_clock",s).await,
-   Action::FirmwareCheck=>return Ok(()),
-   Action::Read=>{}
+   Action::FirmwareCheck|Action::Sync|Action::Read=>{}
   }
-  match alarms(p,&tx,&ack,&mut stream,s).await{Ok(rows)=>{let _=s.out.send(Event::Alarms(rows.into_iter().map(|(a,_)|a).collect()));},Err("alarm_list_incomplete"|"invalid_response"|"empty_response"|"uninterpreted_response"|"no_response"|"ambiguous_response")=>{},Err(e)=>return Err(e)}
-  for q in EXTRA{
+  let queries:&[Query]=match action {
+   Action::Sync=>&SYNC,
+   Action::FirmwareCheck=>&[Query::Extended(XKind::DeviceInfoB45),Query::ProtocolVersion,Query::WatchfaceVersion],
+   _=>&EXTRA,
+  };
+  if action!=Action::FirmwareCheck{
+   match alarms(p,&tx,&ack,&mut stream,s).await{Ok(rows)=>{let _=s.out.send(Event::Alarms(rows.into_iter().map(|(a,_)|a).collect()));},Err("alarm_list_incomplete"|"invalid_response"|"empty_response"|"uninterpreted_response"|"no_response"|"ambiguous_response")=>{},Err(e)=>return Err(e)}
+  }
+  for &q in queries{
    s.check()?;
    match get(p,&tx,&ack,&mut stream,q,s).await{
     Ok(rows)=>for(k,v)in rows{s.field(k,v)},
@@ -416,11 +434,11 @@ fn ota_write_channels(control:Option<CharPropFlags>,data:Option<CharPropFlags>)-
  (writable(control),writable(data))
 }
 async fn run(target:&Found,s:&Session,action:Action)->R<()>{
- if !matches!(action,Action::Read|Action::FirmwareCheck)&&target.support!=Support::Ls16{return Err("invalid_setting")}
+ if !matches!(action,Action::Sync|Action::Read|Action::FirmwareCheck)&&target.support!=Support::Ls16{return Err("invalid_setting")}
  let _guard=lock()?;
  let p=locate(target,s).await?;s.check()?;
  if bounded(5,p.is_connected()).await?{
-  if !matches!(action,Action::Read|Action::FirmwareCheck){return Err("existing_connection")}
+  if !matches!(action,Action::Sync|Action::Read|Action::FirmwareCheck){return Err("existing_connection")}
   s.state(State::Connected);
   s.log("pc_to_watch","connect",None,None,0,"existing_connection");
   bounded(12,p.discover_services()).await?;
@@ -433,6 +451,9 @@ async fn run(target:&Found,s:&Session,action:Action)->R<()>{
  let result=async{
   bounded(12,p.discover_services()).await?;
   s.log("watch_to_pc","gatt_service_discovery",None,None,0,"completed");
+  if action==Action::Sync&&target.support==Support::Ls16{
+   return vendor(&p,s,action).await;
+  }
   s.field("service_count",Reading::Count(p.services().len()));
   s.field("characteristic_count",Reading::Count(p.characteristics().len()));
   // Read-only capability inspection, not a firmware dump. No arbitrary GATT reads/writes.
@@ -447,6 +468,8 @@ async fn run(target:&Found,s:&Session,action:Action)->R<()>{
   s.field("legacy_ota_service_visible",Reading::Flag(exposed));
   s.field("legacy_ota_control_writable",Reading::Flag(control_writable));
   s.field("legacy_ota_data_writable",Reading::Flag(data_writable));
+  s.field("legacy_ota_control_readable",Reading::Flag(ctrl.is_some_and(|flags| flags.contains(CharPropFlags::READ))));
+  s.field("legacy_ota_data_readable",Reading::Flag(data.is_some_and(|flags| flags.contains(CharPropFlags::READ))));
   s.log("watch_to_pc","ota_channel_inventory",None,None,0,if exposed{"ota_service_visible"}else{"ota_service_not_visible"});
   s.field("firmware_export_capability_checked",Reading::Flag(true));
   s.field("firmware_export_method_available",Reading::Flag(false));
@@ -476,7 +499,7 @@ pub fn spawn(target:Found,out:Sender<Event>,cancel:Arc<AtomicBool>,action:Action
   let s=Session{out,clock:Instant::now(),cancel};
   let r=match tokio::runtime::Builder::new_current_thread().enable_all().build(){Ok(rt)=>rt.block_on(run(&target,&s,action)),Err(_)=>Err("runtime_unavailable")};
   let outcome=r.err().unwrap_or("completed");
-  if action==Action::FirmwareCheck{
+  if matches!(action,Action::FirmwareCheck|Action::Read){
    let status=DumpCheck::from_result(outcome);
    s.field("firmware_export_check_status",Reading::Text(status.code().into()));
    if status==DumpCheck::Inconclusive{s.field("firmware_export_check_error",Reading::Text(outcome.into()));}
@@ -595,15 +618,20 @@ pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[L
  let mut body=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Source: direct BLE observation\n- Physical flash dump: unavailable\n- Read requests: {gets}\n- Validated results: {valid}\n- Readback-confirmed changes: {confirmed}\n- Unresolved events: {unresolved}\n\n",safe_model(target),known_version(values).unwrap_or("unknown"));
  let archive=match archive_evidence(target,values){1=>"corroborated",2=>"version association only",3=>"attribution conflict",_=>"unverified"};
  body.push_str(&format!("- Archived OTA attribution: {archive}\n\n### Public technical readings\n\n"));
- for key in ["battery","brightness","duration","charging","saving","capability_word_1","capability_word_2","feature_mask","watchface_id","watchface_count","watchface_storage","service_count","characteristic_count","readable_characteristics","legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable","module_metadata","IMG_SBL","IMG_DSPSYSTEM","IMG_DSPAPP","IMG_DSPCONFIG","IMG_MCUCONFIG","IMG_ANC","IMG_STACKPATCH","IMG_SYSPATCH"] {
+ if let Some(Reading::Number(code))=values.get("language"){
+  let name=match code{0=>"English",11=>"Português",_=>"unmapped in this report"};
+  body.push_str(&format!("- Current language: {name} ({code})\n"));
+ }
+ for key in ["battery","brightness","duration","charging","saving","capability_word_1","capability_word_2","feature_mask","watchface_id","watchface_count","watchface_storage","service_count","characteristic_count","readable_characteristics","legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable","legacy_ota_control_readable","legacy_ota_data_readable","language","language_default","language_count","language_codes","time_format","units","weather_unit","raise","aod","module_metadata","IMG_SBL","IMG_DSPSYSTEM","IMG_DSPAPP","IMG_DSPCONFIG","IMG_MCUCONFIG","IMG_ANC","IMG_STACKPATCH","IMG_SYSPATCH"] {
   let public=match values.get(key){
    Some(Reading::Flag(x))=>x.to_string(),Some(Reading::Count(x))=>x.to_string(),
    Some(Reading::Percent(x))=>format!("{x}%"),Some(Reading::Hex(x))=>format!("0x{x:08x}"),
    Some(Reading::Number(x))=>x.to_string(),Some(Reading::Seconds(x))=>format!("{x} s"),
-   Some(Reading::Kilobytes(x))=>format!("{x} KB"),_=>continue,
+   Some(Reading::Kilobytes(x))=>format!("{x} KB"),Some(Reading::Ids(x))=>x.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Some(Reading::Metric(x)|Reading::Hour24(x)|Reading::Temperature(x))=>x.to_string(),_=>continue,
   };
   body.push_str(&format!("- {key}: {public}\n"));
  }
+ if archive_evidence(target,values)==1&&known_version(values)==Some(VERSION){body.push_str("\nB45 brightness levels: 20%, 40%, 60%, 80%, 100% (known profile).\n");if !values.contains_key("language_count"){body.push_str("Language count: no validated list received.\n");}}
  body.push_str("\n### Communication summary\n\n");
  body.push_str("| Relative ms | Direction | Operation | Bytes | Result |\n|---:|---|---|---:|---|\n");
  let mut included=0;
@@ -615,40 +643,17 @@ pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[L
  if included<log.len() {body.push_str(&format!("\nIncluded {included}/{} events within the issue size limit.\n",log.len()));}
  body
 }
-pub fn submit_issue(target:Found,values:BTreeMap<&'static str,Reading>,log:Vec<Log>,sender:Sender<Result<String,&'static str>>){
- std::thread::spawn(move||{
-  let result=(||->R<String>{
-   use std::process::{Command,Stdio};
-   use std::io::{Read,Write};
-   let body=issue_report(&target,&values,&log);
-   let title=format!("[Device support] {}",safe_model(&target));
-   let mut command=Command::new("gh");
-   command.args(["issue","create","--repo","soldieg/HAYLOU-APP","--title",&title,"--body-file","-"]).env("GH_PROMPT_DISABLED","1").env("GH_HOST","github.com").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
-   #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-   let mut child=command.spawn().map_err(|_|"github_cli_unavailable")?;
-   if child.stdin.take().ok_or("github_submission_failed")?.write_all(body.as_bytes()).is_err(){
-    let _=child.kill();let _=child.wait();return Err("github_submission_failed");
-   }
-   let deadline=Instant::now()+Duration::from_secs(45);
-   loop{
-    match child.try_wait(){Ok(Some(status))=>{
-     if !status.success(){return Err("github_submission_failed")}
-     let mut url=String::new();child.stdout.take().ok_or("github_submission_uncertain")?.take(1024).read_to_string(&mut url).map_err(|_|"github_submission_uncertain")?;
-     let url=url.trim();let prefix="https://github.com/soldieg/HAYLOU-APP/issues/";
-     if !url.strip_prefix(prefix).is_some_and(|x|!x.is_empty()&&x.bytes().all(|b|b.is_ascii_digit())){return Err("github_submission_uncertain")}
-     return Ok(url.to_owned())
-    },Ok(None)=>{},Err(_)=>return Err("github_submission_uncertain")}
-    if Instant::now()>=deadline{let _=child.kill();let _=child.wait();return Err("github_submission_uncertain")}
-    std::thread::sleep(Duration::from_millis(100));
-   }
-  })();
-  let _=sender.send(result);
- });
-}
-pub fn issue_url(target:&Found,values:&BTreeMap<&'static str,Reading>)->String{
+pub fn issue_url(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
  let model=safe_model(target);let fw=known_version(values).unwrap_or("unknown");
- let source="Direct BLE observation. Public metadata only. Physical flash dump unavailable.";
- format!("https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml&title={}&model={}&firmware={}&source={}",pct(&format!("[Device support] {model}")),pct(model),pct(fw),pct(source))
+ let report=issue_report(target,values,log);
+ let summary=report.split("\n### Communication summary").next().unwrap_or(&report);
+ let observations:BTreeMap<_,_>=log.iter().filter(|row| matches!(row.result,
+  "validated"|"no_response"|"empty_response"|"uninterpreted_response"|"ambiguous_response"|"invalid_response"|
+  "ota_service_visible"|"ota_service_not_visible"|"dump_method_unavailable"|"alarm_list_incomplete"))
+  .map(|row|(row.operation,row.result)).collect();
+ let mut source=format!("{summary}\n### Probe outcomes\n");
+ for (name,result) in observations{source.push_str(&format!("- {name}: {result}\n"));}
+ format!("https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml&title={}&model={}&firmware={}&source={}",pct(&format!("[Device support] {model}")),pct(model),pct(fw),pct(&source))
 }
 pub fn selfcheck()->bool{
  SETTINGS.iter().all(|s|s.choices().iter().all(|v|s.payload(*v).is_ok()))&&Setting::Brightness.payload(0).is_err()&&Setting::Language.payload(99).is_err()&&
@@ -658,6 +663,12 @@ pub fn selfcheck()->bool{
  use super::*;
  fn rx(q:Query,b:&[u8])->Vec<u8>{let mut r=vec![0x6f,q.frame()[1],0x80];r.extend((b.len() as u16).to_le_bytes());r.extend(b);r.push(0x8f);r}
  #[test]fn safe_get_plan(){assert!(selfcheck());assert!(!allowed(Query::Extended(XKind::DeviceId)));assert!(!allowed(Query::Extended(XKind::UserProfile)));assert!(!allowed(Query::Base(Kind::WeatherAmbiguous)));assert!(allowed(Query::Weather));assert!(allowed(Query::LatestBpm));assert!(allowed(Query::AlarmList));}
+ #[test]fn sync_uses_only_current_value_queries(){
+  assert!(SYNC.iter().all(|q|EXTRA.contains(q)&&allowed(*q)));
+  assert!(!SYNC.contains(&Query::Extended(XKind::DeviceInfoB45)));
+  assert!(!SYNC.contains(&Query::Extended(XKind::SupportedLanguages)));
+  assert!(!SYNC.contains(&Query::ProtocolVersion));
+ }
  #[test]fn actual_decoders(){let q=Query::Base(Kind::Brightness);assert_eq!(fields(q,&rx(q,&[73])).unwrap(),vec![("brightness",Reading::Percent(73))]);assert!(fields(q,&rx(q,&[101])).is_err());assert!(fields(q,&rx(q,&[])).is_err());}
  #[test]fn mask_partial(){let q=Query::Extended(XKind::Raise);assert_eq!(fields(q,&rx(q,&[0,0x40,0,0])).unwrap()[0],("raise",Reading::Flag(true)));}
  #[test]fn storage_strict(){let q=Query::WatchfaceStorage;assert_eq!(fields(q,&rx(q,&[15,2,0x34,0x12])).unwrap(),vec![("watchface_storage",Reading::Kilobytes(4660))]);assert!(fields(q,&rx(q,&[15,1,0,15,1,1])).is_err());assert!(fields(q,&rx(q,&[])).is_err());assert!(fields(q,&rx(q,&[14,1,1])).is_err());}
@@ -713,5 +724,5 @@ pub fn selfcheck()->bool{
  #[test]fn standard_uuid(){assert_eq!(short_uuid(0x2a26).to_string(),"00002a26-0000-1000-8000-00805f9b34fb");}
  #[test]fn version_filter(){assert!(shareable_version(VERSION));assert!(shareable_version("4.21"));assert!(!shareable_version("Alice@home"));assert!(!shareable_version("PrivateName123"));}
  #[test]fn private_export(){let t=Found{label:"Haylou Alice".into(),model:"Haylou".into(),support:Support::Unknown,address:"02:00:00:00:00:16".into(),link:None,seen_in_scan:false};let mut v=BTreeMap::new();v.insert("standard_firmware",Reading::Text("4.21".into()));v.insert("manufacturer",Reading::Text("secret-user".into()));v.insert("latest_bpm",Reading::HeartSample{bpm:213,unix:1234567890});let l=vec![Log{ms:42,direction:"pc_to_watch",operation:"battery",opcode:Some(8),selector:Some(0),bytes:7,result:"get_requested"}];
- let root=std::env::temp_dir().join(format!("haylou-live-test-{}",std::process::id()));let d=export(&root,&t,&v,&l).unwrap();let j=fs::read_to_string(d.join("communication.json")).unwrap();assert!(!j.contains("Alice")&&!j.contains("02:00")&&!j.contains("secret-user")&&!j.contains("1234567890")&&!j.contains("213"));assert_eq!(serde_json::from_str::<Value>(&j).unwrap()["firmware_dump"],false);assert!(fs::read(d.join("communication.bin")).unwrap().starts_with(b"HAYLOG\x01"));assert!(!issue_url(&t,&v).contains("Alice"));let report=issue_report(&t,&v,&l);assert!(!report.contains("Alice")&&!report.contains("secret-user")&&!report.contains("02:00"));fs::remove_dir_all(root).unwrap();}
+ let root=std::env::temp_dir().join(format!("haylou-live-test-{}",std::process::id()));let d=export(&root,&t,&v,&l).unwrap();let j=fs::read_to_string(d.join("communication.json")).unwrap();assert!(!j.contains("Alice")&&!j.contains("02:00")&&!j.contains("secret-user")&&!j.contains("1234567890")&&!j.contains("213"));assert_eq!(serde_json::from_str::<Value>(&j).unwrap()["firmware_dump"],false);assert!(fs::read(d.join("communication.bin")).unwrap().starts_with(b"HAYLOG\x01"));assert!(!issue_url(&t,&v,&l).contains("Alice"));let report=issue_report(&t,&v,&l);assert!(!report.contains("Alice")&&!report.contains("secret-user")&&!report.contains("02:00"));fs::remove_dir_all(root).unwrap();}
 }

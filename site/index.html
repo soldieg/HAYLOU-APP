@@ -566,7 +566,7 @@ const st = (pt,en) => isPt ? pt : en;
 t.advanced = st("Avançado","Advanced");
 t.reconnect = st("Reconectar após perder o sinal","Reconnect after signal loss");
 t.reconnectDesc = st("Tenta restabelecer o Bluetooth enquanto a página estiver aberta.","Tries to restore Bluetooth while this page remains open.");
-t.autoDesc = st("Sincroniza as leituras completas ao conectar.","Reads the full device settings when connecting.");
+t.autoDesc = st("Sincroniza os valores atuais ao conectar.","Syncs current readings when connecting.");
 function studioButton(label, action, disabled=false) {
   return '<button class="button" type="button" data-action="studio-'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
 }
@@ -610,7 +610,7 @@ function studioPanel() {
       '<button type="submit" class="button"'+(blocked?' disabled':'')+'>'+st("Ler dispositivo","Read device")+'</button></form>').join("")+'</details>';
   const info='<section class="panel"><h2>'+html(s.device||st("Relógio","Watch"))+
     '</h2><p role="status">'+html(s.connection||"")+'</p>'+(optionalText?'<p class="muted">'+html(optionalText)+'</p>':'')+scan+
-    (s.device?'<div class="actions">'+studioButton(st("Ler tudo","Read all"),"read",blocked)+
+    (s.device?'<div class="actions">'+studioButton(st("Sincronizar","Sync"),"read",blocked)+studioButton(st("Rodar diagnóstico","Run diagnostics"),"diagnose",blocked)+
       (s.busy?studioButton(st("Parar leitura","Stop read"),"cancel"):"")+'</div>':'')+
     '</section>';
   if(!s.device) return info;
@@ -623,7 +623,6 @@ function studioPanel() {
   const diagnostic='<section class="panel"><h2>'+st("Diagnóstico","Diagnostics")+'</h2>'+
     '<div class="actions">'+studioButton(st("Verificar memória","Check memory"),"memory",blocked)+
     studioButton(st("Abrir pasta","Open folder"),"folder",blocked||!s.report)+
-    studioButton(st("Contribuir","Contribute"),"contribute",blocked||!s.contribute)+
     studioButton(st("Acervo local","Local archive"),"archive",blocked)+'</div><p class="muted">'+html(memory)+'</p>'+
     '<details><summary>'+st("Dados lidos","Read data")+'</summary><dl class="studio-data">'+
     (s.fields||[]).map(row=>'<dt>'+html(row.label)+'</dt><dd>'+html(row.value)+'</dd>').join("")+'</dl></details>'+
@@ -634,7 +633,7 @@ function studioPanel() {
     webRow(st("Versão instalada","Installed version"),fieldFromStudio("firmware")||fieldFromStudio("standard_firmware"))+
     webRow(st("Acervo OTA para o modelo","Archived OTA for this model"),archiveStatus(s.archive_evidence))+
     webRow(st("Extração da memória instalada","Installed flash extraction"),memory)+'</section>';
-  return info+firmware+renderIssueCard(s.issue_report,true)+diagnostic;
+  return info+firmware+renderIssueCard(s.issue_report,s.issue_url)+diagnostic;
 }
 function refreshStudioPanel() {
   const panel = document.getElementById("studioState")??document.getElementById("studioSettings");
@@ -717,7 +716,7 @@ const webService = webUuid("6006");
 const otaService = webUuid("1530");
 let webCodec;
 function loadWebCodec() {
-  webCodec??=(window.haylouEmbeddedCodec?Promise.resolve(Uint8Array.from(window.haylouEmbeddedCodec)):fetch(localStudio?"./haylou.wasm":"./haylou.wasm?v=ota-models-1",{cache:"no-cache"}).then(response=>{
+  webCodec??=(window.haylouEmbeddedCodec?Promise.resolve(Uint8Array.from(window.haylouEmbeddedCodec)):fetch(localStudio?"./haylou.wasm":"./haylou.wasm?v=fast-sync-2",{cache:"no-cache"}).then(response=>{
     if(!response.ok) throw Error("Rust codec");
     return response.arrayBuffer();
   })).then(bytes=>WebAssembly.instantiate(bytes)).then(result=>result.instance.exports)
@@ -727,10 +726,7 @@ function loadWebCodec() {
 const moduleNames=["SBL","DSPSYSTEM","DSPAPP","DSPCONFIG","MCUCONFIG","ANC","STACKPATCH","SYSPATCH"];
 let activeCodec;
 let webReport=null;
-const issueState={pending:false,url:"",message:"",uncertain:false};
-const issueApi="https://api.github.com/repos/soldieg/HAYLOU-APP/issues";
 const issueRepo="https://github.com/soldieg/HAYLOU-APP/issues";
-const isOfficialSite=()=>location.origin==="https://soldieg.github.io"&&/^\/HAYLOU-APP(?:\/|$)/.test(location.pathname);
 const archiveStatus=value=>[
   st("Sem atribuição confirmada","Attribution unverified"),st("Atribuição corroborada","Corroborated"),
   st("Associação apenas por versão","Version association only"),st("Atribuição em conflito","Attribution conflict")
@@ -756,6 +752,24 @@ function webModules(body) {
   body.forEach((byte,index)=>activeCodec.put_byte(index,byte));
   if(!activeCodec.decode_modules(body.length)) return undefined;
   return Object.fromEntries(moduleNames.map((name,index)=>[name,activeCodec.module_word(index)>>>0]));
+}
+function webLanguages(body) {
+  if(!activeCodec?.language_list_size||body.length>96) return undefined;
+  body.forEach((byte,index)=>activeCodec.put_byte(index,byte));
+  if(!activeCodec.language_list_size(body.length)) return undefined;
+  return {current:body[0],default:body[1],codes:Array.from(body.slice(2))};
+}
+function webBrightnessLevels() {
+  if(!activeCodec?.brightness_level) return undefined;
+  const values=Array.from({length:5},(_,index)=>activeCodec.brightness_level(index));
+  return values.every(Boolean)?values:undefined;
+}
+function webLanguageName(code) {
+  if(code===undefined) return undefined;
+  const labels={0:"en",1:"zh-Hans",2:"zh-Hant",3:"ko",4:"th",5:"ja",6:"es",7:"fr",8:"de",9:"it",10:"pl",11:"pt",
+    12:"ru",13:"nl",14:"ar",15:"el",17:"he",18:"sv",19:"cs",32:"ro",33:"hu",34:"hi",35:"vi",36:"id",
+    37:"tr",38:"bn",39:"uk",40:"be",41:"fa",42:"km",43:"ms",44:"sk"};
+  return labels[code]?new Intl.DisplayNames([locale],{type:"language"}).of(labels[code])+" ("+code+")":"#"+code;
 }
 function rustDiagnostic(kind,shape="number") {
   return body=>{
@@ -803,7 +817,7 @@ const webFields = {
   alarmCount:[0x9c,0,b=>b.length===2&&b[0]<=127&&b[1]<=64?b[1]:undefined],
   faceStyles:[5,0,rustDiagnostic(3,"list")],
   language:[0x0b,0,rustDiagnostic(4)],
-  languages:[0x0b,1,()=>undefined],
+  languages:[0x0b,1,webLanguages],
   bluetooth:[0x19,2,rustDiagnostic(7,"flag")],
   raise:[0x90,14,rustDiagnostic(8,"flag")],
   aod:[0x90,24,rustDiagnostic(9,"flag")],
@@ -813,7 +827,10 @@ const webFields = {
   social:[0x9e,0,rustDiagnostic(11)],
   heartAlarm:[0x5d,0,rustDiagnostic(10,"flag")]
 };
+const screenSwitch={raise:1,aod:2};
 const webSettings = {
+  raise:[()=>st("Levantar para ativar","Raise to wake"),[0,1],v=>v?t.on:t.off],
+  aod:[()=>st("Exibição contínua","Always-on display"),[0,1],v=>v?t.on:t.off],
   brightness:[()=>st("Brilho","Brightness"),[20,40,60,80,100],v=>v+"%",v=>[v]],
   duration:[()=>st("Tempo de tela","Screen timeout"),[5,10,15],v=>v+" s",v=>bytesOf(v,2)],
   units:[()=>st("Distância","Distance"),[0,1],v=>v===0?st("Métrico","Metric"):st("Imperial","Imperial"),v=>[v]],
@@ -848,7 +865,7 @@ async function webExchange(op,kind,payload,accept,collect=false) {
     if(kind===0x71 && (frame[2]!==0x81||frame[1]!==1||body.length!==2||body[0]!==op)) return;
     matches.push(body);
     if(matches.length>64) finish();
-    if(!collect&&matches.length===1&&accept(body)!==undefined) settle=setTimeout(finish,350);
+    if(typeof collect==="function"?collect(matches):!collect&&matches.length===1&&accept(body)!==undefined){clearTimeout(settle);settle=setTimeout(finish,350);}
   };
   ack.addEventListener("characteristicvaluechanged",onFrame);
   device.addEventListener("gattserverdisconnected",finish);
@@ -913,10 +930,10 @@ function standardIdentity(bytes,check) {
   const value=new TextDecoder().decode(bytes).replace(/\0+$/,"").trim();
   return check(value)?value:undefined;
 }
-async function webInventory() {
+async function webInventory(includeOta=true) {
   const server=web.device.gatt;
   const services=[["ota",otaService],["standardFirmware","device_information"],["standardBattery","battery_service"]];
-  for(const [key,uuid] of services) {
+  for(const [key,uuid] of services.filter(([name])=>includeOta||name!=="ota")) {
     let service;
     try {
       service=await server.getPrimaryService(uuid);
@@ -943,51 +960,61 @@ async function webInventory() {
       for(const [name,uuid] of [["control",webUuid("1531")],["data",webUuid("1532")]]) {
         try {
           const {properties}=await service.getCharacteristic(uuid);
-          web.checks.ota[name]={read:properties.read,write:properties.write||properties.writeWithoutResponse};
+          web.checks.ota[name]={read:properties.read,writeWithResponse:properties.write,writeWithoutResponse:properties.writeWithoutResponse,notify:properties.notify,indicate:properties.indicate};
         } catch(error) { web.checks.ota[name]={status:error.name==="NotFoundError"?"not_visible":"unavailable"}; }
       }
     }
   }
 }
-async function webRefresh(full) {
-  const keys=["model","firmware","battery",...(full?Object.keys(webFields).filter(key=>!["model","firmware","battery"].includes(key)):[])];
-  if(full) {
+const identityKeys=["model","firmware","battery"];
+const syncKeys=["battery","batteryState","brightness","duration","units","hours","temperature","activeFace","heartMode","mask","alarmCount","heart"];
+async function webRefresh(mode) {
+  const diagnostic=mode==="diagnostic", firmware=mode==="firmware";
+  const inspect=diagnostic||firmware;
+  const identity=inspect||!webModel()||!web.values.firmware?identityKeys:[];
+  const keys=[...new Set([...identity,...(diagnostic?Object.keys(webFields):firmware?
+    ["modules","protocolVersion","watchfaceVersion","capabilities","watchfaceStorage"]:mode==="sync"?syncKeys:[])])];
+  if(inspect) {
     web.results={};web.checks={};web.finished=false;webReport=null;
-    web.progress={current:0,total:keys.length+2};
+    web.progress={current:0,total:keys.length+(diagnostic?2:1)};
   }
   try {
-    if(full) {
+    if(inspect||mode==="sync") {
       try {activeCodec=await loadWebCodec();} catch {activeCodec=undefined;}
     }
     if(!webVendor()) {
-      await webInventory();
-      web.finished=full&&publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
+      await webInventory(inspect);
+      web.finished=diagnostic&&publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
       webReport=web.finished?webPublicReport():null;
-      return st("Diagnóstico Bluetooth padrão concluído.","Standard Bluetooth diagnostics finished.");
+      return inspect?st("Diagnóstico Bluetooth padrão concluído.","Standard Bluetooth diagnostics finished."):
+        st("Sincronização Bluetooth padrão concluída.","Standard Bluetooth sync finished.");
     }
     for(const key of keys) {
-      if(!webModel()&&!["model","firmware","battery"].includes(key)) break;
-      web.values[key]=await webRead(key,full);
-      if(full) web.progress.current++;
-      if(key==="battery"||view==="advanced") render();
+      if(!webModel()&&!identityKeys.includes(key)) break;
+      web.values[key]=await webRead(key,inspect);
+      if(inspect) web.progress.current++;
+      if(key==="battery"||inspect&&view==="advanced") render();
     }
-    if(full) {
-      if(webModel()) {
-        web.values.alarms=await webReadAlarms(web.values.alarmCount);
+    if((diagnostic||mode==="sync")&&webModel()) {
+      web.values.alarms=await webReadAlarms(web.values.alarmCount);
+      if(diagnostic) {
         web.results.alarms={status:web.values.alarms?"decoded":web.values.alarmCount===undefined?"skipped":"undecoded"};
+        web.progress.current++;
       }
-      web.progress.current++;
+    }
+    if(inspect) {
       await webInventory();
       web.progress.current++;
-      web.finished=publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
+      web.finished=diagnostic&&publicModelCode(web.values.model)&&publicFirmware(web.values.firmware);
       webReport=web.finished?webPublicReport():null;
-    }
-    if(web.values.firmware) {
+    } else if(web.values.firmware) {
       state.lastSync=Date.now();
       save();
     }
     if(!webModel()) return st("O relógio não confirmou o modelo LS16. Controles específicos indisponíveis.","The watch did not confirm the LS16 model. Device controls are unavailable.");
     if(!web.values.firmware) return st("O relógio não respondeu à consulta de firmware.","The watch did not answer the firmware request.");
+    if(mode==="sync") return st("Leitura dos valores atuais concluída.","Current values synced.");
+    if(firmware) return st("Diagnóstico de firmware concluído.","Firmware diagnostics finished.");
   } finally { web.progress=null; }
 }
 function webLost(event) {
@@ -1043,7 +1070,7 @@ async function webConnect(device) {
       throw webError("Não foi possível abrir o canal Bluetooth do relógio. Feche outros apps conectados e tente novamente.","Could not open the watch’s Bluetooth channel. Close other connected apps and try again.");
     }
     web.attempts=0;
-    return webRefresh(state.autoSync);
+    return webRefresh(state.autoSync?"sync":"identity");
   });
 }
 async function webChoose(all=false) {
@@ -1088,7 +1115,9 @@ function webIdentity() {
 }
 function webSetting(key) {
   const [label,allowed,display]=webSettings[key];
-  const value=web.values[key], options=allowed??web.values.faces;
+  const raw=web.values.mask;
+  const value=screenSwitch[key]&&raw!==undefined&&activeCodec?.screen_switch_bit?Number(Boolean(raw&(1<<activeCodec.screen_switch_bit(screenSwitch[key])))):web.values[key];
+  const options=allowed??web.values.faces;
   if(value===undefined||!options?.length||!webWritable()) return webRow(label(),value===undefined?null:display(value));
   const placeholder=options.includes(value)?"":'<option value="" selected disabled>'+html(display(value))+'</option>';
   return '<form class="web-setting" data-web-setting="'+key+'"><label>'+label()+
@@ -1134,11 +1163,11 @@ function webWatchSettings() {
   const sample=v.heart?v.heart[0]+" BPM · "+fullDate.format(new Date(v.heart[1]*1000)):null;
   return '<section class="panel"><h2>'+st("Ajustes do relógio","Watch settings")+'</h2>'+
     (web.status?'<p class="muted" role="status">'+html(web.status)+'</p>':'')+
-    '<div class="actions">'+webButton(st("Ler ajustes","Read settings"),"web-read")+
+    '<div class="actions">'+webButton(st("Sincronizar ajustes","Sync settings"),"web-sync")+
     webButton(st("Sincronizar hora do computador","Sync computer time"),"web-clock",!webWritable()||web.busy)+
     webButton(st("Localizar relógio","Find watch"),"web-find",!webWritable()||web.busy)+'</div>'+
     '</section><section class="panel"><h2>'+st("Tela e preferências","Display and preferences")+'</h2>'+
-    ["brightness","duration","hours","units","temperature"].map(webSetting).join("")+'</section>'+
+    ["brightness","duration","raise","aod","hours","units","temperature"].map(webSetting).join("")+'</section>'+
     '<section class="panel"><h2>'+t.display+'</h2>'+webFaces(true)+'</section>'+
     '<section class="panel"><h2>'+st("Frequência cardíaca","Heart rate")+'</h2>'+webRow(st("Última amostra","Latest sample"),sample)+webSetting("heartMode")+
     '<div class="actions">'+webButton(st("Consultar BPM","Read BPM"),"web-heart")+'</div></section>'+
@@ -1147,11 +1176,11 @@ function webWatchSettings() {
 function webPublicReport() {
   const {model,firmware}=web.values;
   const allowed=["modules","capabilities","watchfaceStorage","mask","battery","brightness","duration","units","hours",
-    "temperature","faceStyles","language","bluetooth","raise","aod"];
+    "temperature","faceStyles","language","languages","bluetooth","raise","aod","activeFace","faces","batteryState"];
   const probes=Object.entries(web.results);
   return {schema:1,source:webVendor()?"web-bluetooth":"standard-ble",model:publicModelCode(model)?model:undefined,
     firmware:publicFirmware(firmware)?firmware:undefined,
-    firmwareDump:false,complete:web.finished,otaArchiveEvidence:webArchiveEvidence(model),services:web.checks,
+    firmwareDump:false,complete:web.finished,otaArchiveEvidence:webArchiveEvidence(model),services:web.checks,knownBrightnessLevels:webWritable()?webBrightnessLevels():undefined,
     probes:Object.fromEntries(probes),values:Object.fromEntries(allowed.filter(key=>web.values[key]!==undefined).map(key=>[key,web.values[key]]))};
 }
 function issueContent(report) {
@@ -1159,10 +1188,14 @@ function issueContent(report) {
   const status=Object.entries(report.probes).map(([key,probe])=>"- "+key+": "+probe.status+
     (probe.bytes===undefined?"":" ("+probe.bytes+" bytes)")).join("\n");
   const details=JSON.stringify({firmwareDump:report.firmwareDump,otaArchiveEvidence:report.otaArchiveEvidence,
-    services:report.services,values:report.values},null,2);
+    services:report.services,knownBrightnessLevels:report.knownBrightnessLevels,values:report.values},null,2);
   const body="## Diagnóstico do Hello App\n\n- Modelo: "+(report.model??"desconhecido")+
     "\n- Firmware: "+(report.firmware??"desconhecido")+
-    "\n- Origem: leitura Bluetooth\n\n### Consultas\n\n"+status+"\n\n### Dados técnicos\n\n"+details;
+    "\n- Origem: leitura Bluetooth\n- Idioma atual: "+(webLanguageName(report.values.language)??"—")+
+    "\n- Idiomas reportados: "+(report.values.languages?.codes.map(webLanguageName).join(", ")??"lista sem validação")+
+    "\n- Brilho atual: "+(report.values.brightness===undefined?"—":report.values.brightness+"%")+
+    "\n- Níveis de brilho do perfil B45: "+(report.knownBrightnessLevels?.map(n=>n+"%").join(", ")??"—")+
+    "\n\n### Consultas\n\n"+status+"\n\n### Dados técnicos\n\n"+details;
   return {title,body};
 }
 function webIssue(report) {
@@ -1171,66 +1204,24 @@ function webIssue(report) {
     firmware:report.firmware??"unknown",source:body});
   return issueRepo+"/new?"+params;
 }
-function renderIssueCard(report,studio=false) {
-  const url=studio?studioState?.issue_url:issueState.url;
-  const blocked=studio?(studioState?.busy||studioPending||studioState?.issue_uncertain):issueState.pending||issueState.uncertain;
-  const message=studio?studioState?.issue_error:issueState.message;
-  const preview=report?(studio?report:issueContent(report).body):null;
-  const link=url?'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+st("Ver issue publicada","View published issue")+'</a>':"";
-  const fallback=report&&!studio?'<a href="'+html(webIssue(report))+'" target="_blank" rel="noopener noreferrer">'+
-    st("Usar formulário do GitHub","Use GitHub issue form")+'</a>':"";
-  const submit=studio?studioButton(st("Publicar issue","Publish issue"),"publish_issue",blocked||!preview||Boolean(url)):
-    webButton(st("Publicar issue","Publish issue"),"web-publish",blocked||!preview||Boolean(url)||!isOfficialSite());
+function renderIssueCard(report,existingUrl) {
+  const preview=report?(existingUrl?report:issueContent(report).body):null;
+  const url=existingUrl||(report?webIssue(report):null);
   return '<section class="panel web-report"><h2>'+st("Enviar diagnóstico ao GitHub","Send diagnostics to GitHub")+'</h2>'+
-    '<p class="muted">'+st("O relatório público inclui a identificação técnica e o resultado de cada consulta.","The public report includes technical identity and every probe result.")+'</p>'+
+    '<p class="muted">'+st("Abra o formulário preenchido no GitHub e revise antes de publicar.","Open the prefilled GitHub form and review it before submitting.")+'</p>'+
     (!preview?'<small>'+st("Conclua o diagnóstico completo para liberar a publicação.","Finish the full scan to enable publication.")+'</small>':
     '<details><summary>'+st("Revisar relatório público","Review public report")+'</summary><textarea readonly aria-label="'+
       st("Relatório público","Public report")+'">'+html(preview)+'</textarea></details>')+
-    '<p role="status" data-issue-status>'+html(message??"")+'</p>'+
-    '<div class="actions">'+submit+link+fallback+'</div></section>';
+    (url?'<div class="actions"><a class="button primary" href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+
+      st("Publicar issue","Publish issue")+'</a></div>':"")+'</section>';
 }
-function requestWebIssue() {
-  if(!webReport||!isOfficialSite()||issueState.pending||issueState.uncertain||issueState.url) return;
-  const report=webReport;
-  const body='<p class="muted">'+st("Use um token do GitHub limitado a este repositório com permissão Issues: Read and write. Ele será usado somente nesta solicitação.","Use a GitHub token restricted to this repository with Issues: Read and write. The token is used for this request only.")+'</p>'+
-    '<label>'+st("Token do GitHub","GitHub token")+'<input type="password" name="token" required minlength="20" maxlength="255" autocomplete="off" spellcheck="false"></label>'+
-    '<label><input type="checkbox" required> '+st("Revisei o relatório e autorizo publicar uma issue pública.","I reviewed the report and authorize posting a public issue.")+'</label>';
-  openDialog(st("Publicar diagnóstico","Publish diagnostics"),form(body,st("Publicar issue","Publish issue")),data=>{
-    const token=data.get("token")?.trim();
-    const input=$("dialog").querySelector('[name="token"]');
-    input.value="";
-    if(webReport!==report||!token||!/^github_pat_[a-zA-Z0-9_]+$/.test(token)) {
-      notify(st("Use um token de acesso refinado do GitHub.","Use a fine-grained GitHub token."));
-      return false;
-    }
-    void publishWebIssue(report,token);
-  });
-}
-async function publishWebIssue(report,token) {
-  issueState.pending=true;
-  issueState.message=st("Publicando no GitHub…","Publishing to GitHub…");
-  render();
-  try {
-    const response=await fetch(issueApi,{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
-      signal:AbortSignal.timeout(20000),
-      headers:{"Accept":"application/vnd.github+json","Content-Type":"application/json","Authorization":"Bearer "+token},
-      body:JSON.stringify(issueContent(report))});
-    if([401,403,404,410,422,429].includes(response.status)) {
-      issueState.message=st("O GitHub recusou o envio. Confira a permissão do token e tente novamente.","GitHub rejected the request. Check token permissions and retry.");
-      return;
-    }
-    if(response.status!==201) throw Error();
-    const {html_url:url}=await response.json();
-    if(!/^https:\/\/github\.com\/soldieg\/HAYLOU-APP\/issues\/[1-9]\d*$/.test(url??"")) throw Error();
-    issueState.url=url;
-    issueState.message=st("Issue publicada.","Issue published.");
-  } catch {
-    issueState.uncertain=true;
-    issueState.message=st("Publicação sem confirmação. Consulte as issues antes de repetir.","Publication is unconfirmed. Check the issue list before retrying.");
-  } finally {
-    issueState.pending=false;
-    render();
-  }
+function otaChannelSummary(channel) {
+  if(!channel) return undefined;
+  if(channel.status) return showWebStatus(channel.status);
+  const modes=[channel.read&&st("leitura","read"),channel.writeWithResponse&&st("escrita com resposta","write with response"),
+    channel.writeWithoutResponse&&st("escrita sem resposta","write without response"),channel.notify&&st("notificação","notify"),
+    channel.indicate&&st("indicação","indicate")].filter(Boolean);
+  return modes.join(" · ")||st("sem propriedades compatíveis","no matching properties");
 }
 function browserAdvanced() {
   const ready=webPaired(),v=web.values;
@@ -1243,14 +1234,18 @@ function browserAdvanced() {
     webRow(st("Família de módulos","Firmware modules"),v.modules?Object.keys(v.modules).length:null)+
     (entries?'<details><summary>'+st("Versões dos módulos B45","B45 module metadata")+'</summary><div class="web-readings">'+entries+'</div></details>':"")+
     webRow(st("Canal OTA visível","OTA service visibility"),showWebStatus(web.checks.ota?.status))+
+    webRow(st("OTA · canal de controle","OTA · control channel"),otaChannelSummary(web.checks.ota?.control))+
+    webRow(st("OTA · canal de dados","OTA · data channel"),otaChannelSummary(web.checks.ota?.data))+
+    '<div class="actions">'+webButton(st("Diagnosticar só firmware","Check firmware only"),"web-firmware")+'</div>'+
     webRow(st("Acervo OTA para o modelo","Archived OTA for this model"),archiveStatus(snapshot.otaArchiveEvidence))+
-    webRow(st("Extração da memória instalada","Installed flash extraction"),web.finished?st("Caminho de leitura indisponível","Readback path unavailable"):null)+
+    webRow(st("Extração da memória instalada","Installed flash extraction"),web.checks.ota?st("Caminho de leitura indisponível","Readback path unavailable"):null)+
     (v.watchfaceStorage===undefined?"":webRow(st("Espaço para mostradores","Watch-face storage"),v.watchfaceStorage+" KB"))+
     '<small>'+st("A leitura cobre metadados e serviços expostos pelo relógio. A memória flash instalada ainda não pode ser extraída.","The scan reads metadata and services exposed by the watch. Installed flash extraction is unavailable.")+'</small>'+
     '<a href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/OTA_ACQUISITION_MATRIX.json">'+st("Consultar acervo OTA por modelo","Browse OTA archive by model")+'</a></section>';
   const identityPanel='<section class="panel web-report"><h2>'+st("Diagnóstico do dispositivo","Device diagnostics")+'</h2>'+
     '<p class="muted" role="status">'+html(web.status||(ready?t.paired:st("Conecte o relógio para consultar os dados.","Connect the watch to read its data.")))+'</p>'+
     (ready?webIdentity():"")+progress+'<div class="actions">'+(ready?
+    webButton(st("Sincronizar valores atuais","Sync current values"),"web-sync")+
     webButton(st("Rodar diagnóstico completo","Run full diagnostics"),"web-read")+webButton(t.disconnect,"disconnect"):
     webButton(webConnectLabel(),"connect")+webButton(st("Busca Bluetooth ampliada","Wider Bluetooth search"),"web-scan-all"))+'</div></section>';
   if(!ready) return identityPanel;
@@ -1259,7 +1254,7 @@ function browserAdvanced() {
   return identityPanel+firmware+renderIssueCard(webReport)+'<details class="panel web-report"'+(web.progress?' open':'')+
     '><summary>'+st("Detalhes técnicos","Technical details")+'</summary>'+
     '<div class="web-readings">'+webRow(st("Máscara de recursos","Feature mask"),v.mask===undefined?null:hexWeb(v.mask))+
-    webRow(st("Capacidades","Capabilities"),v.capabilities?.map(hexWeb).join(" · "))+table+'</div>'+
+    webRow(st("Capacidades","Capabilities"),v.capabilities?.map(hexWeb).join(" · "))+webRow(st("Idioma atual","Current language"),webLanguageName(v.language))+webRow(st("Idiomas confirmados","Confirmed languages"),v.languages?.codes.length)+webRow(st("Níveis de brilho B45","B45 brightness levels"),snapshot.knownBrightnessLevels?.map(n=>n+"%").join(" · "))+table+'</div>'+
     '<div class="actions">'+webButton(st("Salvar diagnóstico local","Save local diagnostics"),"web-export",web.busy||!Object.keys(snapshot.probes).length)+
     '</div></details>';
 }
@@ -1282,7 +1277,21 @@ async function webFind() {
   await webSet(0x1a,[codec.find_watch()]);
   return st("O relógio confirmou o comando de localização.","The watch acknowledged the find command.");
 }
+async function applyScreenSwitch(key,value) {
+  const codec=await loadWebCodec();
+  const kind=screenSwitch[key];
+  const bit=codec.screen_switch_bit(kind);
+  const before=await webRead("mask");
+  if(before===undefined||bit>31||![0,1].includes(value)) throw webError("A máscara de tela não foi confirmada.","The display settings mask was not confirmed.");
+  if(Number(Boolean(before&(1<<bit)))!==value) await webSet(0x90,[1,bit,value]);
+  web.values.mask=await webRead("mask");
+  if(web.values.mask===undefined||!codec.screen_mask_matches(kind,Boolean(value),before,web.values.mask)) {
+    throw webError("A releitura não confirmou a configuração de tela.","The display setting could not be verified.");
+  }
+  return webSettings[key][0]()+" · "+st("Confirmado no relógio","Verified on the watch");
+}
 async function webApplySetting(key,value) {
+  if(screenSwitch[key]) return applyScreenSwitch(key,value);
   const [label,allowed,,payload]=webSettings[key];
   const options=allowed??await webRead("faces");
   if(!options?.includes(value)||await webRead(key)===undefined) throw webError("A opção não foi confirmada pelo relógio.","The watch did not confirm this option.");
@@ -1311,7 +1320,7 @@ function webAlarm(body) {
 }
 async function webReadAlarms(count) {
   if(count===undefined) return;
-  const frames=await webExchange(0x9c,0x70,[3],()=>undefined,true);
+  const frames=await webExchange(0x9c,0x70,[3],()=>undefined,rows=>count===0?rows.every(row=>row.length===0):rows.length>=count&&rows.every(webAlarm));
   if(count===0&&frames.every(frame=>frame.length===0)) return [];
   const records=frames.map(webAlarm);
   if(records.length!==count||records.some(row=>!row)||new Set(records.map(row=>row.id)).size!==count) return;
@@ -1495,9 +1504,9 @@ function finder() {
 }
 const actions = {
   connect:()=>webChoose(),"web-scan-all":()=>webChoose(true),disconnect:()=>{webDisconnect();view="watch";render();window.scrollTo(0,0);},
-  sync:()=>{if(studioState?.device){sendStudio("read");return;}if(webPaired()) return webRun(()=>webRefresh(false));},
+  sync:()=>{if(studioState?.device){sendStudio("read");return;}if(webPaired()) return webRun(()=>webRefresh("sync"));},
   "web-advanced":()=>{view="advanced";render();window.scrollTo(0,0);},
-  "web-read":()=>{if(webPaired()) return webRun(()=>webRefresh(true));},
+  "web-read":()=>{if(webPaired()) return webRun(()=>webRefresh("diagnostic"));},
   "web-alarms":()=>{if(webPaired()&&webModel()) return webRun(async()=>{
     web.values.alarmCount=await webRead("alarmCount");
     web.values.alarms=await webReadAlarms(web.values.alarmCount);
@@ -1505,7 +1514,8 @@ const actions = {
   });},
   "web-clock":()=>{if(webPaired()&&webWritable()) return webRun(webClock);},
   "web-find":()=>{if(webPaired()&&webWritable()) return webRun(webFind);},
-  "web-publish":requestWebIssue,
+  "web-sync":()=>{if(webPaired()) return webRun(()=>webRefresh("sync"));},
+  "web-firmware":()=>{if(webPaired()) return webRun(()=>webRefresh("firmware"));},
   "web-export":()=>{
     if(!webPaired()) return;
     const {heart,alarms,...settings}=web.values;
@@ -1536,10 +1546,8 @@ document.addEventListener("click",event=>{
   if (group === "filter") {filter=value;render();}
   if (group === "day") {day=value;render();}
   if (["face","theme","recordMode"].includes(group)) {state[group]=value;commit();render();}
-  if(action==="studio-publish_issue") openDialog(st("Publicar diagnóstico","Publish diagnostics"),
-    form('<p>'+st("O Studio enviará o relatório revisado como uma nova issue pública.","Studio will send the reviewed report as a new public issue.")+'</p>',
-    st("Confirmar publicação","Confirm publication")),()=>{void sendStudio("publish_issue",{confirmed:true});});
-  else if(action==="studio-clock") sendStudio("clock",{...computerClock(),confirmed:true});
+
+  if(action==="studio-clock") sendStudio("clock",{...computerClock(),confirmed:true});
   else if(action==="studio-find") sendStudio("find",{confirmed:true});
   else if(action?.startsWith("studio-")) sendStudio(action.slice(7));
   else actions[action]?.(item);

@@ -52,40 +52,37 @@ fn result_label(s:&str)->&str{match s{
  "cleanup_unconfirmed"|"connection_unconfirmed"=>tr("Estado da conexão não confirmado","Connection state unconfirmed"),"advertisement_changed"|"target_not_unique"=>tr("Não foi possível confirmar o dispositivo selecionado","Could not confirm selected device"),
  "adapter_unavailable"|"unsupported_platform"=>tr("Adaptador ou plataforma indisponível","Adapter or platform unavailable"),"exclusive_reader_busy"=>tr("Outro coletor está em uso","Another reader is active"),
  "link_lost"|"link_or_allowlist_failure"=>tr("Conexão perdida ou operação recusada","Connection lost or operation rejected"),"notification_stream_ended"|"notification_queue_busy"|"response_limit"=>tr("Canal de notificações instável","Notification channel unstable"),
- "github_cli_unavailable"=>tr("GitHub CLI não instalado. Abra o formulário pelo navegador.","GitHub CLI unavailable. Open the browser form."),"github_submission_failed"=>tr("Envio não confirmado. Verifique a autenticação do GitHub CLI e as issues antes de tentar novamente.","Submission not confirmed. Check GitHub CLI authentication and existing issues before retrying."),"github_submission_uncertain"=>tr("Resultado do envio incerto. Consulte as issues antes de reenviar.","Submission outcome uncertain. Check issues before resubmitting."),
  "export_failed"=>tr("Não foi possível salvar o log local","Could not save local log"),"no_communication"=>tr("Nenhuma comunicação registrada","No communication recorded"),"log_limit"=>tr("Limite de log excedido","Log limit exceeded"),"runtime_unavailable"=>tr("Leitor indisponível","Reader unavailable"),_=>tr("Falha ou resultado não confirmado","Failure or unconfirmed result")}}
 fn display(r:&Reading)->String{match r{
  Reading::Text(s)=>s.clone(),Reading::Number(n)=>n.to_string(),Reading::Percent(n)=>format!("{n}%"),Reading::Seconds(n)=>format!("{n} s"),Reading::Kilobytes(n)=>format!("{n} KB"),Reading::Flag(v)=>if *v{tr("Sim","Yes")}else{tr("Não","No")}.into(),
  Reading::Metric(v)=>if *v{tr("Métricas","Metric")}else{tr("Imperiais","Imperial")}.into(),Reading::Hour24(v)=>if *v{"24 h"}else{"12 h"}.into(),Reading::Hex(n)=>format!("0x{n:08X}"),Reading::Count(n)=>n.to_string(),Reading::Ids(a)=>a.iter().map(u32::to_string).collect::<Vec<_>>().join(", "),Reading::HeartSample{bpm,unix}=>format!("{} BPM | {} {}",bpm,tr("amostra Unix","sample Unix"),unix),Reading::Temperature(c)=>if *c{"°C"}else{"°F"}.into()}}
 #[derive(Clone,Copy,PartialEq,Eq)]enum Tab{Info,Controls,Log,Advanced}
-struct App{hello:Option<hello_app::Server>,alarm_editor:Option<(u8,u8,u8)>,full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,share:bool,submission:Option<Receiver<Result<String,&'static str>>>,submitted:Option<String>,submission_error:Option<&'static str>,root:PathBuf}
+struct App{hello:Option<hello_app::Server>,alarm_editor:Option<(u8,u8,u8)>,full_read_ready:bool, sidebar_active:bool,library_open:bool,library:ota_library::Panel,reference_card:device_card::Card,scanner:discovery::Panel,device:Option<Found>,catalog_rx:Option<Receiver<Result<Option<live::RemoteSupport>,&'static str>>>,catalog:Option<live::RemoteSupport>,catalog_checked:bool,catalog_error:bool,state:State,tab:Tab,fields:BTreeMap<&'static str,Reading>,alarms:Option<Vec<Alarm>>,drafts:BTreeMap<&'static str,u32>,confirm:Option<Action>,experimental:bool,action:Action,log:Vec<Log>,pending:Option<Receiver<Event>>,cancel:Arc<AtomicBool>,owned:bool,notice:Option<&'static str>,saved:Option<PathBuf>,root:PathBuf}
 impl App{
- fn new()->Self{Self{hello:None,alarm_editor:None,full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,share:false,submission:None,submitted:None,submission_error:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
+ fn new()->Self{Self{hello:None,alarm_editor:None,full_read_ready:false,sidebar_active:false,library_open:false,library:Default::default(),reference_card:Default::default(),scanner:discovery::Panel::new(),device:None,catalog_rx:None,catalog:None,catalog_checked:false,catalog_error:false,state:State::Idle,tab:Tab::Info,fields:BTreeMap::new(),alarms:None,drafts:BTreeMap::new(),confirm:None,experimental:false,action:Action::Read,log:vec![],pending:None,cancel:Arc::new(AtomicBool::new(false)),owned:false,notice:None,saved:None,root:std::env::current_exe().ok().and_then(|p|p.parent().map(|p|p.to_path_buf())).unwrap_or_else(||PathBuf::from("."))}}
  fn busy(&self)->bool{self.pending.is_some()}
- fn select(&mut self,d:Found){self.alarm_editor=None;self.full_read_ready=false;self.sidebar_active=false;self.reference_card.select(&d);self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;self.share=false;self.submitted=None;self.submission_error=None;}
+ fn select(&mut self,d:Found){self.alarm_editor=None;self.full_read_ready=false;self.sidebar_active=false;self.reference_card.select(&d);self.device=Some(d);if !cfg!(test){self.refresh_catalog();}self.state=State::Idle;self.tab=Tab::Info;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.experimental=false;self.action=Action::Read;self.log.clear();self.owned=false;self.notice=None;self.saved=None;}
  fn refresh_catalog(&mut self){if let Some(d)=&self.device{self.catalog=None;self.catalog_checked=false;self.catalog_error=false;let(tx,rx)=mpsc::channel();self.catalog_rx=Some(rx);live::fetch_catalog(d.model.clone(),tx);}}
- fn start(&mut self){self.start_action(Action::Read);}
+ fn start(&mut self){self.start_action(Action::Sync);}
  fn start_action(&mut self,action:Action){
-  if self.busy()||self.submission.is_some()||!self.owned{return}
+  if self.busy()||!self.owned{return}
   let Some(target)=self.device.clone()else{return};
-  if !matches!(action,Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
+  if !matches!(action,Action::Sync|Action::Read|Action::FirmwareCheck)&&!self.can_edit(){return}
   for k in ["firmware_export_check_status","firmware_export_check_error","firmware_export_capability_checked","firmware_export_method_available","legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable"]{self.fields.remove(k);}
-  match action{Action::Read=>{self.fields.clear();self.alarms=None;self.drafts.clear();},Action::FirmwareCheck=>{
+  match action{Action::Sync|Action::Read=>{self.fields.clear();self.alarms=None;self.drafts.clear();},Action::FirmwareCheck=>{
    for k in ["model","firmware","standard_model","standard_firmware","hardware_revision","software_revision","service_count","characteristic_count","readable_characteristics"]{self.fields.remove(k);}
   },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
   },Action::Alarm(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");},Action::FindWatch|Action::Clock(_)=>{}}
-  self.sidebar_active=true;self.full_read_ready=false;self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.share=false;self.notice=None;self.submitted=None;self.submission_error=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
+  self.sidebar_active=true;self.full_read_ready=false;self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.notice=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
  }
- fn can_edit(&self)->bool{!self.busy()&&self.state==State::Disconnected&&self.owned&&self.submission.is_none()&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16)&&matches!(self.fields.get("model"),Some(Reading::Text(x)) if x=="LS16002")&&matches!(self.fields.get("firmware"),Some(Reading::Text(x)) if x=="V1.0.0R0.8T0.9H0.0B45")}
+ fn can_edit(&self)->bool{!self.busy()&&self.state==State::Disconnected&&self.owned&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16)&&matches!(self.fields.get("model"),Some(Reading::Text(x)) if x=="LS16002")&&matches!(self.fields.get("firmware"),Some(Reading::Text(x)) if x=="V1.0.0R0.8T0.9H0.0B45")}
  fn save(&mut self){if self.busy()||self.log.is_empty()||self.saved.is_some(){return}if let Some(d)=&self.device{match live::export(&self.root.join("communication_logs").join(if self.action==Action::FirmwareCheck {"firmware_checks"} else {"sessions"}),d,&self.fields,&self.log){Ok(p)=>self.saved=Some(p),Err(e)=>self.notice=Some(e)}}}
  fn poll(&mut self){
 
   let catalog_result=self.catalog_rx.as_ref().and_then(|rx|match rx.try_recv(){Ok(r)=>Some(r),Err(TryRecvError::Disconnected)=>Some(Err("catalog_unavailable")),Err(TryRecvError::Empty)=>None});
   if let Some(r)=catalog_result{self.catalog_rx=None;self.catalog_checked=true;match r{Ok(v)=>self.catalog=v,Err(_)=>self.catalog_error=true}}
-  let submission_result=self.submission.as_ref().and_then(|rx|match rx.try_recv(){Ok(r)=>Some(r),Err(TryRecvError::Disconnected)=>Some(Err("github_submission_uncertain")),Err(TryRecvError::Empty)=>None});
-  if let Some(r)=submission_result{self.submission=None;match r{Ok(url)=>self.submitted=Some(url),Err(e)=>self.submission_error=Some(e)}}
   let mut done=None;
   if let Some(rx)=&self.pending{loop{match rx.try_recv(){
    Ok(Event::State(s))=>self.state=s,Ok(Event::Field(k,r))=>{self.fields.insert(k,r);},Ok(Event::Alarms(a))=>self.alarms=Some(a),
@@ -93,11 +90,11 @@ impl App{
    Ok(Event::Done(s))=>{done=Some(s);break},Err(TryRecvError::Empty)=>break,Err(TryRecvError::Disconnected)=>{done=Some("cleanup_unconfirmed");self.state=State::Uncertain;break}
   }}}
   if let Some(s)=done{self.pending=None;self.notice=Some(s);self.full_read_ready=self.action==Action::Read&&s=="completed";
-   if self.action==Action::FirmwareCheck{
+   if matches!(self.action,Action::FirmwareCheck|Action::Read){
     let result=DumpCheck::from_result(s);
     self.fields.insert("firmware_export_check_status",Reading::Text(result.code().into()));
     if result==DumpCheck::Inconclusive{self.fields.insert("firmware_export_check_error",Reading::Text(s.into()));}
-    self.notice=Some(result.code());
+    if self.action==Action::FirmwareCheck{self.notice=Some(result.code());}
    }
    if matches!(self.action,Action::Change(..)|Action::Alarm(..))&&(s!="completed"||self.state==State::Uncertain){self.fields.remove("model");self.fields.remove("firmware");self.confirm=None;self.experimental=false;}if matches!(self.state,State::Locating|State::Connecting)||(s=="shared_connection_read_only"){self.state=State::Idle;}self.save();}
  }
@@ -175,7 +172,7 @@ impl App{
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::Alarm(id,AlarmEdit::Enabled(on))=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Alarm(id,AlarmEdit::Time(h,m))=>(format!("{} ID {id} → {h:02}:{m:02}",tr("Alarme","Alarm")),true),Action::FindWatch=>(tr("Localizar relógio","Find watch").into(),false),Action::Clock(_)=>(tr("Sincronizar hora","Sync clock").into(),false),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::Alarm(id,AlarmEdit::Enabled(on))=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Alarm(id,AlarmEdit::Time(h,m))=>(format!("{} ID {id} → {h:02}:{m:02}",tr("Alarme","Alarm")),true),Action::FindWatch=>(tr("Localizar relógio","Find watch").into(),false),Action::Clock(_)=>(tr("Sincronizar hora","Sync clock").into(),false),Action::Sync|Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -206,7 +203,7 @@ impl App{
     DumpCheck::Cancelled=>tr("Verificação cancelada","Check cancelled"),
     _=>tr("Leitura da flash ainda não verificada","Flash readback not yet checked"),
    });
-   if ui.add_enabled(self.owned&&!self.busy()&&self.submission.is_none(),
+   if ui.add_enabled(self.owned&&!self.busy(),
     egui::Button::new(tr("Verificar leitura da memória","Check memory readback"))).clicked(){self.start_action(Action::FirmwareCheck);}
    ui.collapsing(tr("Detalhes técnicos","Technical details"),|ui|{
     ui.small(tr("A verificação inventaria a conexão. O resultado é salvo localmente em communication_logs/firmware_checks.",
@@ -222,36 +219,22 @@ impl App{
   ui.group(|ui|{
    ui.strong(tr("Contribuir com suporte","Contribute device support"));
    if !self.full_read_ready{
-    ui.small(tr("Faça uma leitura completa para preparar o relatório público.","Run a complete read to prepare the public report."));
-    if ui.add_enabled(self.owned&&!self.busy()&&self.submission.is_none(),
-      egui::Button::new(tr("Ler tudo","Read all"))).clicked(){self.start();}
+    ui.small(tr("Rode o diagnóstico para preparar o relatório público.","Run diagnostics to prepare the public report."));
+    if ui.add_enabled(self.owned&&!self.busy(),
+      egui::Button::new(tr("Rodar diagnóstico","Run diagnostics"))).clicked(){self.start_action(Action::Read);}
    }
    ui.horizontal_wrapped(|ui|{
     if let Some(path)=&self.saved{
      if ui.button(tr("Abrir pasta","Open folder")).clicked(){open_zip(path);}
      if ui.button(tr("Copiar caminho","Copy path")).clicked(){ui.ctx().copy_text(path.join("communication.zip").display().to_string());}
     }
-    if ui.add_enabled(self.full_read_ready&&self.saved.is_some()&&!self.busy()&&self.submission.is_none()
-       &&self.submitted.is_none(),egui::Button::new(tr("Enviar ao GitHub","Send to GitHub"))).clicked(){self.share=true;}
+    if self.full_read_ready&&self.saved.is_some()&&!self.busy(){
+     ui.hyperlink_to(tr("Publicar issue","Publish issue"),live::issue_url(&device,&self.fields,&self.log));
+     if ui.button(tr("Copiar diagnóstico público","Copy public diagnostics")).clicked(){
+      ui.ctx().copy_text(live::issue_report(&device,&self.fields,&self.log));
+     }
+    }
    });
-   if self.share&&self.full_read_ready {
-    ui.small(tr("O GitHub receberá o relatório público revisável da leitura completa. A captura detalhada fica no PC.",
-                "GitHub receives the reviewable public report from the complete read. The detailed capture stays on the PC."));
-    if ui.button(tr("Confirmar publicação","Confirm publication")).clicked(){
-     let(tx,rx)=mpsc::channel();self.submission=Some(rx);self.submission_error=None;self.share=false;
-     live::submit_issue(device.clone(),self.fields.clone(),self.log.clone(),tx);
-    }
-    if ui.button(tr("Cancelar","Cancel")).clicked(){self.share=false;}
-   }
-   if let Some(e)=self.submission_error{
-    ui.colored_label(Color32::YELLOW,result_label(e));
-    if ui.button(tr("Copiar relatório público","Copy public report")).clicked(){
-     ui.ctx().copy_text(live::issue_report(&device,&self.fields,&self.log));
-    }
-    ui.hyperlink_to(tr("Abrir formulário no GitHub","Open GitHub form"),live::issue_url(&device,&self.fields));
-   }
-   if let Some(url)=&self.submitted{ui.hyperlink_to(tr("Relatório publicado","Published report"),url);}
-   if self.submission.is_some(){ui.spinner();}
    if self.full_read_ready{
     ui.collapsing(tr("Prévia do relatório público","Public report preview"),|ui|{
      ui.monospace(live::issue_report(&device,&self.fields,&self.log));
@@ -267,7 +250,8 @@ impl App{
   }
   ui.add_enabled_ui(!self.busy(),|ui|{ui.checkbox(&mut self.owned,tr("Meu relógio","My watch"));});
   ui.horizontal_wrapped(|ui|{
-   if ui.add_enabled(self.owned&&!self.busy()&&self.submission.is_none(),egui::Button::new(tr("Ler tudo","Read all"))).clicked(){self.start();}
+   if ui.add_enabled(self.owned&&!self.busy(),egui::Button::new(tr("Sincronizar valores atuais","Sync current values"))).clicked(){self.start();}
+   if ui.add_enabled(self.owned&&!self.busy(),egui::Button::new(tr("Rodar diagnóstico","Run diagnostics"))).clicked(){self.start_action(Action::Read);}
    if self.busy()&&ui.button(tr("Parar leitura","Stop read")).clicked(){self.cancel.store(true,Ordering::Relaxed);}
   });
   if let Some(n)=self.notice{ui.small(result_label(n));}
@@ -290,7 +274,6 @@ impl eframe::App for App{
  fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
   self.poll();
   self.poll_hello(ctx);
-  if self.submission.is_some(){ctx.request_repaint_after(Duration::from_millis(150));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);}}
   if self.busy(){ctx.request_repaint_after(Duration::from_millis(100));if ctx.input(|i|i.viewport().close_requested()){ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);self.cancel.store(true,Ordering::Relaxed);}}
   egui::TopBottomPanel::top("navigation").show(ctx,|ui|{ui.horizontal(|ui|{
    ui.heading("Haylou Studio Universal");
@@ -305,7 +288,7 @@ impl eframe::App for App{
    ui.toggle_value(&mut self.library_open,tr("Acervo OTA","OTA archive"));
    if ui.selectable_label(!i18n::english(),"Português (BR)").clicked(){i18n::set_english(false)}
    if ui.selectable_label(i18n::english(),"English").clicked(){i18n::set_english(true)}
-   if ui.add_enabled(!self.busy()&&self.submission.is_none(),egui::Button::new(tr("Dispositivos","Devices"))).clicked(){self.device=None;self.catalog_rx=None;self.catalog=None;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.log.clear();self.state=State::Idle;self.saved=None;self.notice=None;}
+   if ui.add_enabled(!self.busy(),egui::Button::new(tr("Dispositivos","Devices"))).clicked(){self.device=None;self.catalog_rx=None;self.catalog=None;self.fields.clear();self.alarms=None;self.drafts.clear();self.confirm=None;self.log.clear();self.state=State::Idle;self.saved=None;self.notice=None;}
   });});
   if !self.library_open&&self.device.is_some(){
    egui::TopBottomPanel::bottom("dock").show(ctx,|ui|{

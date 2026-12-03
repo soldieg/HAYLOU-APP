@@ -22,6 +22,30 @@ pub fn text(body:&[u8],kind:TextKind,policy:Policy)->Option<String>{
  valid.then(||s.to_owned())
 }
 pub fn raw_byte(b:&[u8])->Option<u8>{match b{[v]=>Some(*v),_=>None}}
+pub const B45_BRIGHTNESS_LEVELS: &[u32] = &[20, 40, 60, 80, 100];
+
+pub fn supported_languages(bytes: &[u8]) -> Option<&[u8]> {
+    let [current, default, languages @ ..] = bytes else { return None };
+    if !(2..=64).contains(&languages.len()) || !languages.contains(current) || !languages.contains(default) {
+        return None;
+    }
+    let mut seen = [false; 256];
+    for &code in languages {
+        if seen[usize::from(code)] {
+            return None;
+        }
+        seen[usize::from(code)] = true;
+    }
+    Some(languages)
+}
+
+#[cfg(test)]
+#[test]
+fn single_byte_is_not_a_language_list() {
+    assert_eq!(supported_languages(&[11]), None);
+    assert_eq!(supported_languages(&[11, 0, 0, 11]), Some(&[0, 11][..]));
+    assert_eq!(supported_languages(&[11, 0, 11, 11]), None);
+}
 pub fn percent(b:&[u8])->Option<u8>{raw_byte(b).filter(|p|*p<=100)}
 pub fn brightness(b:&[u8],p:Policy)->Option<u8>{match p{Policy::HistoricalDisplay=>raw_byte(b),Policy::Validated=>percent(b)}}
 pub fn duration(b:&[u8])->Option<u16>{Some(u16::from_le_bytes(b.try_into().ok()?))}

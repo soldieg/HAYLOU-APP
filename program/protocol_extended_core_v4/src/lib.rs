@@ -9,7 +9,7 @@ pub enum Kind{DeviceId,UserProfile,DeviceInfoB45,FaceStyles,ContactCount,Languag
 pub use ls16_protocol_metadata_screen_v3::{ByteOrder,ModuleWord,Modules};
 #[derive(Debug,Clone,PartialEq,Eq)]pub enum Value{
  Legacy(Parsed),Modules(Modules),PrivateDeviceId{utf8_bytes:usize},PrivateUserProfile{gender_code:u8,age:u8,height_raw:u8,weight_raw:u16},
- FaceStyles{codes:[u8;8]},ContactCount(u32),LanguageCode(u8),LanguageListUnresolved(Vec<u8>),
+ FaceStyles{codes:[u8;8]},ContactCount(u32),LanguageCode(u8),LanguageList{current:u8,default:u8,codes:Vec<u8>},LanguageListUnresolved(Vec<u8>),
  Indicator(bool),Options(Vec<(u8,Vec<u8>)>),
  Sedentary{interval_raw:u8,start:[u8;2],end:[u8;2],pause:bool,pause_start:[u8;2],pause_end:[u8;2],unknown:[u8;3]},
  BindingRaw(u8),ReminderCounts{reminders:u8,alarms:u8},
@@ -60,8 +60,10 @@ pub fn interpret(tx:&[u8],rx:&[u8])->Result<Decoded,Error>{
   Kind::FaceStyles=>(Evidence::Partial,Value::FaceStyles{codes:b.try_into().map_err(|_|Error::Shape)?}),
   Kind::ContactCount=>{let _=word(b)?;let n=common::contact_count(b).ok_or(Error::Range)?;(Evidence::SdkAndCapture,Value::ContactCount(n))},
   Kind::Language=>match b{[n]=>(Evidence::SdkAndCapture,Value::LanguageCode(*n)),_=>return Err(Error::Shape)},
-  // One byte was observed; SDK list requires >3. Preserve bytes, do not invent list.
-  Kind::SupportedLanguages=>return Ok(Decoded{kind,evidence:Evidence::Opaque,value:Value::LanguageListUnresolved(b.to_vec())}),
+  Kind::SupportedLanguages=>match common::supported_languages(b){
+   Some(codes)=>(Evidence::Partial,Value::LanguageList{current:b[0],default:b[1],codes:codes.to_vec()}),
+   None=>return Ok(Decoded{kind,evidence:Evidence::Opaque,value:Value::LanguageListUnresolved(b.to_vec())}),
+  },
   Kind::BluetoothIndicator=>(Evidence::SdkAndCapture,Value::Indicator(indicator(b,2)?)),
   Kind::WorkoutIndicator=>(Evidence::SdkAndCapture,Value::Indicator(indicator(b,0)?)),
   Kind::SleepIndicator=>(Evidence::SdkAndCapture,Value::Indicator(indicator(b,1)?)),
@@ -84,6 +86,7 @@ pub fn interpret_counted_activity(tx:&[u8],rx:&[u8],ct:&[u8],cr:&[u8])->Result<D
  Ok(Decoded{kind:None,evidence:Evidence::Partial,value:Value::PrivateActivity(activity)})
 }
 pub use ls16_protocol_metadata_screen_v3::{clock_payload, ota_evidence, OtaEvidence, ScreenProfile, ScreenGet, FIND_WATCH};
+pub use ls16_protocol_common_v2::B45_BRIGHTNESS_LEVELS;
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]pub struct ScreenState(ls16_protocol_metadata_screen_v3::ScreenState);
 impl ScreenState{
  pub fn new(brightness:u8,duration:u16,mask:u32)->Result<Self,Error>{ls16_protocol_metadata_screen_v3::ScreenState::new(brightness,duration,mask).map(Self).map_err(|_|Error::Range)}

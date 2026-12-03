@@ -1,7 +1,7 @@
 use crate::{
     label,
     live::{self, Action, AlarmEdit, DumpCheck},
-    result_label, state_label, App, Tab,
+    result_label, state_label, App,
 };
 use eframe::egui::{Context, ViewportCommand};
 use serde_json::{json, Value};
@@ -34,7 +34,7 @@ impl App {
             self.cancel.store(true, Ordering::Relaxed);
             return Ok(());
         }
-        if self.busy() || self.scanner.busy() || self.submission.is_some() {
+        if self.busy() || self.scanner.busy() {
             return Err("studio_busy");
         }
         if action == "scan" {
@@ -68,6 +68,7 @@ impl App {
         }
         match action {
             "read" => self.start(),
+            "diagnose" => self.start_action(Action::Read),
             "memory" => self.start_action(Action::FirmwareCheck),
             "heart" if self.can_edit() => self.start_action(Action::ReadHeart),
             "find" if self.can_edit() && cmd["confirmed"] == true => self.start_action(Action::FindWatch),
@@ -126,21 +127,6 @@ impl App {
                 self.start_action(Action::Alarm(id, edit));
             }
             "folder" => super::open_zip(self.saved.as_deref().ok_or("report_unavailable")?),
-            "contribute" if self.full_read_ready && self.saved.is_some() => {
-                self.library_open = false;
-                self.tab = Tab::Advanced;
-                self.share = true;
-                ctx.send_viewport_cmd(ViewportCommand::Focus);
-            }
-            "publish_issue" if self.full_read_ready && self.saved.is_some() && self.submitted.is_none()
-                && self.submission_error != Some("github_submission_uncertain") && cmd["confirmed"] == true => {
-                let device = self.device.clone().ok_or("report_unavailable")?;
-                let (tx, rx) = std::sync::mpsc::channel();
-                self.submission = Some(rx);
-                self.submission_error = None;
-                self.share = false;
-                live::submit_issue(device, self.fields.clone(), self.log.clone(), tx);
-            }
             _ => return Err("action_unavailable"),
         }
         Ok(())
@@ -191,15 +177,14 @@ impl App {
         json!({
             "mode":"studio","connection":state_label(self.state),"message":self.notice.map(result_label),
             "device":self.device.as_ref().map(|device|device.model.as_str()), "devices":devices,
-            "busy":self.busy()||self.scanner.busy()||self.submission.is_some(), "can_edit":self.can_edit(),
+            "busy":self.busy()||self.scanner.busy(), "can_edit":self.can_edit(),
             "fields":fields,"settings":settings,"alarms":alarms,
             "memory":DumpCheck::from_fields(&self.fields).code(),"report":self.saved.is_some(),
             "contribute":self.full_read_ready&&self.saved.is_some(), "logs":logs,
             "archive_evidence":self.device.as_ref().map(|device|live::archive_evidence(device,&self.fields)),
             "issue_report":self.device.as_ref().filter(|_|self.full_read_ready&&self.saved.is_some())
                 .map(|device|live::issue_report(device,&self.fields,&self.log)),
-            "issue_url":self.submitted,"issue_error":self.submission_error.map(result_label),
-            "issue_uncertain":self.submission_error==Some("github_submission_uncertain"),
+            "issue_url":self.device.as_ref().filter(|_|self.full_read_ready&&self.saved.is_some()).map(|device|live::issue_url(device,&self.fields,&self.log)),
             "summary":{"reads":reads,"valid":valid,"changes":changes,"unresolved":unresolved},
         })
     }
