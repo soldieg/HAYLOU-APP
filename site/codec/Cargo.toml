@@ -1,0 +1,17 @@
+[package]
+name = "haylou-site-codec"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ls16-protocol-metadata-screen-v3 = { path = "../../program/protocol_metadata_screen_v3" }
+ls16-protocol-common-v2 = { path = "../../program/protocol_common_v2" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

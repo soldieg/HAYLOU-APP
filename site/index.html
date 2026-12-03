@@ -212,6 +212,14 @@ dialog.pairing-sheet{border-radius:32px;padding:20px 23px 23px}
 .pairing-sheet .row{justify-content:center;position:relative;padding:0 37px}
 .pairing-sheet .row button{position:absolute;right:0;display:grid;place-items:center;min-height:33px;width:33px;padding:0;line-height:1}
 .web-readings,.web-setting{display:grid;gap:.5rem}
+.web-report{display:grid;gap:.85rem}
+.web-report details summary{font-weight:650;cursor:pointer}
+.web-report .web-readings{margin-top:.75rem}
+.web-report progress{width:100%;accent-color:var(--accent)}
+.web-report textarea{width:100%;min-height:14rem;resize:vertical;font-family:monospace}
+.web-report code{overflow-wrap:anywhere}
+.web-report a.button{text-decoration:none}
+.web-report .row{gap:.5rem}
 .web-readings strong{overflow-wrap:anywhere;text-align:right}
 .web-setting{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin:.45rem 0}
 .web-setting:has([name="enabled"]){grid-template-columns:minmax(0,1fr) auto auto}
@@ -537,10 +545,8 @@ function settings() {
       t[key]+'<span class="theme-indicator" aria-hidden="true"></span></span>')).join("")+'</div></section>'+
     '<section><h2 class="settings-heading">'+t.sync+'</h2><div class="panel settings-panel">'+
     toggle("autoSync","autoDesc","sync")+toggle("reconnect","reconnectDesc","signal")+'</div></section>'+
-    (webPaired()&&webModel()?'<section class="panel"><h2>'+st("Ajustes do relógio","Watch settings")+'</h2>'+
-      ["brightness","duration","hours","units","temperature"].map(webSetting).join("")+
-      (web.status?'<p class="muted" role="status">'+html(web.status)+'</p>':'')+
-      '<div class="actions">'+button(st("Ler ajustes do relógio","Read watch settings"),"web-read","ghost")+'</div></section>':'')+
+    (webPaired()&&webModel()?webWatchSettings():"")+
+    (localStudio&&studioState?.device?studioWatchSettings():"")+
     '<section><h2 class="settings-heading">'+t.features+'</h2><div class="panel settings-panel">'+
     '<button class="settings-row settings-action" data-action="finder">'+icon("sound")+settingText("finder","finderDesc")+
     '<span class="control-arrow" aria-hidden="true"></span></button>'+
@@ -568,6 +574,31 @@ function advanced() {
   if (!localStudio) return header("advanced")+'<div class="advanced-layout">'+browserAdvanced()+'</div>';
   return header("advanced")+'<div id="studioState" class="advanced-layout">'+studioPanel()+'</div>';
 }
+function studioWatchSettings() {
+  const s=studioState, blocked=s.busy||studioPending;
+  const disabled=blocked||!s.can_edit;
+  return '<section id="studioSettings" class="panel"><h2>'+st("Ajustes do relógio","Watch settings")+'</h2>'+
+    (s.message?'<p class="muted" role="status">'+html(s.message)+'</p>':"")+'<div class="actions">'+
+    studioButton(st("Ler batimento","Read heart rate"),"heart",disabled)+
+    studioButton(st("Localizar relógio","Find watch"),"find",disabled)+
+    studioButton(st("Sincronizar hora do computador","Sync computer time"),"clock",disabled)+'</div>'+
+    '<details><summary>'+st("Configurações do relógio","Watch settings")+'</summary>'+
+    (s.settings||[]).filter(setting=>setting.choices.length).map(setting=>
+      '<form data-studio="setting" class="studio-row"><input type="hidden" name="key" value="'+html(setting.key)+'">'+
+      '<label>'+html(setting.label)+'<select name="value">'+
+      setting.choices.map(choice=>'<option value="'+choice.value+'"'+(setting.current===choice.value?' selected':'')+'>'+html(choice.label)+'</option>').join("")+
+      '</select></label><button type="submit" class="button"'+(disabled||setting.current===null?' disabled':'')+'>'+t.save+'</button></form>').join("")+
+    '</details><details><summary>'+st("Alarmes do relógio","Watch alarms")+'</summary>'+
+    (s.alarms?.length?s.alarms.map(alarm=>{
+      const times=alarm.times.map(([h,m])=>String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"));
+      const timeBlocked=disabled||times.length!==1;
+      return '<form data-studio="alarm" class="studio-row"><input type="hidden" name="id" value="'+Number(alarm.id)+'">'+
+        '<label>'+st("Horário","Time")+' '+Number(alarm.id)+' <input type="time" name="time" value="'+html(times[0]||"")+'"'+(timeBlocked?' disabled':'')+'></label>'+
+        '<button type="submit" name="edit" value="time" class="button"'+(timeBlocked?' disabled':'')+'>'+t.save+'</button>'+
+        '<button type="submit" name="edit" value="'+(alarm.enabled?'off':'on')+'" class="button"'+(disabled?' disabled':'')+'>'+
+        (alarm.enabled?st("Desativar","Disable"):st("Ativar","Enable"))+'</button></form>';
+    }).join(""):'<p class="muted">'+st("Nenhum alarme lido nesta sessão.","No alarms read in this session.")+'</p>')+'</details></section>';
+}
 function studioPanel() {
   if (!studioState) return '<section class="panel" role="status">'+html(studioError||st("Abrindo Studio local…","Opening local Studio…"))+'</section>';
   const s=studioState, blocked=s.busy||studioPending;
@@ -583,24 +614,6 @@ function studioPanel() {
       (s.busy?studioButton(st("Parar leitura","Stop read"),"cancel"):"")+'</div>':'')+
     '</section>';
   if(!s.device) return info;
-  const controls='<section class="panel"><h2>'+st("Controles do relógio","Watch controls")+'</h2>'+
-    studioButton(st("Ler batimento","Read heart rate"),"heart",blocked||!s.can_edit)+
-    '<details><summary>'+st("Configurações do relógio","Watch settings")+'</summary>'+
-    (s.settings||[]).filter(setting=>setting.choices.length).map(setting=>
-      '<form data-studio="setting" class="studio-row"><input type="hidden" name="key" value="'+html(setting.key)+'">'+
-      '<label>'+html(setting.label)+'<select name="value">'+
-      setting.choices.map(choice=>'<option value="'+choice.value+'"'+(setting.current===choice.value?' selected':'')+'>'+html(choice.label)+'</option>').join("")+
-      '</select></label><button type="submit" class="button"'+(blocked||!s.can_edit||setting.current===null?' disabled':'')+'>'+t.save+'</button></form>').join("")+
-    '</details><details><summary>'+st("Alarmes do relógio","Watch alarms")+'</summary>'+
-    (s.alarms?.length?s.alarms.map(a=>{
-      const time=a.times.map(([h,m])=>String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"));
-      const disabled=blocked||!s.can_edit||time.length!==1;
-      return '<form data-studio="alarm" class="studio-row"><input type="hidden" name="id" value="'+Number(a.id)+'">'+
-        '<label>'+st("Horário","Time")+' '+Number(a.id)+' <input type="time" name="time" value="'+html(time[0]||"")+'"'+(disabled?' disabled':'')+'></label>'+
-        '<button type="submit" name="edit" value="time" class="button"'+(disabled?' disabled':'')+'>'+t.save+'</button>'+
-        '<button type="submit" name="edit" value="'+(a.enabled?'off':'on')+'" class="button"'+(blocked||!s.can_edit?' disabled':'')+'>'+
-        (a.enabled?st("Desativar","Disable"):st("Ativar","Enable"))+'</button></form>';
-    }).join(""):'<p class="muted">'+st("Nenhum alarme lido nesta sessão.","No alarms read in this session.")+'</p>')+'</details></section>';
   const memory = {
     not_checked:st("Verificação pendente","Check pending"),
     dump_method_unavailable:st("Leitura integral indisponível","Full readback unavailable"),
@@ -617,17 +630,20 @@ function studioPanel() {
     '<details><summary>'+st("Comunicação recente","Recent communication")+'</summary><dl class="studio-data">'+
     (s.logs||[]).map(row=>'<dt>'+html(row.ms)+' ms · '+html(row.operation)+'</dt><dd>'+html(row.result)+'</dd>').join("")+
     '</dl></details></section>';
-  return info+controls+diagnostic;
+  return info+diagnostic;
 }
 function refreshStudioPanel() {
-  const panel = document.getElementById("studioState");
+  const panel = document.getElementById("studioState")??document.getElementById("studioSettings");
   if (!panel || panel.contains(document.activeElement) && document.activeElement.matches("input,select")) return;
-  const current = studioPanel();
+  const settingsPanel=panel.id==="studioSettings";
+  const current = settingsPanel?studioWatchSettings():studioPanel();
   if (panel.dataset.rendered === current) return;
   const disclosure = [...panel.querySelectorAll("details")].map(details=>details.open);
-  panel.innerHTML=current;
-  panel.dataset.rendered=current;
-  [...panel.querySelectorAll("details")].forEach((details,i)=>{if(disclosure[i]!==undefined)details.open=disclosure[i];});
+  let rendered=panel;
+  if(settingsPanel) {panel.outerHTML=current;rendered=document.getElementById("studioSettings");}
+  else {panel.innerHTML=current;}
+  rendered.dataset.rendered=current;
+  [...rendered.querySelectorAll("details")].forEach((details,i)=>{if(disclosure[i]!==undefined)details.open=disclosure[i];});
 }
 function fieldFromStudio(key) {
   return studioState?.fields?.find(row=>row.key===key)?.value;
@@ -694,7 +710,19 @@ document.addEventListener("submit",event=>{
 
 const webUuid = code => "0000"+code+"-0000-1000-8000-00805f9b34fb";
 const webService = webUuid("6006");
-const web = {device:null, tx:null, ack:null, busy:false, values:{}, status:"", attempts:0, reconnect:null};
+const otaService = webUuid("1530");
+let webCodec;
+function loadWebCodec() {
+  webCodec??=(window.haylouEmbeddedCodec?Promise.resolve(Uint8Array.from(window.haylouEmbeddedCodec)):fetch("./haylou.wasm").then(response=>{
+    if(!response.ok) throw Error("Rust codec");
+    return response.arrayBuffer();
+  })).then(bytes=>WebAssembly.instantiate(bytes)).then(result=>result.instance.exports)
+    .catch(error=>{webCodec=undefined;throw error;});
+  return webCodec;
+}
+const moduleNames=["SBL","DSPSYSTEM","DSPAPP","DSPCONFIG","MCUCONFIG","ANC","STACKPATCH","SYSPATCH"];
+let activeCodec;
+const web = {device:null, tx:null, ack:null, busy:false, values:{}, results:{}, checks:{}, progress:null, finished:false, status:"", attempts:0, reconnect:null};
 const pauseWeb = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const word = bytes => bytes.reduce((value,byte,index)=>value+byte*256**index,0);
 const bytesOf = (value,length) => Array.from({length},(_,index)=>(value>>>8*index)&255);
@@ -703,9 +731,33 @@ const identity = (body,tag) => {
   return body[0]===tag && /^[A-Za-z0-9.]{1,96}$/.test(result) ? result : undefined;
 };
 const percent = body => body.length===1 && body[0]<=100 ? body[0] : undefined;
+function webModules(body) {
+  if(!activeCodec||body.length>96) return undefined;
+  body.forEach((byte,index)=>activeCodec.put_byte(index,byte));
+  if(!activeCodec.decode_modules(body.length)) return undefined;
+  return Object.fromEntries(moduleNames.map((name,index)=>[name,activeCodec.module_word(index)>>>0]));
+}
+function rustDiagnostic(kind,shape="number") {
+  return body=>{
+    if(!activeCodec||body.length>96) return undefined;
+    body.forEach((byte,index)=>activeCodec.put_byte(index,byte));
+    const count=activeCodec.decode_diagnosis(kind,body.length);
+    if(!count) return undefined;
+    const result=Array.from({length:count},(_,index)=>activeCodec.module_word(index)>>>0);
+    return shape==="list"?result:shape==="flag"?Boolean(result[0]):result[0];
+  };
+}
 const webFields = {
   model:[3,0,b=>identity(b,0)],
   firmware:[3,7,b=>identity(b,7)],
+  modules:[3,8,webModules],
+  capabilities:[0x41,2,rustDiagnostic(1,"list")],
+  protocolVersion:[0x41,9,()=>undefined],
+  watchfaceVersion:[0x41,10,()=>undefined],
+  albumStorage:[0x41,4,()=>undefined],
+  mapStorage:[0x41,14,()=>undefined],
+  musicStorage:[0x41,3,()=>undefined],
+  watchfaceStorage:[0x41,15,rustDiagnostic(2)],
   battery:[8,0,percent],
   batteryState:[8,1,b=>b.length===3&&b[0]<=1&&b[1]<=100&&b[2]<=1?b:undefined],
   brightness:[7,0,percent],
@@ -728,7 +780,18 @@ const webFields = {
     [b[6],word(b.slice(2,6))]:undefined],
   heartMode:[0x5c,0,b=>b.length===1?b[0]:undefined],
   mask:[0x90,0,b=>b.length===4?word(b):undefined],
-  alarmCount:[0x9c,0,b=>b.length===2&&b[0]<=127&&b[1]<=64?b[1]:undefined]
+  alarmCount:[0x9c,0,b=>b.length===2&&b[0]<=127&&b[1]<=64?b[1]:undefined],
+  faceStyles:[5,0,rustDiagnostic(3,"list")],
+  language:[0x0b,0,rustDiagnostic(4)],
+  languages:[0x0b,1,()=>undefined],
+  bluetooth:[0x19,2,rustDiagnostic(7,"flag")],
+  raise:[0x90,14,rustDiagnostic(8,"flag")],
+  aod:[0x90,24,rustDiagnostic(9,"flag")],
+  workout:[0x41,0,rustDiagnostic(5,"flag")],
+  sleep:[0x41,1,rustDiagnostic(6,"flag")],
+  sedentary:[0x5e,0,rustDiagnostic(12)],
+  social:[0x9e,0,rustDiagnostic(11)],
+  heartAlarm:[0x5d,0,rustDiagnostic(10,"flag")]
 };
 const webSettings = {
   brightness:[()=>st("Brilho","Brightness"),[20,40,60,80,100],v=>v+"%",v=>[v]],
@@ -781,10 +844,16 @@ async function webExchange(op,kind,payload,accept,collect=false) {
     device.removeEventListener("gattserverdisconnected",finish);
   }
 }
-async function webRead(key) {
+async function webRead(key, record=false) {
   const [op,selector,decode] = webFields[key];
   const frames = await webExchange(op,0x70,[selector],decode);
-  if(frames.length===1) return decode(frames[0]);
+  const value=frames.length===1?decode(frames[0]):undefined;
+  if(record) web.results[key]={
+    status:value!==undefined?"decoded":!frames.length?"no_response":frames.length>1?"ambiguous":
+      !frames[0].length?"empty":"undecoded",
+    bytes:frames.length===1?frames[0].length:undefined
+  };
+  return value;
 }
 async function webSet(op,payload) {
   const frames = await webExchange(op,0x71,payload,b=>b[1]===0?true:undefined);
@@ -805,20 +874,60 @@ async function webRun(task) {
     render();
   }
 }
+async function webInventory() {
+  const server=web.device.gatt;
+  const services=[["ota",otaService],["standardFirmware","device_information"],["standardBattery","battery_service"]];
+  for(const [key,uuid] of services) {
+    let service;
+    try {
+      service=await server.getPrimaryService(uuid);
+      web.checks[key]={status:"visible"};
+    } catch(error) {
+      web.checks[key]={status:error.name==="NotFoundError"?"not_visible":"unavailable"};
+    }
+    if(key==="ota"&&service) {
+      for(const [name,uuid] of [["control",webUuid("1531")],["data",webUuid("1532")]]) {
+        try {
+          const {properties}=await service.getCharacteristic(uuid);
+          web.checks.ota[name]={read:properties.read,write:properties.write||properties.writeWithoutResponse};
+        } catch(error) { web.checks.ota[name]={status:error.name==="NotFoundError"?"not_visible":"unavailable"}; }
+      }
+    }
+  }
+}
 async function webRefresh(full) {
-  const keys=full?Object.keys(webFields):["model","firmware","battery"];
-  for(const key of keys) {
-    if(!webModel()&&!["model","firmware","battery"].includes(key)) break;
-    web.values[key]=await webRead(key);
-    if(key==="battery") render();
+  const keys=["model","firmware","battery",...(full?Object.keys(webFields).filter(key=>!["model","firmware","battery"].includes(key)):[])];
+  if(full) {
+    web.results={};web.checks={};web.finished=false;
+    web.progress={current:0,total:keys.length+2};
   }
-  if(webModel()&&full) web.values.alarms=await webReadAlarms(web.values.alarmCount);
-  if(web.values.firmware) {
-    state.lastSync=Date.now();
-    save();
-  }
-  if(!webModel()) return st("O relógio não confirmou o modelo LS16. Controles específicos indisponíveis.","The watch did not confirm the LS16 model. Device controls are unavailable.");
-  if(!web.values.firmware) return st("O relógio não respondeu à consulta de firmware.","The watch did not answer the firmware request.");
+  try {
+    if(full) {
+      try {activeCodec=await loadWebCodec();} catch {activeCodec=undefined;}
+    }
+    for(const key of keys) {
+      if(!webModel()&&!["model","firmware","battery"].includes(key)) break;
+      web.values[key]=await webRead(key,full);
+      if(full) web.progress.current++;
+      if(key==="battery"||view==="advanced") render();
+    }
+    if(full) {
+      if(webModel()) {
+        web.values.alarms=await webReadAlarms(web.values.alarmCount);
+        web.results.alarms={status:web.values.alarms?"decoded":web.values.alarmCount===undefined?"skipped":"undecoded"};
+      }
+      web.progress.current++;
+      await webInventory();
+      web.progress.current++;
+      web.finished=webModel();
+    }
+    if(web.values.firmware) {
+      state.lastSync=Date.now();
+      save();
+    }
+    if(!webModel()) return st("O relógio não confirmou o modelo LS16. Controles específicos indisponíveis.","The watch did not confirm the LS16 model. Device controls are unavailable.");
+    if(!web.values.firmware) return st("O relógio não respondeu à consulta de firmware.","The watch did not answer the firmware request.");
+  } finally { web.progress=null; }
 }
 function webLost(event) {
   if(event.target!==web.device||web.device.gatt.connected) return;
@@ -842,7 +951,7 @@ function webDisconnect() {
     if(web.device.gatt.connected) web.device.gatt.disconnect();
   }
   web.device=web.tx=web.ack=null;
-  web.values={};
+  web.values={};web.results={};web.checks={};web.finished=false;web.progress=null;
   web.attempts=0;
   web.status="";
 }
@@ -879,7 +988,7 @@ async function webChoose(all=false) {
   try {
     const filters=[{services:[webService]},...["Haylou","HAYLOU","haylou","Solar","SOLAR","LS16"].map(namePrefix=>({namePrefix}))];
     const selection=navigator.bluetooth.requestDevice({
-      ...(all?{acceptAllDevices:true}:{filters}),optionalServices:[webService]
+      ...(all?{acceptAllDevices:true}:{filters}),optionalServices:[webService,otaService,"device_information","battery_service"]
     });
     render();
     const selected=await selection;
@@ -917,36 +1026,124 @@ function webSetting(key) {
     options.map(option=>'<option value="'+option+'"'+(value===option?' selected':'')+'>'+display(option)+'</option>').join("")+
     '</select></label><button type="submit" class="button"'+(web.busy?' disabled':'')+'>'+t.save+'</button></form>';
 }
-function webFaces() {
+function webFaces(editable=false) {
   const {activeFace,faces}=web.values;
   return webRow(st("Mostrador em uso","Current watch face"),activeFace===undefined?null:"#"+activeFace)+
     webRow(st("Mostradores identificados","Identified watch faces"),faces?.length)+
-    (faces?.length?webSetting("activeFace"):'<p class="muted">'+st("A seleção aparece quando o relógio fornece IDs válidos da lista instalada.","Selection appears when the watch supplies usable installed IDs.")+'</p>');
+    (faces?.length?(editable?webSetting("activeFace"):""):'<p class="muted">'+st("A seleção aparece quando o relógio fornece IDs válidos da lista instalada.","Selection appears when the watch supplies usable installed IDs.")+'</p>');
+}
+const webDiagnosticNames={
+  model:"Modelo / Model",firmware:"Versão / Version",modules:"Módulos / Modules",capabilities:"Capacidades / Capabilities",
+  watchfaceStorage:"Espaço para mostradores / Watch-face storage",watchfaceVersion:"Formato de mostrador / Watch-face format",
+  protocolVersion:"Versão do protocolo / Protocol version",albumStorage:"Espaço para álbum / Album storage",
+  mapStorage:"Espaço para mapas / Map storage",musicStorage:"Espaço para música / Music storage",
+  battery:"Bateria / Battery",batteryState:"Carregamento / Charging",brightness:"Brilho / Brightness",
+  duration:"Tempo de tela / Screen timeout",units:"Distância / Distance",hours:"Formato da hora / Time format",
+  temperature:"Unidade do clima / Weather unit",activeFace:"Mostrador atual / Current face",faces:"Mostradores instalados / Installed faces",
+  heart:"Última amostra BPM / Latest heart sample",heartMode:"Modo cardíaco / Heart mode",mask:"Máscara de recursos / Feature mask",
+  alarmCount:"Contagem de alarmes / Alarm count",alarms:"Lista de alarmes / Alarm list",faceStyles:"Estilos de mostrador / Face styles",
+  language:"Idioma / Language",languages:"Idiomas / Languages",bluetooth:"Indicador Bluetooth / Bluetooth indicator",
+  raise:"Levantar para ativar / Raise to wake",aod:"Exibição contínua / Always-on display",workout:"Indicador de exercício / Workout indicator",
+  sleep:"Indicador de sono / Sleep indicator",sedentary:"Lembrete de movimento / Move reminder",social:"Notificações / Notifications",
+  heartAlarm:"Alerta cardíaco / Heart alert"
+};
+const webStatusNames={
+  decoded:()=>st("Lido","Read"),no_response:()=>st("Sem resposta","No response"),empty:()=>st("Resposta vazia","Empty response"),
+  undecoded:()=>st("Resposta sem interpretação","Reply not decoded"),ambiguous:()=>st("Respostas ambíguas","Ambiguous replies"),
+  skipped:()=>st("Dependência indisponível","Prerequisite unavailable"),visible:()=>st("Visível","Visible"),
+  not_visible:()=>st("Não visível nesta sessão","Not visible in this session"),unavailable:()=>st("Consulta indisponível","Probe unavailable")
+};
+const showWebStatus=status=>webStatusNames[status]?.()??"—";
+const hexWeb=value=>"0x"+value.toString(16).padStart(8,"0");
+const diagName=key=>webDiagnosticNames[key]?.split(" / ")[isPt?0:1]??key;
+function webButton(label,action,disabled=web.busy) {
+  return '<button type="button" class="button" data-action="'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+function webWatchSettings() {
+  const v=web.values;
+  const sample=v.heart?v.heart[0]+" BPM · "+fullDate.format(new Date(v.heart[1]*1000)):null;
+  return '<section class="panel"><h2>'+st("Ajustes do relógio","Watch settings")+'</h2>'+
+    (web.status?'<p class="muted" role="status">'+html(web.status)+'</p>':'')+
+    '<div class="actions">'+webButton(st("Ler ajustes","Read settings"),"web-read")+
+    webButton(st("Sincronizar hora do computador","Sync computer time"),"web-clock",!webWritable()||web.busy)+
+    webButton(st("Localizar relógio","Find watch"),"web-find",!webWritable()||web.busy)+'</div>'+
+    '</section><section class="panel"><h2>'+st("Tela e preferências","Display and preferences")+'</h2>'+
+    ["brightness","duration","hours","units","temperature"].map(webSetting).join("")+'</section>'+
+    '<section class="panel"><h2>'+t.display+'</h2>'+webFaces(true)+'</section>'+
+    '<section class="panel"><h2>'+st("Frequência cardíaca","Heart rate")+'</h2>'+webRow(st("Última amostra","Latest sample"),sample)+webSetting("heartMode")+
+    '<div class="actions">'+webButton(st("Consultar BPM","Read BPM"),"web-heart")+'</div></section>'+
+    '<section class="panel"><h2>'+t.alarms+'</h2>'+webAlarmPanel(true)+'</section>';
+}
+function webPublicReport() {
+  const {model,firmware}=web.values;
+  const allowed=["modules","capabilities","watchfaceStorage","mask","battery","brightness","duration","units","hours",
+    "temperature","faceStyles","language","bluetooth","raise","aod"];
+  const probes=Object.entries(web.results).filter(([key])=>!["heart","alarms","alarmCount","workout","sleep","sedentary","social","heartAlarm","heartMode"].includes(key));
+  return {schema:1,source:"web-bluetooth",model:model==="LS16002"?model:undefined,
+    firmware:/^v?\d[\d.VRTHB-]{1,39}$/i.test(firmware??"")?firmware:undefined,
+    firmwareDump:false,complete:web.finished,services:web.checks,
+    probes:Object.fromEntries(probes),values:Object.fromEntries(allowed.filter(key=>web.values[key]!==undefined).map(key=>[key,web.values[key]]))};
+}
+function webIssue() {
+  const report=webPublicReport();
+  const title="[Device support] "+(report.model??"LS16");
+  const summary=Object.entries(report.probes).map(([key,probe])=>"- "+key+": "+probe.status).join("\n");
+  const evidence="Web Bluetooth read-only diagnosis\n\n"+summary+
+    "\n\n"+JSON.stringify({services:report.services,values:report.values});
+  const params=new URLSearchParams({template:"device-support.yml",title,model:report.model??"LS16",
+    firmware:report.firmware??"unknown",source:evidence});
+  return "https://github.com/soldieg/HAYLOU-APP/issues/new?"+params;
 }
 function browserAdvanced() {
-  const ready=webPaired(), v=web.values;
-  const buttonWeb = (label,action)=>'<button type="button" class="button" data-action="'+action+'"'+(web.busy?' disabled':'')+'>'+label+'</button>';
-  const identityPanel='<section class="panel"><h2>'+st("Relógio Bluetooth","Bluetooth watch")+'</h2>'+
+  const ready=webPaired(),v=web.values;
+  const progress=web.progress?'<progress value="'+web.progress.current+'" max="'+web.progress.total+'"></progress>'+
+    '<small>'+web.progress.current+' / '+web.progress.total+' '+st("consultas","queries")+'</small>':"";
+  const snapshot=webPublicReport();
+  const entries=Object.entries(v.modules??{}).map(([name,value])=>webRow(name,hexWeb(value))).join("");
+  const firmware='<section class="panel web-report"><h2>Firmware</h2>'+
+    webRow(st("Versão instalada","Installed version"),v.firmware)+
+    webRow(st("Família de módulos","Firmware modules"),v.modules?Object.keys(v.modules).length:null)+
+    (entries?'<details><summary>'+st("Versões dos módulos B45","B45 module metadata")+'</summary><div class="web-readings">'+entries+'</div></details>':"")+
+    webRow(st("Canal OTA visível","OTA service visibility"),showWebStatus(web.checks.ota?.status))+
+    (v.watchfaceStorage===undefined?"":webRow(st("Espaço para mostradores","Watch-face storage"),v.watchfaceStorage+" KB"))+
+    '<small>'+st("A leitura cobre metadados e serviços expostos pelo relógio. A memória flash instalada ainda não pode ser extraída.","The scan reads metadata and services exposed by the watch. Installed flash extraction is unavailable.")+'</small>'+
+    '<a href="https://github.com/soldieg/HAYLOU-APP/blob/main/devices/OTA_ACQUISITION_MATRIX.json">'+st("Consultar acervo OTA por modelo","Browse OTA archive by model")+'</a></section>';
+  const identityPanel='<section class="panel web-report"><h2>'+st("Diagnóstico do dispositivo","Device diagnostics")+'</h2>'+
     '<p class="muted" role="status">'+html(web.status||(ready?t.paired:st("Conecte o relógio para consultar os dados.","Connect the watch to read its data.")))+'</p>'+
-    (ready?webIdentity():"")+'<div class="actions">'+(ready?
-      buttonWeb(st("Ler informações e configurações","Read device and settings"),"web-read")+buttonWeb(t.disconnect,"disconnect"):
-      buttonWeb(webConnectLabel(),"connect")+buttonWeb(st("Busca Bluetooth ampliada","Wider Bluetooth search"),"web-scan-all"))+'</div></section>';
-  const catalog='<details class="panel"><summary>'+st("Sobre a leitura de firmware","About firmware reads")+'</summary><p class="muted">'+
-    st("O Bluetooth informa a versão instalada. A extração da memória interna ainda não está disponível no site.",
-       "Bluetooth reports the installed version. Internal flash extraction is currently unavailable on the site.")+'</p></details>';
-  if(!ready||!webModel()) return identityPanel+catalog;
-  const sample=v.heart?v.heart[0]+" BPM · "+fullDate.format(new Date(v.heart[1]*1000)):null;
-  return identityPanel+
-    '<section class="panel"><h2>'+st("Tela e preferências","Display and preferences")+'</h2>'+
-    ["brightness","duration","hours","units","temperature"].map(webSetting).join("")+'</section>'+
-    '<section class="panel"><h2>'+t.display+'</h2>'+webFaces()+'</section>'+
-    '<section class="panel"><h2>'+st("Frequência cardíaca","Heart rate")+'</h2>'+webRow(st("Última amostra","Latest sample"),sample)+webSetting("heartMode")+
-    '<div class="actions">'+buttonWeb(st("Consultar BPM","Read BPM"),"web-heart")+'</div></section>'+
-    '<section class="panel"><h2>'+t.alarms+'</h2>'+webAlarmPanel()+'</section>'+
-    '<details class="panel"><summary>'+st("Detalhes técnicos","Technical details")+'</summary>'+
-    webRow(st("Máscara de recursos","Feature mask"),v.mask===undefined?null:"0x"+v.mask.toString(16).padStart(8,"0"))+
-    webRow(st("Última leitura","Last read"),state.lastSync?fullDate.format(new Date(state.lastSync)):null)+
-    '<div class="actions">'+buttonWeb(st("Salvar diagnóstico","Save diagnostics"),"web-export")+'</div></details>'+catalog;
+    (ready?webIdentity():"")+progress+'<div class="actions">'+(ready?
+    webButton(st("Rodar diagnóstico completo","Run full diagnostics"),"web-read")+webButton(t.disconnect,"disconnect"):
+    webButton(webConnectLabel(),"connect")+webButton(st("Busca Bluetooth ampliada","Wider Bluetooth search"),"web-scan-all"))+'</div></section>';
+  if(!ready||!webModel()) return identityPanel;
+  const table=Object.entries(web.results).map(([key,item])=>webRow(diagName(key),showWebStatus(item.status)+
+    (item.bytes===undefined?"":" · "+item.bytes+" B"))).join("");
+  return identityPanel+firmware+'<details class="panel web-report"'+(web.progress?' open':'')+
+    '><summary>'+st("Detalhes técnicos","Technical details")+'</summary>'+
+    '<div class="web-readings">'+webRow(st("Máscara de recursos","Feature mask"),v.mask===undefined?null:hexWeb(v.mask))+
+    webRow(st("Capacidades","Capabilities"),v.capabilities?.map(hexWeb).join(" · "))+table+'</div>'+
+    '<div class="actions">'+webButton(st("Salvar diagnóstico local","Save local diagnostics"),"web-export",web.busy||!Object.keys(snapshot.probes).length)+
+    (web.finished&&!web.busy?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+html(webIssue())+'">'+
+      st("Abrir issue no GitHub","Open GitHub issue")+'</a>':"")+'</div>'+
+    (web.finished?'<details><summary>'+st("Revisar relatório público","Review public report")+'</summary><textarea readonly aria-label="'+
+      st("Relatório público","Public report")+'">'+html(JSON.stringify(snapshot,null,2))+'</textarea></details>':"")+'</details>';
+}
+function computerClock() {
+  const now=new Date();
+  return {year:now.getFullYear(),month:now.getMonth()+1,day:now.getDate(),hour:now.getHours(),minute:now.getMinutes(),
+    second:now.getSeconds(),offset:-now.getTimezoneOffset()};
+}
+async function webClock() {
+  const codec=await loadWebCodec();
+  const {year,month,day,hour,minute,second,offset}=computerClock();
+  if(!codec.encode_clock(year,month,day,hour,minute,second,offset)) {
+    throw webError("Data ou fuso horário fora do intervalo.","Date or offset is outside the supported range.");
+  }
+  await webSet(4,Array.from({length:12},(_,index)=>codec.get_byte(index)));
+  return st("O relógio confirmou o comando de sincronização.","The watch acknowledged the clock-sync command.");
+}
+async function webFind() {
+  const codec=await loadWebCodec();
+  await webSet(0x1a,[codec.find_watch()]);
+  return st("O relógio confirmou o comando de localização.","The watch acknowledged the find command.");
 }
 async function webApplySetting(key,value) {
   const [label,allowed,,payload]=webSettings[key];
@@ -984,11 +1181,11 @@ async function webReadAlarms(count) {
   return records.sort((a,b)=>a.id-b.id);
 }
 const alarmTimeWeb = alarm => Array.from(alarm.time.data,n=>String(n).padStart(2,"0")).join(":");
-function webAlarmPanel() {
+function webAlarmPanel(editable=false) {
   const alarms=web.values.alarms;
   if(!alarms) return webRow(st("Quantidade informada","Reported count"),web.values.alarmCount);
   if(!alarms.length) return '<p>'+t.noAlarm+'</p>';
-  return alarms.map(alarm=>webWritable()?
+  return alarms.map(alarm=>editable&&webWritable()?
     '<form class="web-setting" data-web-alarm="'+alarm.id+'"><label>#'+alarm.id+'<input aria-label="'+t.alarms+' '+alarm.id+'" name="time" type="time" required value="'+alarmTimeWeb(alarm)+'"'+(web.busy?' disabled':'')+'></label>'+
       '<label>'+t.on+'<input name="enabled" type="checkbox"'+(alarm.toggle.data[0]?' checked':'')+(web.busy?' disabled':'')+'></label>'+
       '<button class="button" type="submit"'+(web.busy?' disabled':'')+'>'+t.save+'</button></form>':
@@ -1132,15 +1329,19 @@ function editTimer() {
 let audio;
 async function playSound() {
   try {
-    audio ||= new AudioContext();
-    await audio.resume();
     const fields = $("dialog").querySelector("form").elements;
     const volume = Number(fields.volume.value)/100;
+    if(volume===0) return notify(st("Aumente o volume para testar o som.","Raise the volume to test the sound."));
     const frequencies = fields.tone.value==="pulse"?[740,740,920]:[523,659,784];
+    const Context=window.AudioContext??window.webkitAudioContext;
+    audio ||= new Context();
+    await audio.resume();
     frequencies.forEach((frequency,i)=>{
       const oscillator=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime+i*.18;
       oscillator.frequency.value=frequency;
-      gain.gain.setValueAtTime(volume*.16,at);
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(volume*.3,at+.025);
+      gain.gain.linearRampToValueAtTime(0,at+.15);
       gain.gain.linearRampToValueAtTime(0,at+.16);
       oscillator.connect(gain).connect(audio.destination);
       oscillator.start(at);
@@ -1165,10 +1366,12 @@ const actions = {
     web.values.alarms=await webReadAlarms(web.values.alarmCount);
     if(!web.values.alarms) return st("Não foi possível confirmar a lista de alarmes.","Could not confirm the alarm list.");
   });},
+  "web-clock":()=>{if(webPaired()&&webWritable()) return webRun(webClock);},
+  "web-find":()=>{if(webPaired()&&webWritable()) return webRun(webFind);},
   "web-export":()=>{
     if(!webPaired()||!webModel()) return;
-    const {heart,alarms,...values}=web.values;
-    const report={source:"web-bluetooth",savedAt:new Date().toISOString(),values};
+    const {heart,alarms,...settings}=web.values;
+    const report={...webPublicReport(),probes:web.results,values:settings};
     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
     const link=document.createElement("a");
     link.href=url;
@@ -1195,7 +1398,9 @@ document.addEventListener("click",event=>{
   if (group === "filter") {filter=value;render();}
   if (group === "day") {day=value;render();}
   if (["face","theme","recordMode"].includes(group)) {state[group]=value;commit();render();}
-  if(action?.startsWith("studio-")) sendStudio(action.slice(7));
+  if(action==="studio-clock") sendStudio("clock",{...computerClock(),confirmed:true});
+  else if(action==="studio-find") sendStudio("find",{confirmed:true});
+  else if(action?.startsWith("studio-")) sendStudio(action.slice(7));
   else actions[action]?.(item);
 });
 document.addEventListener("change",event=>{

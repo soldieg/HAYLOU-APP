@@ -1,5 +1,32 @@
 //! Shared historical B45 layout and pure synthetic screen codec. No I/O or hardware.
 #![forbid(unsafe_code)]
+pub const FIND_WATCH: [u8; 1] = [34];
+
+/// Sets local date/time with an explicit UTC offset while retaining 12/24-hour format.
+pub fn clock_payload(year: u16, date_time: [u8; 5], offset_minutes: i16) -> Option<[u8; 12]> {
+    let [month, day, hour, minute, second] = date_time;
+    if !(2000..=2099).contains(&year) || !(1..=12).contains(&month) || hour > 23
+        || minute > 59 || second > 59 || !(-720..=840).contains(&offset_minutes)
+    {
+        return None;
+    }
+    let month_days = [31, if year % 4 == 0 { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if day == 0 || day > month_days[usize::from(month - 1)] {
+        return None;
+    }
+    let [lo, hi] = year.to_le_bytes();
+    let offset = offset_minutes.unsigned_abs();
+    Some([lo, hi, month, day, hour, minute, second, 0, 0, u8::from(offset_minutes > 0),
+        (offset / 60) as u8, (offset % 60) as u8])
+}
+
+#[cfg(test)]
+#[test]
+fn clock_encodes_local_time_and_signed_offset() {
+    assert_eq!(clock_payload(2026, [12, 3, 9, 15, 4], -180), Some([234, 7, 12, 3, 9, 15, 4, 0, 0, 0, 3, 0]));
+    assert_eq!(clock_payload(2028, [2, 29, 9, 15, 4], 345).unwrap()[9..], [1, 5, 45]);
+    assert!(clock_payload(2026, [2, 29, 9, 15, 4], 0).is_none());
+}
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]pub enum ByteOrder{Big,Little}
 #[derive(Debug,Clone,PartialEq,Eq)]pub struct ModuleWord{pub tag:u8,pub image_id:u16,pub sdk_name:&'static str,pub wire:[u8;4],pub order:ByteOrder,pub word:u32}
 #[derive(Debug,Clone,PartialEq,Eq)]pub struct Modules{pub version:&'static str,pub words:Vec<ModuleWord>}

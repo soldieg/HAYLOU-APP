@@ -245,7 +245,7 @@ async fn get(p:&Peripheral,tx:&Characteristic,ack:&Characteristic,stream:&mut St
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Setting{Brightness,Duration,Metric,Hour24,Temperature,Language,Energy,Raise,Aod,PanVibration,TouchVibration,HeartRealtime,HeartMonitor,HeartMode,Watchface}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Action{Read,FirmwareCheck,ReadHeart,Change(Setting,u32),Alarm(u8,AlarmEdit)}
+pub enum Action{Read,FirmwareCheck,ReadHeart,FindWatch,Clock([u8;12]),Change(Setting,u32),Alarm(u8,AlarmEdit)}
 impl Setting{
  pub fn key(self)->&'static str{match self{Self::Brightness=>"brightness",Self::Duration=>"duration",Self::Metric=>"units",Self::Hour24=>"time_format",Self::Temperature=>"weather_unit",Self::Language=>"language",Self::Energy=>"energy_bit_11",Self::HeartRealtime=>"heart_bit_16",Self::HeartMonitor=>"heart_bit_18",Self::Raise=>"raise",Self::Aod=>"aod",Self::PanVibration=>"pan_vibration",Self::TouchVibration=>"touch_vibration",Self::HeartMode=>"heart_interval",Self::Watchface=>"watchface_id"}}
  pub fn choices(self)->&'static [u32]{match self{Self::Brightness=>&[20,40,60,80,100],Self::Duration=>&[5,10,15],Self::Metric|Self::Hour24|Self::Temperature|Self::Energy|Self::HeartRealtime|Self::HeartMonitor|Self::Raise|Self::Aod|Self::PanVibration|Self::TouchVibration=>&[0,1],Self::Language=>&[0,11],Self::HeartMode=>&[0,10],Self::Watchface=>&[]}}
@@ -390,6 +390,8 @@ async fn vendor(p:&Peripheral,s:&Session,action:Action)->R<()>{
    Action::Change(setting,value)=>return apply_setting(p,&tx,&ack,&mut stream,setting,value,s).await,
    Action::Alarm(id,edit)=>return apply_alarm(p,&tx,&ack,&mut stream,id,edit,s).await,
    Action::ReadHeart=>{for(k,v) in get(p,&tx,&ack,&mut stream,Query::LatestBpm,s).await?{s.field(k,v)}return Ok(())},
+   Action::FindWatch=>return set_frame(p,&tx,&ack,&mut stream,0x1a,&ls16_protocol_extended::FIND_WATCH,"find_watch",s).await,
+   Action::Clock(payload)=>return set_frame(p,&tx,&ack,&mut stream,4,&payload,"sync_clock",s).await,
    Action::FirmwareCheck=>return Ok(()),
    Action::Read=>{}
   }

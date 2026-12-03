@@ -70,6 +70,15 @@ impl App {
             "read" => self.start(),
             "memory" => self.start_action(Action::FirmwareCheck),
             "heart" if self.can_edit() => self.start_action(Action::ReadHeart),
+            "find" if self.can_edit() && cmd["confirmed"] == true => self.start_action(Action::FindWatch),
+            "clock" if self.can_edit() && cmd["confirmed"] == true => {
+                let year = cmd["year"].as_u64().and_then(|value| u16::try_from(value).ok()).ok_or("invalid_setting")?;
+                let offset = cmd["offset"].as_i64().and_then(|value| i16::try_from(value).ok()).ok_or("invalid_setting")?;
+                let byte = |key: &str| cmd[key].as_u64().and_then(|value| u8::try_from(value).ok()).ok_or("invalid_setting");
+                let date_time = [byte("month")?, byte("day")?, byte("hour")?, byte("minute")?, byte("second")?];
+                let payload = ls16_protocol_extended::clock_payload(year, date_time, offset).ok_or("invalid_setting")?;
+                self.start_action(Action::Clock(payload));
+            }
             "setting" if self.can_edit() => {
                 let key = cmd["key"].as_str().ok_or("invalid_setting")?;
                 let setting = live::SETTINGS

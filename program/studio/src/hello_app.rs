@@ -14,14 +14,18 @@ use std::{
     time::{Duration, Instant},
 };
 
-const PAGE: &[u8] = include_bytes!("../../../docs/index.html");
+const PAGE: &[u8] = include_bytes!("../../../site/index.html");
+const CODEC: &[u8] = include_bytes!("../../../site/haylou.wasm");
 const HOST: &str = "127.0.0.1:49663";
 const URL: &str = "http://127.0.0.1:49663";
 const LIMIT: usize = 8192;
 pub type Request = (Value, Instant, SyncSender<Result<(), &'static str>>);
 
 pub fn open() -> io::Result<()> {
-    let digest = format!("{:x}", Sha256::digest(PAGE));
+    let mut hash = Sha256::new();
+    hash.update(PAGE);
+    hash.update(CODEC);
+    let digest = format!("{:x}", hash.finalize());
     let folder = std::env::var_os("LOCALAPPDATA")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(std::env::temp_dir)
@@ -30,8 +34,11 @@ pub fn open() -> io::Result<()> {
         .join(digest);
     fs::create_dir_all(&folder)?;
     let page = folder.join("Hello App.html");
-    if fs::read(&page).as_deref().ok() != Some(PAGE) {
-        fs::write(&page, PAGE)?;
+    let source = std::str::from_utf8(PAGE).map_err(io::Error::other)?;
+    let embedded = format!("<script>window.haylouEmbeddedCodec = {:?};</script>", CODEC);
+    let standalone = source.replacen("<script>", &format!("{embedded}<script>"), 1);
+    if fs::read(&page).as_deref().ok() != Some(standalone.as_bytes()) {
+        fs::write(&page, standalone)?;
     }
     Command::new("explorer.exe").arg(page).spawn()?;
     Ok(())
@@ -208,6 +215,7 @@ fn respond(
     const JSON: &str = "application/json";
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/") => reply(stream, "200 OK", "text/html; charset=utf-8", PAGE),
+        ("GET", "/haylou.wasm") => reply(stream, "200 OK", "application/wasm", CODEC),
         ("GET", "/api/state") if req.local_api() => {
             let state = snapshot
                 .lock()

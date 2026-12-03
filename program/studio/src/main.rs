@@ -75,7 +75,7 @@ impl App{
   },Action::Change(setting,_)=>{
    self.fields.remove(setting.key());self.drafts.remove(setting.key());
    if matches!(setting,Setting::Energy|Setting::HeartRealtime|Setting::HeartMonitor|Setting::Raise|Setting::Aod|Setting::PanVibration|Setting::TouchVibration){for k in ["feature_mask","raise","aod","pan_vibration","touch_vibration","energy_bit_11","heart_bit_16","heart_bit_18"]{self.fields.remove(k);}}
-  },Action::Alarm(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");}}
+  },Action::Alarm(_,_)=>{self.alarms=None;},Action::ReadHeart=>{self.fields.remove("latest_bpm");},Action::FindWatch|Action::Clock(_)=>{}}
   self.sidebar_active=true;self.full_read_ready=false;self.action=action;self.confirm=None;self.experimental=false;self.log.clear();self.saved=None;self.share=false;self.notice=None;self.submitted=None;self.submission_error=None;self.state=State::Locating;self.cancel=Arc::new(AtomicBool::new(false));let(tx,rx)=mpsc::channel();self.pending=Some(rx);live::spawn(target,tx,self.cancel.clone(),action);
  }
  fn can_edit(&self)->bool{!self.busy()&&self.state==State::Disconnected&&self.owned&&self.submission.is_none()&&self.device.as_ref().is_some_and(|d|d.support==Support::Ls16)&&matches!(self.fields.get("model"),Some(Reading::Text(x)) if x=="LS16002")&&matches!(self.fields.get("firmware"),Some(Reading::Text(x)) if x=="V1.0.0R0.8T0.9H0.0B45")}
@@ -175,7 +175,7 @@ impl App{
   });
   if let Some(action)=self.confirm{
    ui.separator();ui.group(|ui|{
-    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::Alarm(id,AlarmEdit::Enabled(on))=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Alarm(id,AlarmEdit::Time(h,m))=>(format!("{} ID {id} → {h:02}:{m:02}",tr("Alarme","Alarm")),true),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
+    let (description,experimental)=match action{Action::Change(setting,v)=>(format!("{} → {}",label(setting.key()),Self::choice_label(setting,v)),!setting.confirmed(v)),Action::Alarm(id,AlarmEdit::Enabled(on))=>(format!("{} ID {} → {}",tr("Alarme","Alarm"),id,if on{tr("Ativo","On")}else{tr("Inativo","Off")}),true),Action::Alarm(id,AlarmEdit::Time(h,m))=>(format!("{} ID {id} → {h:02}:{m:02}",tr("Alarme","Alarm")),true),Action::FindWatch=>(tr("Localizar relógio","Find watch").into(),false),Action::Clock(_)=>(tr("Sincronizar hora","Sync clock").into(),false),Action::Read|Action::FirmwareCheck|Action::ReadHeart=>(String::new(),false)};
     ui.strong(description);
     ui.label(if experimental{tr("Experimental: formato conhecido no coletor antigo, sem comprovação física suficiente para esta operação/valor.","Experimental: legacy collector format, without sufficient physical evidence for this operation/value.")}else{tr("Há evidência histórica de ACK e releitura para esta operação/valor.","Historical ACK/readback evidence exists for this operation/value.")});
     if matches!(action,Action::Change(Setting::HeartMode|Setting::HeartRealtime|Setting::HeartMonitor,_)){ui.colored_label(Color32::YELLOW,tr("Altera a configuração de monitoramento, não é medição clínica. Não use para decisões médicas.","Changes the monitoring setting, not a clinical measurement. Do not use for medical decisions."));}
@@ -187,6 +187,7 @@ impl App{
   }
   ui.horizontal(|ui|{
    if ui.add_enabled(can,egui::Button::new(tr("Atualizar última amostra cardíaca","Refresh last heart-rate sample"))).clicked(){self.start_action(Action::ReadHeart);}
+   if ui.add_enabled(can,egui::Button::new(tr("Localizar relógio","Find watch"))).clicked(){self.confirm=Some(Action::FindWatch);self.experimental=false;}
    if let Some(r)=self.fields.get("latest_bpm"){ui.label(display(r));}
   });
   ui.small(tr("A amostra cardíaca é a última informada pelo relógio, não uma medição iniciada neste momento. Não vai para o log público.","The heart-rate sample is the last one reported by the watch, not a measurement started now. It is not included in public logs."));
