@@ -83,7 +83,7 @@ pub fn interpret_counted_activity(tx:&[u8],rx:&[u8],ct:&[u8],cr:&[u8])->Result<D
  let activity=ls16_protocol_history_v4::counted_activity(tx,rx,ct,cr).map_err(|_|Error::Shape)?;
  Ok(Decoded{kind:None,evidence:Evidence::Partial,value:Value::PrivateActivity(activity)})
 }
-pub use ls16_protocol_metadata_screen_v3::{clock_payload, ScreenProfile, ScreenGet, FIND_WATCH};
+pub use ls16_protocol_metadata_screen_v3::{clock_payload, ota_evidence, OtaEvidence, ScreenProfile, ScreenGet, FIND_WATCH};
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]pub struct ScreenState(ls16_protocol_metadata_screen_v3::ScreenState);
 impl ScreenState{
  pub fn new(brightness:u8,duration:u16,mask:u32)->Result<Self,Error>{ls16_protocol_metadata_screen_v3::ScreenState::new(brightness,duration,mask).map(Self).map_err(|_|Error::Range)}

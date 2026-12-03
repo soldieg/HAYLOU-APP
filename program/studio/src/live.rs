@@ -535,6 +535,12 @@ fn known_version<'a>(values:&'a BTreeMap<&'static str,Reading>)->Option<&'a str>
  ["firmware","standard_firmware"].into_iter().find_map(|k|match values.get(k){Some(Reading::Text(x)) if shareable_version(x)=>Some(x.as_str()),_=>None})
 }
 pub fn safe_model(target:&Found)->&str{if target.support==Support::Unknown{"Haylou (unidentified model)"}else{target.model.as_str()}}
+pub fn archive_evidence(target:&Found,values:&BTreeMap<&'static str,Reading>)->u8{
+ let name=safe_model(target);
+ let suffix=name.rsplit_once('(').and_then(|(_,code)|code.strip_suffix(')')).unwrap_or(name);
+ let code=match values.get("model"){Some(Reading::Text(code))=>code.as_str(),_=>suffix};
+ ls16_protocol_extended::ota_evidence(code) as u8
+}
 fn crc32(b:&[u8])->u32{let mut c=!0u32;for &v in b{c^=u32::from(v);for _ in 0..8{c=(c>>1)^(if c&1!=0{0xedb88320}else{0});}}!c}
 fn zip_pair(files:&[(&str,&[u8])])->Vec<u8>{
  let mut zip=Vec::new();let mut central=Vec::new();
@@ -587,6 +593,18 @@ pub fn summary(log:&[Log])->(usize,usize,usize,usize){
 pub fn issue_report(target:&Found,values:&BTreeMap<&'static str,Reading>,log:&[Log])->String{
  let (gets,valid,confirmed,unresolved)=summary(log);
  let mut body=format!("## Device support report / Relatório de suporte\n\n- Model: {}\n- Firmware: {}\n- Source: direct BLE observation\n- Physical flash dump: unavailable\n- Read requests: {gets}\n- Validated results: {valid}\n- Readback-confirmed changes: {confirmed}\n- Unresolved events: {unresolved}\n\n",safe_model(target),known_version(values).unwrap_or("unknown"));
+ let archive=match archive_evidence(target,values){1=>"corroborated",2=>"version association only",3=>"attribution conflict",_=>"unverified"};
+ body.push_str(&format!("- Archived OTA attribution: {archive}\n\n### Public technical readings\n\n"));
+ for key in ["battery","brightness","duration","charging","saving","capability_word_1","capability_word_2","feature_mask","watchface_id","watchface_count","watchface_storage","service_count","characteristic_count","readable_characteristics","legacy_diagnostic_channel","legacy_ota_service_visible","legacy_ota_control_writable","legacy_ota_data_writable","module_metadata","IMG_SBL","IMG_DSPSYSTEM","IMG_DSPAPP","IMG_DSPCONFIG","IMG_MCUCONFIG","IMG_ANC","IMG_STACKPATCH","IMG_SYSPATCH"] {
+  let public=match values.get(key){
+   Some(Reading::Flag(x))=>x.to_string(),Some(Reading::Count(x))=>x.to_string(),
+   Some(Reading::Percent(x))=>format!("{x}%"),Some(Reading::Hex(x))=>format!("0x{x:08x}"),
+   Some(Reading::Number(x))=>x.to_string(),Some(Reading::Seconds(x))=>format!("{x} s"),
+   Some(Reading::Kilobytes(x))=>format!("{x} KB"),_=>continue,
+  };
+  body.push_str(&format!("- {key}: {public}\n"));
+ }
+ body.push_str("\n### Communication summary\n\n");
  body.push_str("| Relative ms | Direction | Operation | Bytes | Result |\n|---:|---|---|---:|---|\n");
  let mut included=0;
  for r in log{
