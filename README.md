@@ -4,6 +4,8 @@ Independent, open-source Windows application for reading and controlling real Ha
 
 [Download latest release](https://github.com/soldieg/HAYLOU-APP/releases/latest) · [Supported devices](SUPPORTED_DEVICES.md) · [41 research dossiers](devices/README.md) · [Request device support](https://github.com/soldieg/HAYLOU-APP/issues/new?template=device-support.yml)
 
+[Project roadmap (English)](ROADMAP.md#english) · [Roadmap do projeto (português)](ROADMAP.md#português)
+
 ## Supported devices
 
 [Browse the bilingual device catalog and 41 research dossiers](devices/README.md), including FCC identifiers, hardware evidence and known firmware strings. [Solar Plus RT3 (LS16)](devices/Haylou-Solar-Plus-RT3/README.md) has an experimental vendor reader and readback-gated controls; [Solar (LS05)](devices/Haylou-Solar/README.md) and [RS4 Plus (LS11)](devices/Haylou-RS4-Plus/README.md) have archived firmware research and standard GATT reading only. Other catalog entries have standard GATT reads when exposed, not validated proprietary support.
