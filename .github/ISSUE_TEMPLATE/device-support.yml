@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please do not post MAC addresses, serial numbers, accounts, tokens, health information, private logs, or full-device dumps. Share the reviewed public report from Studio.
-        Não publique MAC, número de série, conta, token, dados de saúde, logs privados ou dump integral. Compartilhe o relatório público revisado no Studio.
+        Share a reviewed public report from Hello App or Studio. Keep MAC addresses, serial numbers, accounts, tokens, health information, private logs, and full-device dumps private.
+        Compartilhe um relatório público revisado no Hello App ou no Studio. Preserve em privado MAC, número de série, conta, token, dados de saúde, logs privados e dumps integrais.
   - type: input
     id: model
     attributes:
